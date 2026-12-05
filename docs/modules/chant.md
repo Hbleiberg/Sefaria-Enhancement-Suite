@@ -206,5 +206,13 @@ linked (CLAUDE.md, Recordings rule 9). The message keeps the names in `[[source]
 ## A second source
 
 A source is an object in `SES.chantSources` with `locate(key)` resolving to `{ track, at }` or
-null; `module.js` asks the chosen source and falls back to PocketTorah. `src/core/flags.js`
-holds build flags, all off in a default build.
+null; `module.js` asks the chosen source and falls back to PocketTorah for a verse it does not
+have, or when it fails. A track is `{ id, source, url, keys, verses, credit() }`; a source with
+one file per verse gives a track of one verse that starts at 0 and has no known end (it ends
+when the file does).
+
+`src/core/flags.js` holds build flags, all off in a default build, and the `source` option is
+hidden while PocketTorah is the only choice. The one flagged source lives in
+`flags/totaltorah/`: what it adds, what it asks for, and the list of what must be done before
+it may be switched on are in `flags/totaltorah/README.md`. A default build fails on any trace
+of it.

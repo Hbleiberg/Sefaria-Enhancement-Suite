@@ -1,0 +1,8 @@
+{
+  "opt_chant_source_pockettorah": {"message": "PocketTorah (Reform melody)"},
+  "opt_chant_source_totaltorah": {"message": "Total Torah (Conservative melody)"},
+  "chantNote": {"message": "It works on the five books of the Torah. PocketTorah's recordings are kept on GitHub; Total Torah's, by Cantor Arianne Brown of Adas Israel Congregation, are kept by IvritSuite. When you press play, your browser asks the host of the recording you chose for that verse, and nothing is asked for before then. A verse Total Torah does not have plays from PocketTorah. A verse whose words are not timed lights up as a whole."},
+  "chantCreditTotalTorah": {"message": "Recording: Cantor Arianne Brown, Adas Israel Congregation, [[source]]. Conservative melody. [[video]]."},
+  "chantCreditTotalTorahDirect": {"message": "Recording: Cantor Arianne Brown, Adas Israel Congregation, [[source]]. Conservative melody."},
+  "chantCreditTotalTorahVideo": {"message": "Watch this aliyah on YouTube"}
+}

@@ -175,6 +175,16 @@ itself). The vendor files under `src/vendor/` are committed, so this build only 
    module file (`def.js`, `module.js`, `background.js`, `options.js`, `store.js`) is missing
    from a list it belongs in.
 4. `--zip` writes `dist/artifacts/ses-<browser>-<version>.zip` with `web-ext build`.
+5. Fails if any text file in a default package holds a trace of a part that is behind a flag
+   (`scripts/lib/flag-traces.mjs`).
+
+**Flags.** `--with-<flag>` writes `dist/with-<flag>/<browser>/` instead, and never what the
+stores get. A flag is a row in the build's `FLAGS` table and a folder `flags/<flag>/`: files
+that take the place of package files (`src/core/flags.js`), content scripts added after a named
+one, and strings laid over the package's (`_locales/*/messages.json` is then written by the
+build, the one exception to "no file is transformed"). The flag's strings must hold the same
+keys in every language and name no browser, and every key its code asks for must exist. The one
+flag today is `totaltorah` (`flags/totaltorah/README.md`).
 
 Chrome and Edge get `background.service_worker` and `minimum_chrome_version`; Firefox gets
 `background.scripts` and `browser_specific_settings.gecko` (id, `strict_min_version`,

@@ -123,6 +123,9 @@ const boxOf = (page, ref) => page.evaluate(r => {
 const ready = page => until(page, () => document.querySelectorAll('.segment').length >= 5);
 const layerUp = page => until(page, () => !!document.querySelector('div[data-ses="chant"]'));
 
+/* The flagged suite (chant-flagged.mjs) drives the same player. */
+export { view, press, BTN, hover, playVerse, wordsOf, follow, ready, layerUp };
+
 export default async function chant(s, t, { live }) {
   const host = pocketTorah();
   try {

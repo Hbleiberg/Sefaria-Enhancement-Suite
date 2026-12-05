@@ -61,3 +61,39 @@ export function pocketTorah() {
   });
   return { seen, fail(on) { failing = !!on; }, remove };
 }
+
+/* Stand in for the two hosts of the flagged recording source (chant-flagged.mjs). Nothing here
+   is Cantor Brown's: the list, the timings and the sound are all made up for the test.
+   entries: { 'Genesis 1:1': { file, timings, video, verified, timingsVerified, ... } }
+   words:   { 'gen-001-001.txt': 7 }  how many onsets each timings file holds
+   Returns { data, audio, fail(on), remove() }: data and audio list what each host was asked. */
+export function totalTorah(entries, words) {
+  const STEP = 0.45, LEAD = 0.3;
+  const data = [], audio = [];
+  let failing = false;
+  const note = (list, req) => list.push({ url: req.url, name: path.posix.basename(new URL(req.url).pathname), origin: req.headers.origin || null, referer: req.headers.referer || null, cookie: req.headers.cookie || null, range: req.headers.range || null });
+  const text = (body, type) => ({ status: 200, contentType: type, headers: { 'access-control-allow-origin': '*', 'cache-control': 'no-store' }, body });
+  const none = { status: 404, contentType: 'text/plain', headers: { 'access-control-allow-origin': '*' }, body: 'not found' };
+  const offData = standIn(u => u.hostname === 'ivritsuite.com', req => {
+    note(data, req);
+    const name = data[data.length - 1].name;
+    if (failing) return none;
+    if (name === 'manifest.json') return text(JSON.stringify({ credit: { reader: 'a stand-in' }, ...entries }), 'application/json');
+    if (!words[name]) return none;
+    const times = [];
+    for (let i = 0; i <= words[name]; i++) times.push((LEAD + STEP * i).toFixed(3));
+    return text(times.join(','), 'text/plain');
+  });
+  const made = {};
+  const offAudio = standIn(u => u.hostname === 'audio.ivritsuite.com', req => {
+    note(audio, req);
+    const name = audio[audio.length - 1].name;
+    const n = words[name.replace('.mp3', '.txt')];
+    if (failing || !n) return none;
+    /* Five quiet seconds after the last word: with no sound device, one headless engine runs
+       straight to the end of a file that is only a few seconds long. */
+    made[name] = made[name] || tone(LEAD + STEP * n + 5);
+    return serve(made[name], req);
+  });
+  return { data, audio, fail(on) { failing = !!on; }, remove() { offData(); offAudio(); } };
+}

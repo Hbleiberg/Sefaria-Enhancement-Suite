@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /* End-to-end runner.   node test/e2e/run.mjs chromium|firefox [suite ...] [--live]
    Suites live beside this file (core.mjs, dark.mjs, ...); with none named, all run.
-   --live also runs each suite's checks against the real site (needs network). */
+   --live also runs each suite's checks against the real site (needs network).
+   A suite that exports `dist` runs against that flagged build (dist/<dist>/...) and is run
+   only when named: chant-flagged needs `node scripts/build.mjs --with-totaltorah` first. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -18,18 +20,23 @@ if (browser !== 'chromium' && browser !== 'firefox') {
 const ORDER = ['core', 'dark', 'fonts', 'nikud', 'translit', 'chant'];
 const here = path.join(ROOT, 'test', 'e2e');
 const suites = (names.length ? names : ORDER).filter(n => fs.existsSync(path.join(here, n + '.mjs')));
-if (!fs.existsSync(path.join(ROOT, 'dist', browser === 'firefox' ? 'firefox' : 'chrome', 'manifest.json'))) {
-  console.error('build first: npm run build');
-  process.exit(2);
+const mods = {};
+for (const name of suites) {
+  mods[name] = await import(pathToFileURL(path.join(here, name + '.mjs')).href);
+  const dist = mods[name].dist || '';
+  if (!fs.existsSync(path.join(ROOT, 'dist', dist, browser === 'firefox' ? 'firefox' : 'chrome', 'manifest.json'))) {
+    console.error(dist ? `build first: node scripts/build.mjs --${dist}` : 'build first: npm run build');
+    process.exit(2);
+  }
 }
 
 let failed = 0;
 for (const name of suites) {
-  const s = await open(browser, { live });
+  const s = await open(browser, { live, dist: mods[name].dist });
   const t = reporter(`${browser} ${name}`);
   try {
     if (name === suites[0]) console.log(`${browser} ${s.version}`);
-    const suite = (await import(pathToFileURL(path.join(here, name + '.mjs')).href)).default;
+    const suite = mods[name].default;
     await s.resetSettings();
     await suite(s, t, { live });
     t.check('no page errors', s.errors.length === 0, s.errors);

@@ -15,7 +15,9 @@ come from IvritSuite's Torah Trainer. The transliteration tests run the vendor f
 they hold the readings a library update must keep. `chant.test.mjs` holds what ships of
 chant-along (the table decodes, the pure player decisions, and a reading of the module's source
 for the promises it makes about Sefaria's page); `chant-data.test.mjs` holds the data build and
-the audit, and fails when `data/pockettorah/` differs from a rebuild.
+the audit, and fails when `data/pockettorah/` differs from a rebuild. `flags.test.mjs` holds
+the source tree to "no trace of a flagged part" and runs the flagged recording source against a
+network that answers from a table (what it accepts from the list, and what it refuses).
 
 ## End-to-end, in Chromium and in Firefox
 
@@ -54,6 +56,12 @@ node test/e2e/run.mjs firefox --live           # also the real site (needs netwo
   verses of `verses-chant.js` (the end of one aliyah and the start of the next; one verse a
   word short, to stand for another edition). Headless Firefox reports a decode error while a
   recording plays on with no sound device; the player tolerates it.
+- **A flagged build** has its own suite, run only by name after its build:
+  `node scripts/build.mjs --with-totaltorah && node test/e2e/run.mjs <engine> chant-flagged`. A
+  suite that exports `dist` is opened on `dist/<dist>/`. Its two hosts are stand-ins too: a
+  made-up list of verses, made-up timings and a tone (five quiet seconds longer than the words:
+  with no sound device, headless Firefox runs straight to the end of a file only a few seconds
+  long). Nothing of the real recordings is used by any test.
 - **Settings** are changed the way the UI changes them: `s.setModule(id, patch)` runs
   `SES.settings.setModule` inside the real options page.
 - **A suite** is `test/e2e/<name>.mjs` exporting `async function (s, t, { live })`. `run.mjs`

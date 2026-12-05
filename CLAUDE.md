@@ -22,6 +22,7 @@ to Sefaria. Each tool is a module that is off until someone switches it on.
 | Any selector, the MutationObserver, text blocks, what Sefaria re-renders | `docs/sefaria-adapter.md` |
 | A module (`src/modules/<id>/`) | `docs/modules/<id>.md` |
 | The chant timing table (`data/pockettorah/`, `scripts/build-chant-data.mjs`, `scripts/chant-sources/`), its repairs and the audit (`scripts/audit/`) | `docs/modules/chant.md` → *The timing table*, *The audit* |
+| A build flag or the flagged recording source (`flags/`, `scripts/lib/flag-traces.mjs`, `test/e2e/chant-flagged.mjs`) | `flags/totaltorah/README.md`, `docs/architecture.md` → *The build* → *Flags* |
 | A vendor file (`src/vendor/`, `scripts/build-vendor.mjs`) | `docs/architecture.md` → *The build*, `docs/modules/translit.md` → *The library* |
 | Tests, fixtures, running Firefox, the live-site checks | `docs/testing.md` |
 | Versions, packaging, store uploads, the Edge hand checklist | `docs/release.md` |
@@ -43,7 +44,7 @@ to Sefaria. Each tool is a module that is off until someone switches it on.
 
 ### Recordings (for the chant-along module)
 9. **PocketTorah's attribution shows in the player whenever it plays** (CC BY-SA requires it).
-10. **Total Torah's MP3s and timing files are never bundled or re-hosted, and its provider stays behind a build flag that is off until the maintainer says Cantor Brown has agreed**; when one of its verses plays, the player credits Cantor Arianne Brown and Adas Israel Congregation and links to https://www.adasisrael.org/trope and that verse's YouTube video. SES stays free.
+10. **Total Torah's MP3s and timing files are never bundled or re-hosted, and its provider stays behind a build flag that is off until the maintainer says Cantor Brown has agreed** — it lives in `flags/totaltorah/`, a default build fails on any trace of it, and no test uses her recordings or timings (stand-ins only); when one of its verses plays, the player credits Cantor Arianne Brown and Adas Israel Congregation and links to https://www.adasisrael.org/trope and that verse's YouTube video. SES stays free.
 
 ### Licenses
 11. **`THIRD_PARTY_LICENSES.md` gets its row in the same commit that adds a font, a library, data or copied code** (the record is only true if it is never back-filled).
@@ -84,6 +85,7 @@ to Sefaria. Each tool is a module that is off until someone switches it on.
 - [ ] Added a file a list must carry? → every list in Architecture rule 3.
 - [ ] Added a font, library or data? → `THIRD_PARTY_LICENSES.md`, its license file, same commit.
 - [ ] Changed a vendored library or its version? → `npm run vendor`, its row and license file, and the unit tests that hold its expected output (`npm run check` fails on a vendor file that differs from a rebuild).
+- [ ] Touched `flags/`, the chant player or a source's contract? → `node scripts/build.mjs --with-totaltorah`, then `node test/e2e/run.mjs <engine> chant-flagged` in both engines.
 - [ ] Touched `scripts/chant-sources/` or the chant data build? → `node scripts/build-chant-data.mjs` and commit `data/pockettorah/` with it (`npm run check` fails when they differ).
 - [ ] Added a permission, host, request or stored value? → `PRIVACY.md`, `store/*.md`, the Firefox data declaration.
 - [ ] Changed how a part works or a binding rule? → the `docs/` file, or one sentence here.

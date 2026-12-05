@@ -11,6 +11,10 @@ A release is the maintainer's action. A session prepares it and stops before any
 5. Walk the Edge checklist below with `dist/edge` loaded unpacked.
 6. Upload each zip with the matching text from `store/chrome.md`, `store/edge.md`, `store/firefox.md`.
 
+Only a default build is ever uploaded. A package from `dist/with-<flag>/` is for testing a part
+that is not released; what has to be true before one may ship is that flag's own checklist
+(`flags/totaltorah/README.md`).
+
 ## Minimum versions
 
 | Browser | Floor | Why |

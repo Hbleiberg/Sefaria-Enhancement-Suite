@@ -75,7 +75,7 @@ const proxy = process.env.HTTPS_PROXY || process.env.https_proxy || '';
 async function openChromium(opts) {
   const mod = await importFirst(['playwright', pathToFileURL('/opt/node22/lib/node_modules/playwright/index.js').href]);
   const { chromium } = mod.default || mod;
-  const dir = path.join(ROOT, 'dist', opts.package || 'chrome');
+  const dir = path.join(ROOT, 'dist', opts.dist || '', opts.package || 'chrome');
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'ses-chromium-'));
   const ctx = await chromium.launchPersistentContext(profile, {
     channel: 'chromium',
@@ -118,7 +118,7 @@ async function openFirefox(opts) {
   if (!bin || !fs.existsSync(bin)) throw new Error('set FIREFOX_BIN to a Firefox binary (docs/testing.md)');
   const mod = await import('puppeteer-core');
   const puppeteer = mod.default || mod;
-  const dir = path.join(ROOT, 'dist', 'firefox');
+  const dir = path.join(ROOT, 'dist', opts.dist || '', 'firefox');
   const prefs = {
     'extensions.webextensions.uuids': JSON.stringify({ [GECKO_ID]: GECKO_UUID }),
     'layout.css.prefers-color-scheme.content-override': opts.colorScheme === 'dark' ? 0 : 1
