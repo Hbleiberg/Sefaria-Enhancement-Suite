@@ -39,7 +39,7 @@ export default async function core(s, t) {
   await sleep(300);
   const p = await popup.evaluate(() => ({
     h1: document.querySelector('h1').textContent,
-    accessHidden: document.getElementById('access').hidden,
+    accessHidden: document.getElementById('access').hidden && getComputedStyle(document.getElementById('access')).display === 'none',
     brand: document.querySelectorAll('#brand a').length,
     unlabelled: [...document.querySelectorAll('input, button')].filter(el =>
       !(el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.textContent.trim() || el.closest('label'))).length

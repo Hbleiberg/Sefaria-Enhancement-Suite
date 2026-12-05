@@ -1,5 +1,7 @@
 /* Shared styles for the popup and the options page. Logical properties only, so the Hebrew UI
    mirrors without a second sheet. */
+/* A rule that sets `display` would otherwise show an element the page marked hidden. */
+[hidden] { display: none !important; }
 :root {
   --ui-bg: #fdfbf6;
   --ui-surface: #ffffff;
