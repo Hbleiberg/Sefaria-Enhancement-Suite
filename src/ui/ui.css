@@ -1,0 +1,126 @@
+/* Shared styles for the popup and the options page. Logical properties only, so the Hebrew UI
+   mirrors without a second sheet. */
+:root {
+  --ui-bg: #fdfbf6;
+  --ui-surface: #ffffff;
+  --ui-text: #1a2744;
+  --ui-muted: #5b5f6b;
+  --ui-border: #d5cfc0;
+  --ui-accent: #1a2744;
+  --ui-accent-text: #ffffff;
+  --ui-gold: #a0701c;
+  --ui-focus: #1976d2;
+  --ui-danger: #a3271f;
+  --ui-ok: #1f6b3a;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ui-bg: #14161c;
+    --ui-surface: #1d2028;
+    --ui-text: #ece8df;
+    --ui-muted: #a9adb8;
+    --ui-border: #3a3e4a;
+    --ui-accent: #e0a832;
+    --ui-accent-text: #14161c;
+    --ui-gold: #e0a832;
+    --ui-focus: #7db7ff;
+    --ui-danger: #ff8a80;
+    --ui-ok: #7fd49b;
+  }
+}
+* { box-sizing: border-box; }
+html { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Hebrew", Arial, sans-serif; }
+body { margin: 0; background: var(--ui-bg); color: var(--ui-text); }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+
+:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 2px; border-radius: 4px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding-block: 7px; padding-inline: 14px;
+  border: 1px solid var(--ui-border); border-radius: 8px;
+  background: var(--ui-surface); cursor: pointer;
+}
+.btn:hover { border-color: var(--ui-text); }
+.btn.primary { background: var(--ui-accent); color: var(--ui-accent-text); border-color: var(--ui-accent); }
+.btn[disabled], .btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+
+.muted { color: var(--ui-muted); }
+.small { font-size: .87rem; }
+.note { color: var(--ui-muted); font-size: .87rem; min-block-size: 1.2em; }
+.note.error { color: var(--ui-danger); }
+.note.ok { color: var(--ui-ok); }
+
+/* A switch is a checkbox with role="switch": keyboard, focus and state come from the input. */
+.switch { position: relative; display: inline-block; inline-size: 42px; block-size: 24px; flex: none; }
+.switch input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.switch .track {
+  position: absolute; inset: 0; border-radius: 12px; pointer-events: none;
+  background: var(--ui-border); transition: background-color .15s;
+}
+.switch .track::after {
+  content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px;
+  inline-size: 18px; block-size: 18px; border-radius: 50%; background: var(--ui-surface);
+  transition: inset-inline-start .15s;
+}
+.switch input:checked + .track { background: var(--ui-accent); }
+.switch input:checked + .track::after { inset-inline-start: 21px; }
+.switch input:focus-visible + .track { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
+
+/* A row of radio buttons drawn as one segmented control. */
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--ui-border); border-radius: 8px; overflow: hidden; padding: 0; margin: 0; min-inline-size: 0; }
+.seg legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.seg label { position: relative; padding-block: 5px; padding-inline: 12px; cursor: pointer; background: var(--ui-surface); border-inline-end: 1px solid var(--ui-border); }
+.seg label:last-of-type { border-inline-end: 0; }
+.seg input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.seg label:has(input:checked) { background: var(--ui-accent); color: var(--ui-accent-text); }
+.seg label:has(input:focus-visible) { outline: 3px solid var(--ui-focus); outline-offset: -3px; }
+
+.brandline { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; color: var(--ui-muted); font-size: .87rem; }
+.brandline a { color: var(--ui-gold); font-weight: 600; }
+
+/* ── Popup ── */
+body.popup { inline-size: 340px; }
+.popup header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #1a2744; color: #fff; }
+.popup header img { inline-size: 28px; block-size: 28px; }
+.popup header h1 { font-size: 1rem; font-weight: 600; }
+.popup main { padding: 6px 14px; }
+.popup .mod { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; border-block-end: 1px solid var(--ui-border); }
+.popup .mod:last-child { border-block-end: 0; }
+.popup .mod .name { font-weight: 600; }
+.popup .mod .desc { color: var(--ui-muted); font-size: .82rem; }
+.popup .mod.stack { flex-direction: column; align-items: stretch; gap: 6px; }
+.popup .access { margin: 10px 14px 0; padding: 10px; border: 1px solid var(--ui-danger); border-radius: 8px; display: grid; gap: 8px; }
+.popup .actions { padding: 6px 14px 12px; }
+.popup footer { padding: 10px 14px; border-block-start: 1px solid var(--ui-border); }
+
+/* ── Options page ── */
+body.options { padding-block-end: 48px; }
+.options .wrap { max-inline-size: 760px; margin-inline: auto; padding-inline: 20px; }
+.options .top { background: #1a2744; color: #fff; padding-block: 22px; }
+.options .top .wrap { display: flex; align-items: center; gap: 14px; }
+.options .top img { inline-size: 44px; block-size: 44px; }
+.options .top h1 { font-size: 1.35rem; }
+.options .top p { color: #d7dbe6; font-size: .9rem; }
+.options .unofficial { margin-block: 16px; padding: 10px 12px; border-inline-start: 4px solid var(--ui-gold); background: var(--ui-surface); font-size: .9rem; }
+.options section.card { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: 12px; padding: 16px 18px; margin-block: 16px; }
+.options section.card > .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.options section.card h2 { font-size: 1.1rem; }
+.options section.card .body { margin-block-start: 14px; display: grid; gap: 14px; }
+.options section.card .body[hidden] { display: none; }
+.options .field { display: grid; gap: 6px; }
+.options .field > .label { font-weight: 600; font-size: .92rem; }
+.options .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.options footer { margin-block-start: 22px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; }
+}
+@media (forced-colors: active) {
+  .switch .track { border: 1px solid CanvasText; }
+  .switch input:checked + .track { background: Highlight; }
+  .seg label:has(input:checked) { background: Highlight; color: HighlightText; }
+}

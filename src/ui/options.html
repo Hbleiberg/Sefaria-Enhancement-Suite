@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sefaria Enhancement Suite</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="options">
+<div class="top">
+  <div class="wrap">
+    <img src="../../icons/icon-128.png" alt="">
+    <div>
+      <h1 data-i18n="extName"></h1>
+      <p data-i18n="extDescription"></p>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+  <p class="unofficial" data-i18n="uiUnofficial"></p>
+
+  <div id="modules"></div>
+
+  <section class="card" aria-labelledby="backupTitle">
+    <div class="head"><div>
+      <h2 id="backupTitle" data-i18n="uiBackupTitle"></h2>
+      <p class="muted small" data-i18n="uiBackupDesc"></p>
+    </div></div>
+    <div class="body">
+      <div class="row">
+        <button type="button" id="exportBtn" class="btn" data-i18n="uiExport"></button>
+        <button type="button" id="importBtn" class="btn" data-i18n="uiImport"></button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+      <p id="backupNote" class="note" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <footer>
+    <div id="brand"></div>
+    <p class="muted small" id="versionLine"></p>
+    <p class="muted small" data-i18n="uiLicenseLine"></p>
+  </footer>
+</div>
+
+<script src="../core/ns.js"></script>
+<script src="../core/safe-json.js"></script>
+<script src="../lib/color.js"></script>
+<script src="../core/defs.js"></script>
+<script src="../core/settings.js"></script>
+<script src="../core/caps.js"></script>
+<script src="../core/i18n.js"></script>
+<script src="ui-common.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

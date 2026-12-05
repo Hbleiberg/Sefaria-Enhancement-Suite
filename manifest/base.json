@@ -1,0 +1,57 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "short_name": "SES",
+  "description": "__MSG_extDescription__",
+  "version": "0.0.0",
+  "default_locale": "en",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": ["storage", "scripting"],
+  "host_permissions": [
+    "https://www.sefaria.org/*",
+    "https://www.sefaria.org.il/*",
+    "https://voices.sefaria.org/*"
+  ],
+  "action": {
+    "default_title": "__MSG_extName__",
+    "default_popup": "src/ui/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "options_ui": {
+    "page": "src/ui/options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.sefaria.org/*",
+        "https://www.sefaria.org.il/*",
+        "https://voices.sefaria.org/*"
+      ],
+      "run_at": "document_start",
+      "js": [
+        "src/core/ns.js",
+        "src/core/safe-json.js",
+        "src/lib/color.js",
+        "src/core/defs.js",
+        "src/core/settings.js",
+        "src/core/caps.js",
+        "src/core/styles.js",
+        "src/sefaria/text-walk.js",
+        "src/sefaria/reader.js",
+        "src/sefaria/sheets.js",
+        "src/sefaria/adapter.js",
+        "src/core/registry.js",
+        "src/content/main.js"
+      ]
+    }
+  ]
+}

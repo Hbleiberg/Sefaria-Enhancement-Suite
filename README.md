@@ -1,1 +1,77 @@
-# Sefaria-Enhancement-Suite
+# Sefaria Enhancement Suite
+
+Optional reading tools for [Sefaria](https://www.sefaria.org), as a browser extension for
+Chrome, Edge and Firefox. Each tool is a module you switch on by itself; with everything off,
+Sefaria is exactly as Sefaria made it.
+
+**Sefaria Enhancement Suite is an independent project. It is not affiliated with, endorsed by,
+or produced by Sefaria.**
+
+Powered by [IvritSuite](https://ivritsuite.com). Free software under the GNU General Public
+License, version 3.
+
+## What it does
+
+| Module | What you get |
+|---|---|
+| *(modules are listed here as they land)* | |
+
+Every module is off when you install. Use the toolbar button to switch one on, and
+**More options** for its settings. Settings sync with your browser account if you use one;
+nothing is sent to anyone else. See [PRIVACY.md](PRIVACY.md).
+
+## Install from source
+
+You need Node 22 or newer.
+
+```
+npm ci
+npm run build
+```
+
+This writes three folders: `dist/chrome`, `dist/edge` and `dist/firefox`.
+
+**Chrome.** Open `chrome://extensions`, switch on *Developer mode*, choose *Load unpacked* and
+pick `dist/chrome`.
+
+**Edge.** Open `edge://extensions`, switch on *Developer mode*, choose *Load unpacked* and pick
+`dist/edge`.
+
+**Firefox.** Open `about:debugging#/runtime/this-firefox`, choose *Load Temporary Add-on…* and
+pick `dist/firefox/manifest.json`. A temporary add-on is removed when Firefox closes. (Or run
+`npx web-ext run --source-dir dist/firefox`.)
+
+Then open any text on sefaria.org and click the extension's toolbar button.
+
+## Check it yourself
+
+After loading, these should all be true:
+
+1. With every module off, a Sefaria page looks and behaves as it does without the extension.
+2. Switching a module on in the popup changes the open page at once, with no reload.
+3. Switching it off puts the page back.
+4. Clicking a verse still opens Sefaria's sidebar; copying text still adds Sefaria's source line;
+   Escape still closes a panel.
+5. Tab reaches every control in the popup and options page, and each shows a focus ring.
+6. With your browser set to Hebrew, the popup and options page are in Hebrew.
+
+## Develop
+
+```
+npm run check                                   # build, unit tests, web-ext lint
+npm run e2e:chromium                            # needs Playwright
+FIREFOX_BIN=/path/to/firefox npm run e2e:firefox
+npm run package                                 # zips in dist/artifacts
+```
+
+- How it is built: [docs/architecture.md](docs/architecture.md)
+- What SES knows about Sefaria's pages: [docs/sefaria-adapter.md](docs/sefaria-adapter.md)
+- Tests: [docs/testing.md](docs/testing.md)
+- Releasing, and the Edge checklist: [docs/release.md](docs/release.md)
+- Fonts, data and their licenses: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
+
+The build copies source files as they are; nothing is minified.
+
+## Feedback
+
+Use **Send feedback** in the popup, or write to Harrison@IvritSuite.com.

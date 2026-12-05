@@ -1,0 +1,100 @@
+# The Sefaria adapter
+
+`src/sefaria/` is the only code that knows Sefaria's markup. Everything here was checked against
+the live site in headless Chromium and against Sefaria-Project's source; when the site changes,
+re-check with the `--live` suites (`docs/testing.md`) and fix it here.
+
+## What modules get
+
+```js
+const stop = SES.adapter.subscribe(function (event) {
+  // event.type: 'added' | 'changed' | 'removed'
+  // event.block: { el, kind: 'segment' | 'sheet', lang: 'he' | 'en', ref, sidebar }
+});
+```
+
+A new subscriber is told `added` for every block already on the page. `changed` means the
+block's contents were replaced, so anything built from its text nodes is stale. `removed` means
+the element left the document. The observer starts with the first subscriber and stops with the
+last, so with no module on nothing watches the page. It reads the DOM and never writes to it.
+
+`lang` says which of Sefaria's two slots the block sits in, not what script its text is in: the
+sidebar can put Hebrew in the English slot. A module that cares about Hebrew letters looks at
+the text.
+
+## Sources
+
+| File | Hosts | Selector | Block |
+|---|---|---|---|
+| `reader.js` | www.sefaria.org, www.sefaria.org.il | `p.segmentText > .contentSpan` | one language of one segment; `ref` from the closest `.segment[data-ref]` |
+| `sheets.js` | voices.sefaria.org | `.sheetItem .sourceContentText` | one language of one sheet item; `ref` is `null` |
+
+Blocks inside an editable region (`[contenteditable]`, `[data-slate-editor]`) are skipped: a
+sheet's owner edits it in place.
+
+## Reader markup
+
+```
+body.interface-english[data-active-module="library"]
+  div#s2 > … > div.readerPanelBox > div.readerPanel.serif.bilingual.stacked.light
+    div.textColumn                      (the scroll container)
+      div.textRange.basetext > … > span.rangeSpan
+        div.segment[data-ref="Genesis 1:1"][tabindex=0]
+          div.segmentNumber > span.segmentNumberInner > span.contentSpan.en
+          p.segmentText
+            span.contentSpan.he.primary[lang=he]
+            span.contentSpan.en.translation[lang=en]
+```
+
+- The child combinator in the selector matters: in Hebrew-only mode the verse number is a
+  `span.contentSpan.he` too.
+- Sections load as the reader scrolls and are never unloaded.
+- The vowels and cantillation switches keep the span and replace its children (`changed`). A
+  language change replaces the spans (`removed` then `added`).
+- Reader settings are classes on `.readerPanel`: `hebrew | english | bilingual`,
+  `stacked | heLeft | heRight`, `segmented | continuous`, `light | dark | sepia`. Whether vowels
+  show is not in the DOM; a module simply finds no vowel marks in the text.
+- The sidebar (`.readerPanelBox.sidebar`, `.connectionsPanel`) uses the same segment markup.
+- Hebrew body text takes its font from `--hebrew-serif-font-family`, defined on
+  `[data-active-module="library"]` (and with the same value on `"voices"`).
+
+Inline markup inside a Hebrew verse:
+
+| Markup | Meaning | Note for modules |
+|---|---|---|
+| `big`, `small` | large and small letters | part of the word |
+| `b`, `small` around `׀` | paseq | not a word |
+| `br` | line break | a word boundary |
+| `sup.footnote-marker` + `i.footnote` | a note (hidden by Sefaria) | not part of the verse |
+| `span.mam-spi-pe`, `span.mam-spi-samekh` | `{פ}` / `{ס}` paragraph marks | not part of the verse |
+| `span.mam-spi-invnun` | inverted nun | not part of the verse |
+| `span.mam-kq` > `.mam-kq-k` + `.mam-kq-q` | written and read forms | the read form (`-q`) is what is said |
+| `span.mam-implicit-maqaf` | a joined pair without a printed maqaf | a word boundary |
+
+## Sheet markup
+
+```
+body[data-active-module="voices"]
+  div.sheetsInPanel > … > div.sheetContent > div.text > div.textInner
+    section.SheetSource
+      div.sheetItem.segment[data-node]
+        div.he > div.ref > a   +   div.sourceContentText
+        div.en > div.ref > a   +   div.sourceContentText
+    section.SheetOutsideText   > div.sheetItem.segment.enOnly > div.en > div.sourceContentText
+    section.SheetOutsideBiText > div.sheetItem > div.he|div.en > div.sourceContentText.outsideBiText
+```
+
+No `data-ref`, no `.contentSpan`.
+
+## What Sefaria handles itself (never interfere)
+
+- A click on a segment opens the sidebar; Enter or Space on a focused segment does the same.
+- A document-level `copy` handler rewrites the clipboard (it appends the source).
+- A `mouseup` handler acts on the selection.
+- Escape closes a panel.
+- A `color=dark` cookie switches on a handful of leftover `.dark` rules. No control sets it and
+  SES never does; dark mode must still look right if a visitor has it.
+- An assistant widget (`lc-chatbot`) renders in a closed shadow tree that page styles cannot reach.
+
+The fixtures in `test/fixtures/` reproduce this tree and these handlers by hand and log each
+event, so the suites can prove SES swallowed none.

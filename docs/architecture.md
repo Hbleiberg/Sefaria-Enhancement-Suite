@@ -1,0 +1,133 @@
+# Architecture
+
+How SES is put together. The binding rules are in `CLAUDE.md`; this file explains the parts.
+
+## The shape
+
+```
+manifest/        base.json + one overlay per browser (chrome.json, edge.json, firefox.json)
+src/core/        ns, safe-json, defs, settings, caps, styles, registry, i18n
+src/lib/         pure helpers (no DOM, no extension API), unit-tested in Node
+src/sefaria/     the adapter: every selector, the only MutationObserver
+src/modules/<id> def.js, module.js, and options.js / background.js where needed
+src/content/     main.js, the content script's entry
+src/background/  background.js (shared), sw.js (Chrome and Edge entry), start.js
+src/ui/          popup and options page
+_locales/        en, he
+fonts/           font files, each beside its license file
+scripts/         build.mjs and developer tools
+test/            unit/, fixtures/, e2e/
+```
+
+There is no bundler. Every file is a plain script wrapped in a function that adds to one object,
+`globalThis.SES`. In a content script that global belongs to the extension's isolated world, so
+the page cannot see it. The same files load unchanged in Node for the unit tests.
+
+## Load order
+
+Order is kept by hand in five lists, and the build checks them:
+
+| List | Used by | Holds |
+|---|---|---|
+| `manifest/base.json` → `content_scripts[0].js` | every Sefaria page | core, lib, adapter, each module's `def.js` then `module.js`, `content/main.js` last |
+| `src/background/sw.js` → `importScripts(...)` | Chrome, Edge | core, each module's `def.js` and `background.js`, `start.js` last |
+| `manifest/firefox.json` → `background.scripts` | Firefox | the same files as `sw.js`, as paths from the package root |
+| `src/ui/popup.html` | popup | core, each `def.js`, `ui-common.js`, `popup.js` |
+| `src/ui/options.html` | options page | core, each `def.js`, each module's `options.js`, `options.js` |
+
+A `def.js` comes after `core/defs.js` and before anything that reads settings. A `module.js`
+comes after `core/registry.js`.
+
+## Modules
+
+`def.js` declares a module as plain data:
+
+```js
+SES.defs.register({
+  id: 'dark',
+  name: 'modDarkName',            // message keys
+  description: 'modDarkDesc',
+  defaultOn: false,
+  requires: [],                   // names in SES.caps
+  quick: 'mode',                  // optional: the popup shows Off + this option's values
+  options: { mode: { type: 'enum', values: ['on', 'os'], default: 'on' } }
+});
+```
+
+Option types: `enum` (`values`, `default`, optional `valueRequires` and `hidden`), `bool`,
+`colorMap` (`keys`; values are six-digit hex colors), `custom` (`default`, `clean(raw)`).
+
+`module.js` supplies the behavior:
+
+```js
+SES.registry.implement('dark', {
+  init(ctx) { … },           // start: subscribe, add styles
+  update(opts, ctx) { … },   // optional: options changed while running (else teardown + init)
+  teardown() { … }           // remove everything init and update added
+});
+```
+
+`ctx` carries `id`, `opts`, `caps`, `styles`, `adapter`, `guard(fn)` and `isDark()`.
+`SES.runtime.apply(settings)` starts a module when it is on, not failed, and its `requires` are
+met; stops it when it is switched off; calls `update` when its options change. An error in
+`init`, `update` or any callback wrapped in `ctx.guard` tears the module down for that page and
+logs `module "<id>" was switched off on this page:` with the error. Other modules carry on.
+
+The options page draws a card per module: its switch, a segmented control per visible `enum`
+option (labelled by message keys `opt_<module>_<option>` and `opt_<module>_<option>_<value>`),
+then whatever the module's `options.js` adds through
+`SES.optionsUI[id] = function (container, opts, save, def)`.
+
+## Settings
+
+`storage.sync` holds `schemaVersion` and one item per module, `mod.<id>` = `{ on, ...options }`.
+`SES.settings`:
+
+- `load()` reads, migrates and sanitizes; `setModule(id, patch)` merges and stores one module;
+  `replaceAll(settings)` stores everything (import).
+- `sanitize(raw)` returns a complete, valid object whatever it is given. It is the only way
+  values enter the program.
+- `migrate(settings, fromVersion)` runs `MIGRATIONS[n]` for each version from the stored one up
+  to `SCHEMA_VERSION`. A newer version's settings are read as they are and sanitized.
+- `onChange(cb)` follows changes from any tab or synced device.
+- `exportText` / `importText`: a JSON file `{ app, schemaVersion, settings }`. Import refuses a
+  file over 200,000 characters, anything that is not JSON, and anything without SES's `app`
+  value; what passes is migrated and sanitized.
+
+Large or device-only values (uploaded fonts) live in `storage.local` and are not exported.
+
+## Messages and the background
+
+The background script holds no state. `SES.bg.onMessage(type, handler)` registers a handler for
+`{ type: 'ses:<name>' }`; the reply is `{ ok: true, value }` or `{ ok: false, error }`, always
+through `sendResponse`. `SES.bg.onSettings(handler)` runs at start-up, on install or update,
+and after every settings change. Senders other than this extension are ignored.
+
+## Styles and decoration
+
+- `SES.styles.set(id, css)` keeps one `<style data-ses="<id>">` in `<head>`; `remove(id)` takes
+  it out. The adapter ignores mutations on SES's own nodes.
+- Text decoration uses the CSS Custom Highlight API: `StaticRange`s over Sefaria's own text
+  nodes, registered under names that start with `ses-`, painted by `::highlight()` rules.
+  `SES.textWalk` turns a text block into one string plus a map back to (text node, offset).
+- `SES.caps` reports what the browser can do. A missing capability hides the module or option.
+- `SES.bus` is a small in-page event bus (`theme` is emitted when dark mode flips).
+
+## The build
+
+`node scripts/build.mjs [chrome|edge|firefox] [--zip]` (Node 22+, no dependencies for the build
+itself):
+
+1. Merges `manifest/base.json` with the browser's overlay and sets `version` from `package.json`.
+2. Copies `src/`, `_locales/`, `fonts/`, the icon PNGs, `LICENSE` and `THIRD_PARTY_LICENSES.md`
+   into `dist/<browser>/`. No file is transformed.
+3. Fails if: a file the manifest names is missing; `sw.js` and Firefox's background list differ;
+   Chrome's or Edge's manifest has `background.scripts` or `update_url`; a locale's keys differ
+   from English; a message names a browser; a message key used in `src/` is not defined; a
+   module file is missing from a list it belongs in.
+4. `--zip` writes `dist/artifacts/ses-<browser>-<version>.zip` with `web-ext build`.
+
+Chrome and Edge get `background.service_worker` and `minimum_chrome_version`; Firefox gets
+`background.scripts` and `browser_specific_settings.gecko` (id, `strict_min_version`,
+`data_collection_permissions`). Neither sees the other's keys: Chrome warns about
+`background.scripts`, and Firefox would ignore `service_worker`.

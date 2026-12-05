@@ -1,0 +1,48 @@
+# Releasing
+
+A release is the maintainer's action. A session prepares it and stops before any upload.
+
+## Steps
+
+1. Bump `version` in `package.json` (the build writes it into each manifest).
+2. `npm ci && npm run check`
+3. `npm run e2e:chromium` and `FIREFOX_BIN=… npm run e2e:firefox`, then both again with `--live`.
+4. `npm run package` → `dist/artifacts/ses-chrome-<v>.zip`, `ses-edge-<v>.zip`, `ses-firefox-<v>.zip`.
+5. Walk the Edge checklist below with `dist/edge` loaded unpacked.
+6. Upload each zip with the matching text from `store/chrome.md`, `store/edge.md`, `store/firefox.md`.
+
+## Minimum versions
+
+| Browser | Floor | Why |
+|---|---|---|
+| Chrome, Edge | 105 | first version with the CSS Custom Highlight API and `:has()` |
+| Firefox | 149 | first version where `::highlight()` draws every look SES uses |
+
+They are set in `manifest/chrome.json`, `manifest/edge.json` (`minimum_chrome_version`) and
+`manifest/firefox.json` (`strict_min_version`).
+
+## Mozilla's source-code requirement
+
+Mozilla asks for source when a package contains code that was bundled, concatenated or minified.
+SES's own files are shipped as written. Any vendor file (a third-party library built into one
+file) is the exception: upload the repository as the source, and say in the reviewer notes that
+`npm ci && npm run build-for-amo` rebuilds `dist/firefox` exactly. Each vendor file's section in
+`THIRD_PARTY_LICENSES.md` names its package, version and build script.
+
+## Edge hand checklist
+
+Load: `edge://extensions` → Developer mode → Load unpacked → `dist/edge`.
+
+- [ ] The extension loads with no error or warning on its card.
+- [ ] The toolbar popup opens; every module is listed and off; the footer shows "Powered by IvritSuite" and "Send feedback".
+- [ ] Tab reaches every popup control, each shows a focus ring, Space or the arrow keys change it.
+- [ ] "More options" opens the options page in a tab; the unofficial line is there.
+- [ ] On https://www.sefaria.org/Genesis.1 with every module off, the page looks as it does without the extension.
+- [ ] Each module: switch on in the popup with the page open → it applies without a reload; switch off → the page is as before.
+- [ ] Dark mode on, then reload: the page is dark from the first paint, with no white flash.
+- [ ] Dark mode on "Follow my device": change Windows' color mode and the page follows.
+- [ ] A sheet on https://voices.sefaria.org shows the same modules working.
+- [ ] Click a verse (sidebar opens), select and copy text (Sefaria's source line is still appended), press Escape (panel closes).
+- [ ] Options → Export settings, change something, Import the file: the earlier settings return.
+- [ ] Switch the browser to Hebrew: popup and options page are in Hebrew, laid out right to left.
+- [ ] Remove site access in the extension's details: the popup offers "Allow access".
