@@ -21,6 +21,7 @@ to Sefaria. Each tool is a module that is off until someone switches it on.
 | The namespace, load order, registry, settings, messages, the build | `docs/architecture.md` |
 | Any selector, the MutationObserver, text blocks, what Sefaria re-renders | `docs/sefaria-adapter.md` |
 | A module (`src/modules/<id>/`) | `docs/modules/<id>.md` |
+| The chant timing table (`data/pockettorah/`, `scripts/build-chant-data.mjs`, `scripts/chant-sources/`), its repairs and the audit (`scripts/audit/`) | `docs/modules/chant.md` → *The timing table*, *The audit* |
 | A vendor file (`src/vendor/`, `scripts/build-vendor.mjs`) | `docs/architecture.md` → *The build*, `docs/modules/translit.md` → *The library* |
 | Tests, fixtures, running Firefox, the live-site checks | `docs/testing.md` |
 | Versions, packaging, store uploads, the Edge hand checklist | `docs/release.md` |
@@ -36,7 +37,7 @@ to Sefaria. Each tool is a module that is off until someone switches it on.
 
 ### Nothing is collected
 5. **No analytics, no accounts, no remote logging, no AI provider** — `SES.warn` writes to the console only.
-6. **The only network requests SES may ever make are for audio and timing files after a user presses play** — today it makes none, so the manifest has no host beyond Sefaria's; a new request means a new host permission, a line in `PRIVACY.md` and the store data declarations, in the same commit.
+6. **The only network requests SES may ever make are for audio and timing files after a user presses play** — today there is one, the chant-along recording from PocketTorah's repository (`docs/modules/chant.md` → *The request*); a new request means a line in `PRIVACY.md` and the store data declarations in the same commit, and a host permission only where the browser requires one.
 7. **Firefox's `data_collection_permissions` is written from what the code does** — re-read it whenever a request, a permission or a stored value is added.
 8. **No remotely hosted code** — everything that runs ships in the package; no `eval`, no `new Function`, no script or style fetched at run time.
 
@@ -72,6 +73,7 @@ to Sefaria. Each tool is a module that is off until someone switches it on.
 11. **User-facing text is a message key in `_locales/en` and `_locales/he`, never a literal** — the build fails on a key missing from either, on a key used but undefined, and on any message that names a browser (Microsoft's store refuses a listing that names another one).
 12. **Logical CSS only** (`margin-inline-*`, `inset-inline-*`, `text-align: start`); the popup and options page take `dir` from the browser's UI language.
 13. **Any string from storage, a file or the page reaches the DOM through `textContent` or `setAttribute`, never `innerHTML`**, and any value placed in a style rule is a checked color, a number SES computed, a name from a fixed list, or a font list rebuilt from checked names (`SES.fontLib.cleanStack`).
+14. **The chant timing table is built, never edited, and a repaired verse is lit word by word only after a person has heard it** — `data/pockettorah/` comes from `node scripts/build-chant-data.mjs`, and `heard: true` in `scripts/chant-sources/corrections.json` is set from someone's listening, never by a script (a wrong word lit is worse than none).
 
 ## Definition of done — check EVERY item before finishing a change
 - [ ] `npm run check` (build, unit tests, `web-ext lint` with 0 errors and 0 warnings).
@@ -82,6 +84,7 @@ to Sefaria. Each tool is a module that is off until someone switches it on.
 - [ ] Added a file a list must carry? → every list in Architecture rule 3.
 - [ ] Added a font, library or data? → `THIRD_PARTY_LICENSES.md`, its license file, same commit.
 - [ ] Changed a vendored library or its version? → `npm run vendor`, its row and license file, and the unit tests that hold its expected output (`npm run check` fails on a vendor file that differs from a rebuild).
+- [ ] Touched `scripts/chant-sources/` or the chant data build? → `node scripts/build-chant-data.mjs` and commit `data/pockettorah/` with it (`npm run check` fails when they differ).
 - [ ] Added a permission, host, request or stored value? → `PRIVACY.md`, `store/*.md`, the Firefox data declaration.
 - [ ] Changed how a part works or a binding rule? → the `docs/` file, or one sentence here.
 - [ ] Release? → `docs/release.md` (version bump, three zips, the Edge hand checklist).

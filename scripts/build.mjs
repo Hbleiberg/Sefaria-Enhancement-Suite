@@ -16,7 +16,7 @@ import { execFileSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BROWSERS = ['chrome', 'edge', 'firefox'];
-const COPY_DIRS = ['src', '_locales', 'fonts'];
+const COPY_DIRS = ['src', '_locales', 'fonts', 'data'];
 const COPY_FILES = ['LICENSE', 'THIRD_PARTY_LICENSES.md'];
 
 const args = process.argv.slice(2);
@@ -97,7 +97,7 @@ function checkMessageUse(keys) {
       const s = fs.readFileSync(p, 'utf8');
       for (const m of s.matchAll(/data-i18n(?:-[a-z-]+)?="([A-Za-z0-9_]+)"/g)) used.add(m[1]);
       for (const m of s.matchAll(/\bt\('([A-Za-z0-9_]+)'\s*[,)]/g)) used.add(m[1]);
-      for (const m of s.matchAll(/\b(?:name|description|label|labelKey)\s*:\s*'((?:mod|opt|font|nik|ui)[A-Za-z0-9_]+)'/g)) used.add(m[1]);
+      for (const m of s.matchAll(/\b(?:name|description|label|labelKey)\s*:\s*'((?:mod|opt|font|nik|ui|chant)[A-Za-z0-9_]+)'/g)) used.add(m[1]);
     }
   };
   walk(path.join(ROOT, 'src'));

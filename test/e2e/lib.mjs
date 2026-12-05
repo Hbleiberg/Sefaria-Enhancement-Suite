@@ -36,6 +36,28 @@ function fixtureBody(url) {
   return { status: 200, contentType: TYPES[path.extname(file)] || 'application/octet-stream', body: fs.readFileSync(file) };
 }
 
+/* Stand-ins for hosts other than Sefaria's (the audio host): a test registers one, and both
+   engines answer matching requests from it instead of the network. answer({ url, method,
+   headers }) returns { status, headers, contentType, body }. */
+const standIns = [];
+export function standIn(match, answer) {
+  const entry = { match, answer };
+  standIns.push(entry);
+  return () => { const i = standIns.indexOf(entry); if (i !== -1) standIns.splice(i, 1); };
+}
+function standInFor(url) {
+  let u;
+  try { u = new URL(url); } catch { return null; }
+  return standIns.find(s => s.match(u)) || null;
+}
+function standInBody(url, method, headers) {
+  const s = standInFor(url);
+  if (!s) return null;
+  const lower = {};
+  for (const k of Object.keys(headers || {})) lower[k.toLowerCase()] = headers[k];
+  return s.answer({ url, method, headers: lower });
+}
+
 export function fixtureUrl(name) {
   const origin = name.startsWith('sheets') ? FIXTURE_ORIGINS.sheets : FIXTURE_ORIGINS.reader;
   return origin + FIXTURE_PATH + name;
@@ -69,6 +91,10 @@ async function openChromium(opts) {
   await ctx.route(u => u.pathname.startsWith(FIXTURE_PATH), route => {
     const r = fixtureBody(route.request().url());
     route.fulfill(r);
+  });
+  await ctx.route(u => !!standInFor(u.href), route => {
+    const req = route.request();
+    route.fulfill(standInBody(req.url(), req.method(), req.headers()));
   });
   let extPage = null;
   const session = {
@@ -138,7 +164,7 @@ async function openFirefox(opts) {
       await page.setRequestInterception(true);
       page.on('request', req => {
         let r = null;
-        try { r = fixtureBody(req.url()); } catch { /* not a fixture */ }
+        try { r = fixtureBody(req.url()) || standInBody(req.url(), req.method(), req.headers()); } catch { /* not a fixture */ }
         if (r) req.respond(r).catch(() => {});
         else req.continue().catch(() => {});
       });
@@ -150,6 +176,7 @@ async function openFirefox(opts) {
        the tab's medium override (what the developer tools' print simulation sets). */
     async emulateScheme(page, scheme) {
       await privileged(v => Services.prefs.setIntPref('layout.css.prefers-color-scheme.content-override', v), scheme === 'dark' ? 0 : 1);
+      await page.bringToFront();
     },
     async emulatePrint(page, on) {
       const url = page.url();
@@ -159,6 +186,8 @@ async function openFirefox(opts) {
           if (b.currentURI.spec === u) b.browsingContext.mediumOverride = medium;
         }
       }, [url, on ? 'print' : '']);
+      /* The privileged page opened in front; a tab behind it gets no frames. */
+      await page.bringToFront();
     },
     async setViewport(page, w, h) { await page.setViewport({ width: w, height: h, deviceScaleFactor: opts.scale || 1 }); },
     async shot(page, name) { fs.mkdirSync(OUT, { recursive: true }); await page.screenshot({ path: path.join(OUT, `firefox-${name}.png`) }); },

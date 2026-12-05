@@ -65,7 +65,9 @@ test('the listings state the permissions the manifest asks for, and no others', 
 });
 
 test('nothing in the shipped code makes a network request of its own', () => {
-  /* The only fetch is the background reading a font file out of the package. */
+  /* The only fetches are the background reading a file out of the package: a font, or a
+     timing table for chant-along. (Chant-along's recordings are played by an Audio object,
+     after a press; test/unit/chant.test.mjs holds that to one place and one host.) */
   const hits = [];
   const walk = dir => {
     for (const e of fs.readdirSync(new URL('../../' + dir + '/', import.meta.url), { withFileTypes: true })) {
@@ -77,7 +79,11 @@ test('nothing in the shipped code makes a network request of its own', () => {
     }
   };
   walk('src');
-  assert.deepEqual(hits, ['src/modules/fonts/background.js']);
+  assert.deepEqual(hits.sort(), ['src/modules/chant/background.js', 'src/modules/fonts/background.js']);
+  const chant = read('src/modules/chant/background.js');
+  assert.equal((chant.match(/\bfetch\s*\(/g) || []).length, 1);
+  assert.match(chant, /g\.fetch\(chrome\.runtime\.getURL\(rel\)\)/);
+  assert.match(chant, /var DIR = 'data\/pockettorah\/';/);
   assert.match(read('src/modules/fonts/background.js'), /fetch\(chrome\.runtime\.getURL\('fonts\/' \+ font\.file\)\)/);
   assert.ok(!/\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon/.test(read('src/vendor/hebrew-transliteration.js')));
 });

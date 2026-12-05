@@ -2,12 +2,14 @@
   "background": {
     "scripts": [
       "src/core/ns.js",
+      "src/core/flags.js",
       "src/core/safe-json.js",
       "src/lib/color.js",
       "src/lib/bytes.js",
       "src/lib/nikud.js",
       "src/lib/hebrew.js",
       "src/lib/translit.js",
+      "src/lib/chant.js",
       "src/core/defs.js",
       "src/core/settings.js",
       "src/background/background.js",
@@ -18,6 +20,8 @@
       "src/modules/nikud/def.js",
       "src/modules/translit/def.js",
       "src/modules/translit/background.js",
+      "src/modules/chant/def.js",
+      "src/modules/chant/background.js",
       "src/background/start.js"
     ]
   },

@@ -12,7 +12,10 @@ npm test
 `src/sefaria/text-walk.js` are plain scripts, so a test imports them for their side effect and
 reads `globalThis.SES`. Every pure function has cases here; the vowel keying and tokenizer cases
 come from IvritSuite's Torah Trainer. The transliteration tests run the vendor file itself, so
-they hold the readings a library update must keep.
+they hold the readings a library update must keep. `chant.test.mjs` holds what ships of
+chant-along (the table decodes, the pure player decisions, and a reading of the module's source
+for the promises it makes about Sefaria's page); `chant-data.test.mjs` holds the data build and
+the audit, and fails when `data/pockettorah/` differs from a rebuild.
 
 ## End-to-end, in Chromium and in Firefox
 
@@ -36,13 +39,21 @@ node test/e2e/run.mjs firefox --live           # also the real site (needs netwo
   `about:config` (a privileged page) and runs code there: the color scheme is the preference
   `layout.css.prefers-color-scheme.content-override`, print is the tab's
   `browsingContext.mediumOverride`. `s.emulateScheme()` and `s.emulatePrint()` hide the
-  difference from a suite.
+  difference from a suite. Opening that page puts the tested tab behind it, where a browser
+  stops frames, smooth scrolling and focus; both helpers bring the tested tab back to the front.
 - **Fixtures.** `test/fixtures/reader.html` and `sheets.html` are answered by request
   interception at `https://www.sefaria.org/ses-fixture/…` and
   `https://voices.sefaria.org/ses-fixture/…`, so the package under test is the shipped one with
   its real host list. `fixture.js` builds Sefaria's element tree and re-renders the way React
   does (`fixture.setVowels`, `setLanguage`, `setLayout`, `setFlow`, `loadMore`, `addPanel`,
   `openSidebar`) and logs the events Sefaria handles (`fixture.log`).
+- **Sound.** `test/e2e/stand-in.mjs` answers `raw.githubusercontent.com` with a generated tone
+  as long as the real recording (lengths come from the shipped table), supports range requests,
+  and records what it was sent, so the chant suite can prove that nothing is requested before a
+  press and what a request carries. `test/fixtures/chant.html` is the reader fixture with the
+  verses of `verses-chant.js` (the end of one aliyah and the start of the next; one verse a
+  word short, to stand for another edition). Headless Firefox reports a decode error while a
+  recording plays on with no sound device; the player tolerates it.
 - **Settings** are changed the way the UI changes them: `s.setModule(id, patch)` runs
   `SES.settings.setModule` inside the real options page.
 - **A suite** is `test/e2e/<name>.mjs` exporting `async function (s, t, { live })`. `run.mjs`
@@ -62,11 +73,16 @@ font); light and dark; one panel and two; Hebrew only and bilingual; vowels off 
 after more text loads; the sidebar; a sheet; and that the fixture's click, copy, selection and
 key log is the same as without the module.
 
+**What no suite can do:** press the chant-along shortcut. Headless Chromium registers the
+command without a key, and neither driver can send a browser-level shortcut; the suites prove
+the command is registered and that its message plays and pauses, and the keystroke itself is on
+the hand checklist (`docs/release.md`).
+
 ## Lint
 
 ```
 npm run lint        # web-ext lint on dist/firefox: 0 errors, 0 warnings
-npm run check       # build + unit tests + lint
+npm run check       # vendor check + chant-data check + build + unit tests + lint
 ```
 
 ## Edge
@@ -77,6 +93,13 @@ at each release: the checklist is in `docs/release.md`.
 ## Developer tools
 
 - `node scripts/make-icons.mjs` re-renders the PNG icons from `icons/ses-icon.svg` and `icons/ses-icon-small.svg` (the committed PNGs are the maintainer's own renders).
+- `node scripts/build-chant-data.mjs` and `node scripts/audit/audit-chant.mjs` build and audit
+  the chant timing table (`docs/modules/chant.md`). Only `--fetch`, `measure` and `align.py`
+  need the network or audio; everything `npm run check` runs reads committed files.
+- `node scripts/audit/live-words.mjs [Book.chapter…]` opens live Sefaria pages and counts each
+  verse's Hebrew words the way the chant module does, against the counts the timing table was
+  built on. Where they differ the verse is lit as a whole, so this shows how often that
+  happens; run it when Sefaria's markup or `src/sefaria/spoken.js` changes.
 - `node scripts/audit-dark.mjs [url…] [--light]` opens live Sefaria pages in Chromium with dark
   mode on, prints what `measure.mjs` finds and saves a screenshot of each to `test/e2e/out/`.
   With no URL it walks a standard list of page types. It changes nothing; it is how

@@ -17,7 +17,7 @@ session. Package: `dist/artifacts/ses-firefox-<version>.zip` (`npm run package`)
 **Add-on URL (slug):** `sefaria-enhancement-suite`
 
 **Summary** (250 characters at most):
-Optional reading tools for Sefaria: dark mode, a choice of seventeen Hebrew fonts, color-coded vowels and transliteration. Each tool is switched on by itself, and nothing is collected.
+Optional reading tools for Sefaria: dark mode, a choice of seventeen Hebrew fonts, color-coded vowels, transliteration and chant-along for the Torah. Each tool is switched on by itself, and nothing is collected.
 
 **Description (English):**
 
@@ -34,6 +34,8 @@ WHAT YOU GET
 
 • Transliteration. A line of Latin letters under each verse that has vowels shows how it is read. Five styles: Modern Israeli, Ashkenazi, two academic styles (SBL and Brill), and syllables with the stress marked. Choose the size, and whether the four-letter name is written Adonai or Hashem.
 
+• Chant-along. On a page of the Torah, press play on a verse and hear it chanted, with each Hebrew word lit as it is sung. Repeat a verse, slow it down, or let it read on. The recordings are PocketTorah's (Reform melody), by Russel Neiss and Rabbi Charlie Schwartz.
+
 The tools work together, in the main text, in the sidebar and on source sheets, and they follow Sefaria's own settings: switch vowels off in Sefaria and the colors and transliteration go with them.
 
 MADE FOR THE CLASSROOM
@@ -46,7 +48,7 @@ Clicking a verse still opens Sefaria's sidebar, copying still copies what Sefari
 
 PRIVATE
 
-Nothing is collected. No analytics, no accounts, no tracking. The extension makes no network requests of its own; everything it needs, fonts included, is inside it. Your settings stay in your browser's own storage, and a font you add stays on your device.
+Nothing is collected. No analytics, no accounts, no tracking. The extension has no server and sends nothing about you anywhere. The one thing it fetches is a recording, and only after you press play in Chant-along: your browser then asks GitHub, where PocketTorah keeps its recordings, for that audio file. Everything else, fonts included, is inside the extension. Your settings stay in your browser's own storage, and a font you add stays on your device.
 
 It works only on www.sefaria.org, www.sefaria.org.il and voices.sefaria.org.
 
@@ -58,7 +60,7 @@ Sefaria Enhancement Suite is an independent project. It is not affiliated with, 
 ```
 
 **Summary (Hebrew):**
-כלי קריאה לבחירה לאתר ספריא: מצב כהה, שבעה־עשר גופנים עבריים, ניקוד צבעוני ותעתיק. כל כלי מופעל בנפרד, ושום מידע אינו נאסף.
+כלי קריאה לבחירה לאתר ספריא: מצב כהה, שבעה־עשר גופנים עבריים, ניקוד צבעוני, תעתיק וקריאה בטעמים לתורה. כל כלי מופעל בנפרד, ושום מידע אינו נאסף.
 
 **Description (Hebrew):**
 
@@ -75,6 +77,8 @@ Sefaria Enhancement Suite מוסיף כלי קריאה לבחירה לטקסטי
 
 • תעתיק. שורה באותיות לטיניות מתחת לכל פסוק מנוקד מראה איך קוראים אותו. חמישה סגנונות: ישראלי מודרני, אשכנזי, שני סגנונות אקדמיים (SBL ו־Brill), והברות עם סימון ההטעמה. אפשר לבחור גודל, ואם שם ההוויה ייכתב Adonai או Hashem.
 
+• קריאה בטעמים. בדף של התורה, לוחצים על הפעלה ליד פסוק ושומעים אותו בטעמים, וכל מילה מוארת בזמן שהיא מושרת. אפשר לחזור על פסוק, להאט, או להמשיך לקרוא ברצף. ההקלטות הן של PocketTorah (נוסח רפורמי), מאת ראסל נייס והרב צ׳רלי שוורץ.
+
 הכלים פועלים יחד, בטקסט הראשי, בחלונית הצד ובדפי מקורות, ומתאימים את עצמם להגדרות של ספריא: כשמכבים את הניקוד בספריא, גם הצבעים והתעתיק נעלמים.
 
 נבנה בשביל הכיתה
@@ -87,7 +91,7 @@ Sefaria Enhancement Suite מוסיף כלי קריאה לבחירה לטקסטי
 
 פרטיות
 
-לא נאסף דבר. אין ניתוח שימוש, אין חשבונות ואין מעקב. התוסף אינו שולח בקשות רשת משלו; כל מה שהוא צריך, כולל הגופנים, נמצא בתוכו. ההגדרות נשמרות באחסון של הדפדפן, וגופן שהוספתם נשאר במכשיר שלכם.
+לא נאסף דבר. אין ניתוח שימוש, אין חשבונות ואין מעקב. לתוסף אין שרת והוא אינו שולח עליכם דבר. הדבר היחיד שהוא מוריד הוא הקלטה, ורק אחרי שלחצתם על הפעלה בקריאה בטעמים: אז הדפדפן מבקש מ־GitHub, שם PocketTorah שומר את ההקלטות, את קובץ השמע. כל השאר, כולל הגופנים, נמצא בתוך התוסף. ההגדרות נשמרות באחסון של הדפדפן, וגופן שהוספתם נשאר במכשיר שלכם.
 
 התוסף פועל רק באתרים www.sefaria.org,‏ www.sefaria.org.il ו־voices.sefaria.org.
 
@@ -113,10 +117,17 @@ offered for Android in this release).
 
 ## Data collection
 
-The manifest declares `"data_collection_permissions": { "required": ["none"] }`, and that is
-what the code does: no request leaves the browser, and nothing about the user or their reading
-is stored outside the browser's own extension storage. Re-read this whenever a request, a
-permission or a stored value is added (`CLAUDE.md`, rule 7).
+The manifest declares `"data_collection_permissions": { "required": ["none"] }`: the extension
+collects nothing and sends nothing about the user or their reading anywhere; settings stay in
+the browser's own extension storage.
+
+It does make one request (`docs/modules/chant.md` → *The request*): in Chant-along, after the
+user presses play, an audio element fetches an MP3 from PocketTorah's public repository on
+`raw.githubusercontent.com`. That request carries only what any media request carries (IP
+address, user agent, a referrer naming Sefaria's site), no cookie, and nothing reaches the
+developer. The maintainer's decision is to keep "none" and to state the request plainly in the
+notes to the reviewer, asking them to rule. Re-read this whenever a request, a permission or a
+stored value is added (`CLAUDE.md`, rule 7).
 
 Minimum version: Firefox 149 (`strict_min_version`), the first where every vowel-color look is
 drawn.
@@ -131,15 +142,18 @@ page, so its header is in the picture; do not add Sefaria's logo to any promotio
 2. Dark mode with vowel colors.
 3. Transliteration under each verse (Modern Israeli).
 4. A Torah-scroll font (Shlomo Stam) on a Hebrew-only page.
-5. The popup open over the page, showing the four tools.
+5. The popup open over the page, showing the five tools.
 6. The options page: the font list or the color pickers.
+7. Chant-along playing a verse of Genesis 1, a word lit and the player bar showing.
 
 ## Source code upload
 
 Upload the repository at the release commit (a zip without `node_modules`, `dist` and
 `test/e2e/out`). One file in the package is machine-made: `src/vendor/hebrew-transliteration.js`,
 the npm packages `hebrew-transliteration` 2.9.1 and `havarotjs` 0.25.2 (both MIT) bundled into
-one unminified file by esbuild. Every other file is shipped exactly as written.
+one unminified file by esbuild. Every other script is shipped exactly as written. The files in
+`data/pockettorah/` are data, not code: word timings written by `scripts/build-chant-data.mjs`
+from the committed files in `scripts/chant-sources/` (`--check` proves they equal a rebuild).
 
 ## Notes to the reviewer
 
@@ -157,7 +171,17 @@ source files unchanged into dist/firefox, whose files are byte for byte those in
 uploaded package.
 "node scripts/build-vendor.mjs --check" confirms the committed vendor file equals a rebuild.
 
-No remote code, no eval, no network requests. The scripting permission is used for two things:
+No remote code and no eval. There is one network request: in Chant-along, after the user presses
+play, an audio element owned by the content script fetches an MP3 from
+raw.githubusercontent.com/rneiss/PocketTorah at a pinned commit (src/lib/chant.js, COMMIT).
+It carries what any media request carries (IP address, user agent, a referrer naming
+www.sefaria.org) and no cookie; nothing is sent to the developer, and nothing is requested
+before play is pressed. The word timings are inside the package (data/pockettorah/, built by
+scripts/build-chant-data.mjs from the committed files in scripts/chant-sources/). The manifest
+declares data_collection_permissions "none" on that basis. If you judge that this request needs
+a declared category, please say which and it will be added.
+
+The scripting permission is used for two things:
 scripting.registerContentScripts for the dark-mode style sheet (so it applies at document_start
 only while dark mode is on), and scripting.executeScript with the bundled vendor file, into a
 Sefaria tab, only when transliteration is switched on.
@@ -168,16 +192,17 @@ web_accessible_resources.
 How to test:
 1. No account, sign-in or payment is needed, on Sefaria or in the extension.
 2. Open https://www.sefaria.org/Genesis.1?lang=bi . With the extension just installed the page is unchanged: every tool is off.
-3. Click the extension's toolbar button. Four tools are listed.
+3. Click the extension's toolbar button. Five tools are listed.
 4. Dark mode: choose "On". The open page turns dark at once. Reload: it is dark from the first paint. Choose "Off": the page is as before.
 5. Hebrew font: switch it on and pick a font from the list (for example "Shlomo Stam"). The Hebrew text changes font; the English does not.
 6. Vowel colors: choose "Letter". Each Hebrew letter takes the color of its vowel. "Highlight" and "Underline" show the same colors another way.
 7. Transliteration: switch it on. A line of Latin letters appears under each Hebrew verse. Pick another style in the list and the lines change.
-8. Open Sefaria's own text settings (the "A" button at the top of the text) and switch vowels off: the colors and the transliteration go, because there are no vowels to read. Switch them back on and both return.
-9. Click a verse: Sefaria's sidebar opens as usual. Press Escape: it closes.
-10. Open https://voices.sefaria.org/sheets/333332 : the same tools work on a source sheet.
-11. "All options" in the popup opens the settings page: the font list with samples and "Upload your own font", a color for each vowel, the transliteration sample, and "Back up settings" (export and import a JSON file).
-12. Switch every tool off: the page is exactly as it was.
+8. Chant-along: switch it on. A small player bar appears at the bottom of the page. Point at a verse and press the small play button under its number (or press Play in the bar): the verse is chanted and each Hebrew word lights as it is sung. The sound is an MP3 from PocketTorah's public repository on GitHub; nothing is requested before Play is pressed. Alt+Shift+P plays and pauses.
+9. Open Sefaria's own text settings (the "A" button at the top of the text) and switch vowels off: the colors and the transliteration go, because there are no vowels to read. Switch them back on and both return.
+10. Click a verse: Sefaria's sidebar opens as usual. Press Escape: it closes.
+11. Open https://voices.sefaria.org/sheets/333332 : dark mode, fonts, vowel colors and transliteration work on a source sheet too.
+12. "All options" in the popup opens the settings page: the font list with samples and "Upload your own font", a color for each vowel, the transliteration sample, the chant-along speed, and "Back up settings" (export and import a JSON file).
+13. Switch every tool off: the page is exactly as it was.
 
 Sefaria Enhancement Suite is an independent project. It is not affiliated with, endorsed by, or produced by Sefaria.
 ```

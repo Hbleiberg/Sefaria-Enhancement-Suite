@@ -2,12 +2,14 @@
    background.scripts in manifest/firefox.json; scripts/build.mjs fails if the two lists differ. */
 importScripts(
   '../core/ns.js',
+  '../core/flags.js',
   '../core/safe-json.js',
   '../lib/color.js',
   '../lib/bytes.js',
   '../lib/nikud.js',
   '../lib/hebrew.js',
   '../lib/translit.js',
+  '../lib/chant.js',
   '../core/defs.js',
   '../core/settings.js',
   'background.js',
@@ -18,5 +20,7 @@ importScripts(
   '../modules/nikud/def.js',
   '../modules/translit/def.js',
   '../modules/translit/background.js',
+  '../modules/chant/def.js',
+  '../modules/chant/background.js',
   'start.js'
 );

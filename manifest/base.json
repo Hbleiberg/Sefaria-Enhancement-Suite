@@ -28,6 +28,14 @@
       "32": "icons/icon-32.png"
     }
   },
+  "commands": {
+    "chant-toggle": {
+      "suggested_key": {
+        "default": "Alt+Shift+P"
+      },
+      "description": "__MSG_chantCommand__"
+    }
+  },
   "options_ui": {
     "page": "src/ui/options.html",
     "open_in_tab": true
@@ -42,6 +50,7 @@
       "run_at": "document_start",
       "js": [
         "src/core/ns.js",
+        "src/core/flags.js",
         "src/core/safe-json.js",
         "src/lib/color.js",
         "src/lib/bytes.js",
@@ -49,14 +58,18 @@
         "src/lib/nikud.js",
         "src/lib/hebrew.js",
         "src/lib/translit.js",
+        "src/lib/chant.js",
         "src/core/defs.js",
         "src/modules/dark/def.js",
         "src/modules/fonts/def.js",
         "src/modules/nikud/def.js",
         "src/modules/translit/def.js",
+        "src/modules/chant/def.js",
         "src/core/settings.js",
         "src/core/caps.js",
         "src/core/styles.js",
+        "src/core/layer.js",
+        "src/core/i18n.js",
         "src/sefaria/text-walk.js",
         "src/sefaria/reader.js",
         "src/sefaria/sheets.js",
@@ -69,6 +82,10 @@
         "src/modules/fonts/module.js",
         "src/modules/nikud/module.js",
         "src/modules/translit/module.js",
+        "src/modules/chant/provider-pockettorah.js",
+        "src/modules/chant/player.js",
+        "src/modules/chant/ui.js",
+        "src/modules/chant/module.js",
         "src/content/main.js"
       ]
     }

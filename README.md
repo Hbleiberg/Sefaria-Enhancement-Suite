@@ -18,10 +18,12 @@ License, version 3.
 | **Hebrew font** | Read Hebrew text in one of seventeen fonts (print, Torah and cursive), or in a font you upload. Sefaria's own font stays one click away. |
 | **Vowel colors** | Color each letter by its vowel: the letter itself, a highlight behind it, or an underline. Two color schemes, and every color can be changed. |
 | **Transliteration** | See how the Hebrew is read, in Latin letters, under each verse that has vowels. Five styles (Modern Israeli, Ashkenazi, two academic ones, and syllables with the stress marked), three sizes, and Adonai or Hashem for the four-letter name. |
+| **Chant-along** | On a page of the Torah, press play on a verse and hear it chanted while each Hebrew word lights as it is sung. Repeat a verse, change the speed, read on. The recordings are [PocketTorah](https://github.com/rneiss/PocketTorah)'s (© Russel Neiss & Rabbi Charlie Schwartz, CC BY-SA 4.0, Reform melody). |
 
 Every module is off when you install. Use the toolbar button to switch one on, and
 **All options** for its settings. Settings sync with your browser account if you use one;
-nothing is sent to anyone else. See [PRIVACY.md](PRIVACY.md).
+nothing is sent to anyone else. The one thing the extension fetches is a recording, after you
+press play. See [PRIVACY.md](PRIVACY.md).
 
 ## Install from source
 

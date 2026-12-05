@@ -2,3 +2,6 @@ node_modules/
 dist/
 .DS_Store
 test/e2e/out/
+
+# Sefaria text cached by build-chant-data.mjs --fetch (rebuilt on demand)
+scripts/chant-sources/.cache/

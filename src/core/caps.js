@@ -42,6 +42,7 @@
   var cache = {};
   SES.caps = {
     highlights: highlights,
+    audio: has(function () { return typeof g.Audio === 'function'; }),
     fontFace: has(function () { return typeof g.FontFace === 'function' && g.document && g.document.fonts; }),
     /* Evaluated on first use: they need a document element. */
     get highlightUnderline() {

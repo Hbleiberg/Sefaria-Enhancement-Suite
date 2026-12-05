@@ -46,6 +46,18 @@
     return (text || '').split(/[\s ־]+/).filter(function (tok) { return LETTER.test(tok); });
   }
 
+  /* Where each of those words sits in the text: [{ start, end }], the same words in the same
+     order as words(text). */
+  function wordSpans(text) {
+    var out = [];
+    var re = /[^\s\u00A0\u05BE]+/g;
+    var m;
+    while ((m = re.exec(text || ''))) {
+      if (LETTER.test(m[0])) out.push({ start: m.index, end: m.index + m[0].length });
+    }
+    return out;
+  }
+
   /* How many words a text has, and how many of them carry a vowel. */
   function vowelCount(text) {
     var list = words(text), n = 0;
@@ -58,6 +70,7 @@
     sayName: sayName,
     clean: clean,
     words: words,
+    wordSpans: wordSpans,
     vowelCount: vowelCount
   };
 })(globalThis);

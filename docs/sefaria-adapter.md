@@ -9,9 +9,16 @@ re-check with the `--live` suites (`docs/testing.md`) and fix it here.
 ```js
 const stop = SES.adapter.subscribe(function (event) {
   // event.type: 'added' | 'changed' | 'removed'
-  // event.block: { el, kind: 'segment' | 'sheet', lang: 'he' | 'en', ref, sidebar }
+  // event.block: { el, kind: 'segment' | 'sheet', lang: 'he' | 'en', ref, sidebar,
+  //                segment, number, panel }
 });
 ```
+
+For a reader block, `segment` is its `.segment[data-ref]` element (what a click or focus lands
+on), `number` is that segment's `.segmentNumber` box and `panel` is its `.readerPanel`; all
+three are `null` on a sheet. They are there to be measured and compared, never to be changed:
+chant-along places its play button from the number's position on screen and tells two panels
+apart by `panel`.
 
 A new subscriber is told `added` for every block already on the page. `changed` means the
 block's contents were replaced, so anything built from its text nodes is stale. `removed` means
@@ -37,7 +44,10 @@ the text.
 `spoken.js` is not a source either. `SES.spoken(el)` returns a block's text as it is said,
 using the inline markup in the table below: notes, paragraph marks, the inverted nun and the
 written form of a written/read pair are left out, the read form loses its square brackets, and
-a line break or a block element ends a word.
+a line break or a block element ends a word. `SES.spokenPieces(el)` gives the same text as
+pieces that remember their text node, and `SES.spokenRange(pieces, start, end)` and
+`SES.spokenAll(pieces)` turn a stretch of it into ranges for a highlight (chant-along's sung
+word); `SES.spoken` itself is unchanged, so transliteration cannot move.
 
 Blocks inside an editable region (`[contenteditable]`, `[data-slate-editor]`) are skipped: a
 sheet's owner edits it in place.
@@ -51,10 +61,17 @@ body.interface-english[data-active-module="library"]
       div.textRange.basetext > … > span.rangeSpan
         div.segment[data-ref="Genesis 1:1"][tabindex=0]
           div.segmentNumber > span.segmentNumberInner > span.contentSpan.en
+          div.linkCount
           p.segmentText
             span.contentSpan.he.primary[lang=he]
             span.contentSpan.en.translation[lang=en]
+          div.clearFix
 ```
+
+- `.segmentNumber` and `.linkCount` are boxes of about 30 by 31 pixels in the segment's two
+  margins. The number is on the right in bilingual and Hebrew views and on the left in an
+  English-only view; in a narrow column (a phone, or two panels: `narrowColumn`) the margins
+  are tighter but the boxes are still there.
 
 - The child combinator in the selector matters: in Hebrew-only mode the verse number is a
   `span.contentSpan.he` too.
@@ -111,6 +128,14 @@ The four-letter name is printed in full with its vowels (`יְהֹוָה`; after
 - A `color=dark` cookie switches on a handful of leftover `.dark` rules. No control sets it and
   SES never does; dark mode must still look right if a visitor has it.
 - An assistant widget (`lc-chatbot`) renders in a closed shadow tree that page styles cannot reach.
+  It sits in the bottom corner on the end side and may open by itself on a first visit, when it
+  lies over the verse numbers of a 1280-pixel window; a cookie notice may sit in the bottom
+  corner on the start side. Chant-along's bar is at the bottom center, clear of both, and its
+  verse button moves to the verse's other margin, or hides, where something outside the panel
+  covers its spot.
+- Sefaria sometimes opens a pop-up of its own over the text (`#interruptingMessageBox`, closed
+  with `#interruptingMessageClose`), a few seconds after the text is there. SES leaves it
+  alone; the live tests wait for it and close it as a reader would.
 
 The fixtures in `test/fixtures/` reproduce this tree and these handlers by hand and log each
 event, so the suites can prove SES swallowed none.

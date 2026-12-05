@@ -73,18 +73,26 @@
   }
 
   /* Merge a patch into one module's settings and store the cleaned result. */
+  /* Changes are written one after another: two made in quick succession (a slider moved by
+     two key presses) would otherwise each read the old value, and the earlier could land last. */
+  var writes = Promise.resolve();
   function setModule(id, patch) {
     var def = SES.defs.byId[id];
     if (!def) return Promise.reject(new Error('unknown module ' + id));
     var key = KEY_PREFIX + id;
-    return g.chrome.storage.sync.get([key]).then(function (items) {
-      var cur = cleanModule(def, items[key]);
-      var next = cleanModule(def, Object.assign({}, cur, patch));
-      var write = {};
-      write[key] = next;
-      write[KEY_VERSION] = SCHEMA_VERSION;
-      return g.chrome.storage.sync.set(write).then(function () { return next; });
-    });
+    var write = function () {
+      return g.chrome.storage.sync.get([key]).then(function (items) {
+        var cur = cleanModule(def, items[key]);
+        var next = cleanModule(def, Object.assign({}, cur, patch));
+        var item = {};
+        item[key] = next;
+        item[KEY_VERSION] = SCHEMA_VERSION;
+        return g.chrome.storage.sync.set(item).then(function () { return next; });
+      });
+    };
+    var done = writes.then(write, write);
+    writes = done.catch(function () {});
+    return done;
   }
 
   function replaceAll(settings) {

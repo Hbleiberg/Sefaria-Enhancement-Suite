@@ -6,7 +6,7 @@ How SES is put together. The binding rules are in `CLAUDE.md`; this file explain
 
 ```
 manifest/        base.json + one overlay per browser (chrome.json, edge.json, firefox.json)
-src/core/        ns, safe-json, defs, settings, caps, styles, registry, i18n
+src/core/        ns, flags, safe-json, defs, settings, caps, styles, layer, registry, i18n
 src/lib/         pure helpers (no DOM, no extension API), unit-tested in Node
 src/sefaria/     the adapter: every selector, the only MutationObserver
 src/vendor/      third-party libraries, each built into one plain file by scripts/build-vendor.mjs
@@ -16,6 +16,7 @@ src/background/  background.js (shared), sw.js (Chrome and Edge entry), start.js
 src/ui/          popup and options page
 _locales/        en, he
 fonts/           font files, each beside its license file
+data/            data the extension reads from its own package (the chant timing table)
 scripts/         build.mjs, build-vendor.mjs and developer tools
 test/            unit/, fixtures/, e2e/
 ```
@@ -38,6 +39,10 @@ Order is kept by hand in five lists, and the build checks them:
 
 A `def.js` comes after `core/defs.js` and before anything that reads settings. A `module.js`
 comes after `core/registry.js`.
+
+`core/flags.js` comes right after `core/ns.js` in every list: it holds the build flags
+(`SES.flags`), all off in a default build. The content list also carries `core/layer.js` and
+`core/i18n.js`, for a module that draws controls on the page (chant-along).
 
 A vendor file is in none of the five lists: it is large, so the module that needs it asks the
 background to put it into the page (`docs/modules/translit.md`), and the options page names it
@@ -108,7 +113,8 @@ by the content script, the popup and the options page (the font switcher's uploa
 `storage.sync` holds `schemaVersion` and one item per module, `mod.<id>` = `{ on, ...options }`.
 `SES.settings`:
 
-- `load()` reads, migrates and sanitizes; `setModule(id, patch)` merges and stores one module;
+- `load()` reads, migrates and sanitizes; `setModule(id, patch)` merges and stores one module
+  (writes are run one after another, so two quick changes cannot land out of order);
   `replaceAll(settings)` stores everything (import).
 - `sanitize(raw)` returns a complete, valid object whatever it is given. It is the only way
   values enter the program.
@@ -133,6 +139,11 @@ and after every settings change. Senders other than this extension are ignored.
 | `ses:dark-css` / `ses:dark-css-remove` | nothing | dark mode, for a tab that was open before it was switched on |
 | `ses:font` `{ id }` | the bundled font file as base64 | the font switcher |
 | `ses:translit-lib` | `true`, after the library file has run in the asking tab | transliteration |
+| `ses:chant-data` `{ book, c, v }` | the index and the parasha file that holds the verse, read from `data/pockettorah/` | chant-along |
+
+One message goes the other way: when the browser reports the `chant-toggle` command, the
+background sends `{ type: 'ses:chant-toggle' }` to the active tab, and the chant module there
+checks that the sender is this extension.
 
 ## Styles and decoration
 
@@ -143,6 +154,10 @@ and after every settings change. Senders other than this extension are ignored.
   `SES.textWalk` turns a text block into one string plus a map back to (text node, offset).
 - `SES.caps` reports what the browser can do. A missing capability hides the module or option.
 - `SES.bus` is a small in-page event bus (`theme` is emitted when dark mode flips).
+- `SES.layer.mount(id, css)` is where a module puts controls of its own on Sefaria's page: one
+  `<div data-ses="<id>">` appended to `<html>`, outside Sefaria's app, with an open shadow root
+  and the module's own stylesheet; `unmount(id)` removes it. Nothing of Sefaria's is inside it
+  and the adapter's observer ignores it. A control there acts only on trusted events.
 
 ## The build
 
@@ -152,7 +167,7 @@ itself). The vendor files under `src/vendor/` are committed, so this build only 
 `--check` (part of `npm run check`) fails when a committed file differs from a rebuild.
 
 1. Merges `manifest/base.json` with the browser's overlay and sets `version` from `package.json`.
-2. Copies `src/`, `_locales/`, `fonts/`, the icon PNGs, `LICENSE` and `THIRD_PARTY_LICENSES.md`
+2. Copies `src/`, `_locales/`, `fonts/`, `data/`, the icon PNGs, `LICENSE` and `THIRD_PARTY_LICENSES.md`
    into `dist/<browser>/`. No file is transformed.
 3. Fails if: a file the manifest names is missing; `sw.js` and Firefox's background list differ;
    Chrome's or Edge's manifest has `background.scripts` or `update_url`; a locale's keys differ

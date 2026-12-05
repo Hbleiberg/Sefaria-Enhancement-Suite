@@ -5,7 +5,7 @@ A release is the maintainer's action. A session prepares it and stops before any
 ## Steps
 
 1. Bump `version` in `package.json` (the build writes it into each manifest).
-2. `npm ci && npm run check` (the check also proves each vendor file equals a rebuild from the pinned packages).
+2. `npm ci && npm run check` (the check also proves each vendor file equals a rebuild from the pinned packages, and the chant timing table a rebuild from its committed sources).
 3. `npm run e2e:chromium` and `FIREFOX_BIN=… npm run e2e:firefox`, then both again with `--live`.
 4. `npm run package` → `dist/artifacts/ses-chrome-<v>.zip`, `ses-edge-<v>.zip`, `ses-firefox-<v>.zip`.
 5. Walk the Edge checklist below with `dist/edge` loaded unpacked.
@@ -43,7 +43,10 @@ Load: `edge://extensions` → Developer mode → Load unpacked → `dist/edge`.
 - [ ] Dark mode on, then reload: the page is dark from the first paint, with no white flash.
 - [ ] Dark mode on "Follow my device": change Windows' color mode and the page follows.
 - [ ] Transliteration on: a line of Latin letters appears under each Hebrew verse; change the style in the popup and the lines change; switch vowels off in Sefaria's text settings and the lines go.
-- [ ] A sheet on https://voices.sefaria.org shows the same modules working.
+- [ ] Chant-along on, on https://www.sefaria.org/Genesis.1?lang=bi : a player bar appears at the bottom; no sound and no request until Play. Point at a verse: a small play button appears under its number; press it and the verse is chanted, each Hebrew word lit as it is sung; the credit names PocketTorah with two links.
+- [ ] Alt+Shift+P pauses and plays (if another extension holds that key, `edge://extensions/shortcuts` shows it unassigned: assign one and try again). The options page names the key.
+- [ ] While it plays: Repeat repeats the verse; the speed slider changes the speed; switch vowels off and on in Sefaria's text settings and the sound carries on with the highlight back; click a verse and Sefaria's sidebar still opens.
+- [ ] A sheet on https://voices.sefaria.org shows the same modules working (chant-along shows nothing there).
 - [ ] Click a verse (sidebar opens), select and copy text (Sefaria's source line is still appended), press Escape (panel closes).
 - [ ] Options → Export settings, change something, Import the file: the earlier settings return.
 - [ ] Switch the browser to Hebrew: popup and options page are in Hebrew, laid out right to left.

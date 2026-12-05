@@ -14,7 +14,7 @@
     "lint": "web-ext lint --source-dir dist/firefox",
     "e2e:chromium": "node test/e2e/run.mjs chromium",
     "e2e:firefox": "node test/e2e/run.mjs firefox",
-    "check": "node scripts/build-vendor.mjs --check && npm run build && npm test && npm run lint"
+    "check": "node scripts/build-vendor.mjs --check && node scripts/build-chant-data.mjs --check && npm run build && npm test && npm run lint"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

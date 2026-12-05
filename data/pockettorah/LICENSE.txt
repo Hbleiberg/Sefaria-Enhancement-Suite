@@ -1,0 +1,30 @@
+Word timings for PocketTorah's Torah recordings
+===============================================
+
+The files in this folder say, for each verse of the Torah, at what moment of PocketTorah's
+recording of its aliyah each word is sung. They are adapted from the timing files of
+
+    PocketTorah
+    Copyright (c) Russel Neiss and Rabbi Charlie Schwartz
+    https://github.com/rneiss/PocketTorah
+    at commit 8a23287221dd535966ee9914de9a03e71769a469
+    (data/torah/labels/ and data/aliyah.json)
+
+which are licensed under the Creative Commons Attribution-ShareAlike 4.0 International
+License. This adaptation is offered under the same license:
+
+    https://creativecommons.org/licenses/by-sa/4.0/
+    https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+Changes made: the timings were regrouped by verse against the Torah text as Sefaria shows it
+("Miqra according to the Masorah"), rounded to hundredths of a second and re-encoded; where the
+original marks did not match the words they were repaired, or the verse was left without word
+timings; one verse that the published recording stops short of was left out. The repairs are
+listed in scripts/chant-sources/corrections.json in the source repository, and how they were
+found in scripts/chant-sources/audit/AUDIT.md.
+
+No recording is included here. The recordings stay on PocketTorah's own repository and are
+played from there.
+
+The rest of Sefaria Enhancement Suite is a separate work under the GNU General Public License,
+version 3; this folder is data it reads, and stays under the license above.

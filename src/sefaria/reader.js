@@ -18,7 +18,13 @@
         kind: 'segment',
         lang: el.classList.contains('he') ? 'he' : 'en',
         ref: segment ? segment.getAttribute('data-ref') : null,
-        sidebar: !!el.closest('.readerPanelBox.sidebar, .connectionsPanel')
+        sidebar: !!el.closest('.readerPanelBox.sidebar, .connectionsPanel'),
+        /* The verse's own element, the box its number is drawn in and the panel it is in: read
+           for their place on screen (chant-along's button and its follow-along scrolling),
+           never changed. */
+        segment: segment,
+        number: segment ? segment.querySelector('.segmentNumber') : null,
+        panel: el.closest('.readerPanel')
       };
     }
   });
