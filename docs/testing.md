@@ -11,7 +11,8 @@ npm test
 `node --test` over `test/unit/*.test.mjs`. The source files under `src/core`, `src/lib` and
 `src/sefaria/text-walk.js` are plain scripts, so a test imports them for their side effect and
 reads `globalThis.SES`. Every pure function has cases here; the vowel keying and tokenizer cases
-come from IvritSuite's Torah Trainer.
+come from IvritSuite's Torah Trainer. The transliteration tests run the vendor file itself, so
+they hold the readings a library update must keep.
 
 ## End-to-end, in Chromium and in Firefox
 

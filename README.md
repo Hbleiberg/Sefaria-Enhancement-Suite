@@ -17,6 +17,7 @@ License, version 3.
 | **Dark mode** | A dark page for texts and sheets: on, off, or following your device. |
 | **Hebrew font** | Read Hebrew text in one of seventeen fonts (print, Torah and cursive), or in a font you upload. Sefaria's own font stays one click away. |
 | **Vowel colors** | Color each letter by its vowel: the letter itself, a highlight behind it, or an underline. Two color schemes, and every color can be changed. |
+| **Transliteration** | See how the Hebrew is read, in Latin letters, under each verse that has vowels. Five styles (Modern Israeli, Ashkenazi, two academic ones, and syllables with the stress marked), three sizes, and Adonai or Hashem for the four-letter name. |
 
 Every module is off when you install. Use the toolbar button to switch one on, and
 **More options** for its settings. Settings sync with your browser account if you use one;
@@ -72,7 +73,8 @@ npm run package                                 # zips in dist/artifacts
 - Releasing, and the Edge checklist: [docs/release.md](docs/release.md)
 - Fonts, data and their licenses: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
 
-The build copies source files as they are; nothing is minified.
+The build copies source files as they are; nothing is minified. The one bundled library
+(`src/vendor/`) is rebuilt with `npm run vendor`.
 
 ## Feedback
 

@@ -9,13 +9,14 @@ manifest/        base.json + one overlay per browser (chrome.json, edge.json, fi
 src/core/        ns, safe-json, defs, settings, caps, styles, registry, i18n
 src/lib/         pure helpers (no DOM, no extension API), unit-tested in Node
 src/sefaria/     the adapter: every selector, the only MutationObserver
+src/vendor/      third-party libraries, each built into one plain file by scripts/build-vendor.mjs
 src/modules/<id> def.js, module.js, and options.js / background.js where needed
 src/content/     main.js, the content script's entry
 src/background/  background.js (shared), sw.js (Chrome and Edge entry), start.js
 src/ui/          popup and options page
 _locales/        en, he
 fonts/           font files, each beside its license file
-scripts/         build.mjs and developer tools
+scripts/         build.mjs, build-vendor.mjs and developer tools
 test/            unit/, fixtures/, e2e/
 ```
 
@@ -37,6 +38,10 @@ Order is kept by hand in five lists, and the build checks them:
 
 A `def.js` comes after `core/defs.js` and before anything that reads settings. A `module.js`
 comes after `core/registry.js`.
+
+A vendor file is in none of the five lists: it is large, so the module that needs it asks the
+background to put it into the page (`docs/modules/translit.md`), and the options page names it
+in its own script tag.
 
 ## Modules
 
@@ -90,9 +95,10 @@ The popup draws a switch per module. Two declarations change that:
 
 - `quick: '<option>'`: a segmented control of Off plus that enum option's values (dark mode,
   vowel colors). A value whose `valueRequires` capability is missing is left out.
-- `pick: '<option>'`: the switch, and under it a drop-down list from
-  `SES.pickers[id](current)`, which resolves to `[{ label, items: [{ value, label }] }]`.
-  Choosing an item also switches the module on (the font list).
+- `pick: '<option>'`: the switch, and under it a drop-down list. Choosing an item also switches
+  the module on. The list is `SES.pickers[id](current)` where the module supplies one (it
+  resolves to `[{ label, items: [{ value, label }] }]`: the font list), and otherwise the
+  values of the named `enum` option under their own labels (the transliteration styles).
 
 A module that keeps something outside the synced settings puts that code in `store.js`, loaded
 by the content script, the popup and the options page (the font switcher's uploaded fonts).
@@ -126,6 +132,7 @@ and after every settings change. Senders other than this extension are ignored.
 |---|---|---|
 | `ses:dark-css` / `ses:dark-css-remove` | nothing | dark mode, for a tab that was open before it was switched on |
 | `ses:font` `{ id }` | the bundled font file as base64 | the font switcher |
+| `ses:translit-lib` | `true`, after the library file has run in the asking tab | transliteration |
 
 ## Styles and decoration
 
@@ -140,7 +147,9 @@ and after every settings change. Senders other than this extension are ignored.
 ## The build
 
 `node scripts/build.mjs [chrome|edge|firefox] [--zip]` (Node 22+, no dependencies for the build
-itself):
+itself). The vendor files under `src/vendor/` are committed, so this build only copies them;
+`node scripts/build-vendor.mjs` rebuilds them with esbuild from the pinned packages, and
+`--check` (part of `npm run check`) fails when a committed file differs from a rebuild.
 
 1. Merges `manifest/base.json` with the browser's overlay and sets `version` from `package.json`.
 2. Copies `src/`, `_locales/`, `fonts/`, the icon PNGs, `LICENSE` and `THIRD_PARTY_LICENSES.md`

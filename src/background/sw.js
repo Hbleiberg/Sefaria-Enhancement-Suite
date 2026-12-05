@@ -6,6 +6,8 @@ importScripts(
   '../lib/color.js',
   '../lib/bytes.js',
   '../lib/nikud.js',
+  '../lib/hebrew.js',
+  '../lib/translit.js',
   '../core/defs.js',
   '../core/settings.js',
   'background.js',
@@ -14,5 +16,7 @@ importScripts(
   '../modules/fonts/def.js',
   '../modules/fonts/background.js',
   '../modules/nikud/def.js',
+  '../modules/translit/def.js',
+  '../modules/translit/background.js',
   'start.js'
 );

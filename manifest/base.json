@@ -47,10 +47,13 @@
         "src/lib/bytes.js",
         "src/lib/font-lib.js",
         "src/lib/nikud.js",
+        "src/lib/hebrew.js",
+        "src/lib/translit.js",
         "src/core/defs.js",
         "src/modules/dark/def.js",
         "src/modules/fonts/def.js",
         "src/modules/nikud/def.js",
+        "src/modules/translit/def.js",
         "src/core/settings.js",
         "src/core/caps.js",
         "src/core/styles.js",
@@ -58,12 +61,14 @@
         "src/sefaria/reader.js",
         "src/sefaria/sheets.js",
         "src/sefaria/fonts.js",
+        "src/sefaria/spoken.js",
         "src/sefaria/adapter.js",
         "src/core/registry.js",
         "src/modules/dark/module.js",
         "src/modules/fonts/store.js",
         "src/modules/fonts/module.js",
         "src/modules/nikud/module.js",
+        "src/modules/translit/module.js",
         "src/content/main.js"
       ]
     }

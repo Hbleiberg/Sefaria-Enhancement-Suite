@@ -77,5 +77,22 @@
   "nikudName_vcholam": {"message": "Vav Holam"},
   "nikudName_u": {"message": "Kubutz"},
   "nikudName_shuruk": {"message": "Shuruk"},
-  "nikudName_sh": {"message": "Shva"}
+  "nikudName_sh": {"message": "Shva"},
+  "modTranslitName": {"message": "Transliteration"},
+  "modTranslitDesc": {"message": "Show how the Hebrew is read, in Latin letters, under each verse that has vowels."},
+  "opt_translit_style": {"message": "Style"},
+  "opt_translit_style_modernIsraeli": {"message": "Modern Israeli"},
+  "opt_translit_style_ashkenazi": {"message": "Ashkenazi"},
+  "opt_translit_style_sbl": {"message": "SBL (academic)"},
+  "opt_translit_style_brill": {"message": "Brill (academic)"},
+  "opt_translit_style_simpleStressed": {"message": "Syllables, stress in capitals"},
+  "opt_translit_size": {"message": "Size"},
+  "opt_translit_size_small": {"message": "Small"},
+  "opt_translit_size_medium": {"message": "Medium"},
+  "opt_translit_size_large": {"message": "Large"},
+  "opt_translit_name": {"message": "The four-letter name is written as"},
+  "opt_translit_name_adonai": {"message": "Adonai"},
+  "opt_translit_name_hashem": {"message": "Hashem"},
+  "translitSampleLabel": {"message": "Sample"},
+  "translitNote": {"message": "Only text that shows vowels gets a transliteration, so with vowels switched off in Sefaria's text settings none is shown. It is worked out by a program from the vowels and can be wrong, most often on a sheva. It is not copied when you copy the text."}
 }

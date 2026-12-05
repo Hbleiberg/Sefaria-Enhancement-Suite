@@ -21,6 +21,7 @@ to Sefaria. Each tool is a module that is off until someone switches it on.
 | The namespace, load order, registry, settings, messages, the build | `docs/architecture.md` |
 | Any selector, the MutationObserver, text blocks, what Sefaria re-renders | `docs/sefaria-adapter.md` |
 | A module (`src/modules/<id>/`) | `docs/modules/<id>.md` |
+| A vendor file (`src/vendor/`, `scripts/build-vendor.mjs`) | `docs/architecture.md` → *The build*, `docs/modules/translit.md` → *The library* |
 | Tests, fixtures, running Firefox, the live-site checks | `docs/testing.md` |
 | Versions, packaging, store uploads, the Edge hand checklist | `docs/release.md` |
 | Store listings and the privacy text | `store/*.md`, `PRIVACY.md` |
@@ -80,6 +81,7 @@ to Sefaria. Each tool is a module that is off until someone switches it on.
 - [ ] Added or changed a string? → both locales; no browser named.
 - [ ] Added a file a list must carry? → every list in Architecture rule 3.
 - [ ] Added a font, library or data? → `THIRD_PARTY_LICENSES.md`, its license file, same commit.
+- [ ] Changed a vendored library or its version? → `npm run vendor`, its row and license file, and the unit tests that hold its expected output (`npm run check` fails on a vendor file that differs from a rebuild).
 - [ ] Added a permission, host, request or stored value? → `PRIVACY.md`, `store/*.md`, the Firefox data declaration.
 - [ ] Changed how a part works or a binding rule? → the `docs/` file, or one sentence here.
 - [ ] Release? → `docs/release.md` (version bump, three zips, the Edge hand checklist).

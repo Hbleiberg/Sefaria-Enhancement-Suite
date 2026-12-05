@@ -45,12 +45,18 @@
     return row;
   }
 
-  /* The lists some modules offer (a font list includes fonts stored on this device), read
-     before drawing: { <moduleId>: groups }. */
+  /* The lists some modules offer (a font list includes fonts stored on this device; a plain
+     choice lists its values), read before drawing: { <moduleId>: groups }. */
   function gather(settings) {
-    var defs = SES.defs.list.filter(function (def) { return def.pick && SES.pickers && SES.pickers[def.id]; });
+    var defs = SES.defs.list.filter(function (def) { return def.pick; });
     return Promise.all(defs.map(function (def) {
-      return SES.pickers[def.id](settings[def.id][def.pick]).catch(function () { return null; });
+      if (SES.pickers && SES.pickers[def.id]) {
+        return SES.pickers[def.id](settings[def.id][def.pick]).catch(function () { return null; });
+      }
+      /* No list of its own: the option's declared values, under their own names. */
+      var spec = def.options[def.pick];
+      if (!spec || spec.type !== 'enum') return null;
+      return [{ label: '', items: spec.values.map(function (v) { return { value: v, label: ui.optionLabel(def, def.pick, v) }; }) }];
     })).then(function (lists) {
       var out = {};
       defs.forEach(function (def, i) { if (lists[i]) out[def.id] = lists[i]; });

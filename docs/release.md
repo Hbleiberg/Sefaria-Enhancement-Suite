@@ -5,7 +5,7 @@ A release is the maintainer's action. A session prepares it and stops before any
 ## Steps
 
 1. Bump `version` in `package.json` (the build writes it into each manifest).
-2. `npm ci && npm run check`
+2. `npm ci && npm run check` (the check also proves each vendor file equals a rebuild from the pinned packages).
 3. `npm run e2e:chromium` and `FIREFOX_BIN=… npm run e2e:firefox`, then both again with `--live`.
 4. `npm run package` → `dist/artifacts/ses-chrome-<v>.zip`, `ses-edge-<v>.zip`, `ses-firefox-<v>.zip`.
 5. Walk the Edge checklist below with `dist/edge` loaded unpacked.
@@ -26,7 +26,8 @@ They are set in `manifest/chrome.json`, `manifest/edge.json` (`minimum_chrome_ve
 Mozilla asks for source when a package contains code that was bundled, concatenated or minified.
 SES's own files are shipped as written. Any vendor file (a third-party library built into one
 file) is the exception: upload the repository as the source, and say in the reviewer notes that
-`npm ci && npm run build-for-amo` rebuilds `dist/firefox` exactly. Each vendor file's section in
+`npm ci && npm run build-for-amo` rebuilds the vendor file and then `dist/firefox` exactly
+(Node 22, npm 10; esbuild is the only tool that transforms anything). Each vendor file's section in
 `THIRD_PARTY_LICENSES.md` names its package, version and build script.
 
 ## Edge hand checklist
@@ -41,6 +42,7 @@ Load: `edge://extensions` → Developer mode → Load unpacked → `dist/edge`.
 - [ ] Each module: switch on in the popup with the page open → it applies without a reload; switch off → the page is as before.
 - [ ] Dark mode on, then reload: the page is dark from the first paint, with no white flash.
 - [ ] Dark mode on "Follow my device": change Windows' color mode and the page follows.
+- [ ] Transliteration on: a line of Latin letters appears under each Hebrew verse; change the style in the popup and the lines change; switch vowels off in Sefaria's text settings and the lines go.
 - [ ] A sheet on https://voices.sefaria.org shows the same modules working.
 - [ ] Click a verse (sidebar opens), select and copy text (Sefaria's source line is still appended), press Escape (panel closes).
 - [ ] Options → Export settings, change something, Import the file: the earlier settings return.

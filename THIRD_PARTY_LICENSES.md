@@ -50,7 +50,16 @@ linked above.
 
 ### Code
 
-None. SES ships no third-party code.
+One vendor file: third-party libraries bundled into a single plain script, unminified, by
+`scripts/build-vendor.mjs` (esbuild) from the exact versions in `package-lock.json`. The file
+is never edited by hand, and `npm run check` fails if it differs from a rebuild.
+
+| File | Built from | Author | License | License file | Used by |
+|---|---|---|---|---|---|
+| `src/vendor/hebrew-transliteration.js` | `hebrew-transliteration` 2.9.1 (https://github.com/charlesLoder/hebrew-transliteration) and its dependency `havarotjs` 0.25.2 (https://github.com/charlesLoder/havarotjs), through the entry file `scripts/vendor/hebrew-transliteration.entry.mjs` | Charles Loder | MIT (both) | `src/vendor/hebrew-transliteration.LICENSE.txt` | the transliteration module |
+
+The MIT license allows the library to be shipped inside a GPL-3.0 work; its notices are kept in
+the license file beside it and in the bundle's own header.
 
 ## In the repository only (not shipped)
 
@@ -59,10 +68,11 @@ None. SES ships no third-party code.
 | Nine verses of the Hebrew Bible in the *Miqra according to the Masorah* edition | `test/fixtures/verses.js` | CC BY-SA | Read from www.sefaria.org with the inline markup it is served in; source https://he.wikisource.org/wiki/משתמש:Dovi/מקרא_על_פי_המסורה. Test data only. |
 | `puppeteer-core` | devDependency | Apache-2.0 | Drives Firefox in the end-to-end tests. |
 | `web-ext` | devDependency | MPL-2.0 | Lint and zip. |
+| `esbuild` | devDependency | MIT | Bundles the vendor file. Its own code is not in the output. |
 
 ## Ideas and behavior, no code
 
-- **IvritSuite (Hebrew Blender).** The vowel keys, palettes, font list and reading tools are
+- **IvritSuite (Hebrew Blender).** The vowel keys, palettes, font list, transliteration styles and reading tools are
   ported from IvritSuite's Torah Trainer by its author, who is also SES's maintainer. IvritSuite
   is published under CC BY-NC-SA 4.0; what is re-implemented here is offered under GPL-3.0 by the
   same author.

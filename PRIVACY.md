@@ -14,7 +14,9 @@ Sefaria Enhancement Suite collects nothing.
   or saved preferences, and does not change what Sefaria records about your reading.
 - **Permissions.** It can run only on www.sefaria.org, www.sefaria.org.il and
   voices.sefaria.org. It asks for `storage` (to keep your settings) and `scripting` (to apply
-  dark mode before a page first paints, so there is no white flash).
+  dark mode before a page first paints, so there is no white flash, and to load the
+  transliteration library, which is inside the package, into a Sefaria page only when
+  transliteration is switched on).
 
 If a later version plays recordings, it will fetch an audio file and its timing file only after
 you press play, and this page will name the hosts first.

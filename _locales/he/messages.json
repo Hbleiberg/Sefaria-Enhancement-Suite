@@ -77,5 +77,22 @@
   "nikudName_vcholam": {"message": "חוֹלָם מָלֵא"},
   "nikudName_u": {"message": "קֻבּוּץ"},
   "nikudName_shuruk": {"message": "שׁוּרוּק"},
-  "nikudName_sh": {"message": "שְׁוָא"}
+  "nikudName_sh": {"message": "שְׁוָא"},
+  "modTranslitName": {"message": "תעתיק"},
+  "modTranslitDesc": {"message": "מציג באותיות לטיניות איך קוראים את העברית, מתחת לכל פסוק מנוקד."},
+  "opt_translit_style": {"message": "סגנון"},
+  "opt_translit_style_modernIsraeli": {"message": "ישראלי מודרני"},
+  "opt_translit_style_ashkenazi": {"message": "אשכנזי"},
+  "opt_translit_style_sbl": {"message": "SBL (אקדמי)"},
+  "opt_translit_style_brill": {"message": "Brill (אקדמי)"},
+  "opt_translit_style_simpleStressed": {"message": "הברות, ההטעמה באותיות גדולות"},
+  "opt_translit_size": {"message": "גודל"},
+  "opt_translit_size_small": {"message": "קטן"},
+  "opt_translit_size_medium": {"message": "בינוני"},
+  "opt_translit_size_large": {"message": "גדול"},
+  "opt_translit_name": {"message": "שם ההוויה נכתב"},
+  "opt_translit_name_adonai": {"message": "Adonai"},
+  "opt_translit_name_hashem": {"message": "Hashem"},
+  "translitSampleLabel": {"message": "דוגמה"},
+  "translitNote": {"message": "רק טקסט מנוקד מקבל תעתיק, ולכן כשהניקוד כבוי בהגדרות הטקסט של ספריא לא מוצג תעתיק. התעתיק מחושב בידי תוכנה לפי הניקוד ועלול לטעות, בעיקר בשווא. הוא אינו מועתק כשמעתיקים את הטקסט."}
 }

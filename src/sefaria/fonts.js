@@ -24,6 +24,8 @@
   SES.sefariaFont = {
     FALLBACK: FALLBACK,
     read: read,
+    /* Sefaria's own font for Latin text, for anything SES writes beside the Hebrew. */
+    LATIN: 'var(--english-serif-font-family, Georgia, "Times New Roman", serif)',
     /* The style rule that puts one SES family in front of Sefaria's list. */
     rule: function (family) {
       if (!FAMILY_RE.test(family)) throw new Error('bad font family');

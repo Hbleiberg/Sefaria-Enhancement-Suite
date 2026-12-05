@@ -6,6 +6,8 @@
       "src/lib/color.js",
       "src/lib/bytes.js",
       "src/lib/nikud.js",
+      "src/lib/hebrew.js",
+      "src/lib/translit.js",
       "src/core/defs.js",
       "src/core/settings.js",
       "src/background/background.js",
@@ -14,6 +16,8 @@
       "src/modules/fonts/def.js",
       "src/modules/fonts/background.js",
       "src/modules/nikud/def.js",
+      "src/modules/translit/def.js",
+      "src/modules/translit/background.js",
       "src/background/start.js"
     ]
   },

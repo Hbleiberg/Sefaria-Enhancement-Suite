@@ -7,15 +7,18 @@
   "homepage": "https://ivritsuite.com",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "build-for-amo": "node scripts/build.mjs firefox",
+    "vendor": "node scripts/build-vendor.mjs",
+    "build-for-amo": "node scripts/build-vendor.mjs && node scripts/build.mjs firefox",
     "package": "node scripts/build.mjs --zip",
     "test": "node --test \"test/unit/*.test.mjs\"",
     "lint": "web-ext lint --source-dir dist/firefox",
     "e2e:chromium": "node test/e2e/run.mjs chromium",
     "e2e:firefox": "node test/e2e/run.mjs firefox",
-    "check": "npm run build && npm test && npm run lint"
+    "check": "node scripts/build-vendor.mjs --check && npm run build && npm test && npm run lint"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
+    "hebrew-transliteration": "2.9.1",
     "puppeteer-core": "26.0.0",
     "web-ext": "10.9.0"
   },

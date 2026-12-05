@@ -160,3 +160,9 @@ body.options { padding-block-end: 48px; }
   .switch input:checked + .track { background: Highlight; }
   .seg label:has(input:checked) { background: Highlight; color: HighlightText; }
 }
+
+/* Transliteration: the sample. */
+.tsample { display: grid; gap: 10px; padding-block: 8px; padding-inline: 12px; border: 1px solid var(--ui-border); border-radius: 8px; font-size: 1.7rem; }
+.tsample p { margin: 0; }
+.tsample .thebrew { font-family: "SES sample ezra-sil", "Times New Roman", serif; line-height: 1.7; }
+.tsample .tlatin { font-family: Georgia, "Times New Roman", serif; font-style: italic; line-height: 1.45; opacity: 0.8; text-align: start; }

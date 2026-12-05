@@ -32,6 +32,12 @@ the text.
 `fonts.js` is not a source of blocks. It knows where Sefaria's Hebrew font comes from:
 `SES.sefariaFont.read()` returns the page's own `--hebrew-serif-font-family` list (cleaned), and
 `rule(family)` returns the style rule that puts one SES font in front of it.
+`SES.sefariaFont.LATIN` is Sefaria's font for Latin text (`--english-serif-font-family`).
+
+`spoken.js` is not a source either. `SES.spoken(el)` returns a block's text as it is said,
+using the inline markup in the table below: notes, paragraph marks, the inverted nun and the
+written form of a written/read pair are left out, the read form loses its square brackets, and
+a line break or a block element ends a word.
 
 Blocks inside an editable region (`[contenteditable]`, `[data-slate-editor]`) are skipped: a
 sheet's owner edits it in place.
@@ -76,7 +82,7 @@ Inline markup inside a Hebrew verse:
 | `sup.footnote-marker` + `i.footnote` | a note (hidden by Sefaria) | not part of the verse |
 | `span.mam-spi-pe`, `span.mam-spi-samekh` | `{פ}` / `{ס}` paragraph marks | not part of the verse |
 | `span.mam-spi-invnun` | inverted nun | not part of the verse |
-| `span.mam-kq` > `.mam-kq-k` + `.mam-kq-q` | written and read forms | the read form (`-q`) is what is said |
+| `span.mam-kq` > `.mam-kq-k` + `.mam-kq-q` | written and read forms, printed `(written)` `[read]` | the read form (`-q`) is what is said, without its brackets |
 | `span.mam-implicit-maqaf` | a joined pair without a printed maqaf | a word boundary |
 
 ## Sheet markup
@@ -93,6 +99,8 @@ body[data-active-module="voices"]
 ```
 
 No `data-ref`, no `.contentSpan`.
+
+The four-letter name is printed in full with its vowels (`יְהֹוָה`; after a prefix `לַיהֹוָה`).
 
 ## What Sefaria handles itself (never interfere)
 
