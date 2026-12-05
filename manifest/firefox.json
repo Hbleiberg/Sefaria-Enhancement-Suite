@@ -4,11 +4,14 @@
       "src/core/ns.js",
       "src/core/safe-json.js",
       "src/lib/color.js",
+      "src/lib/bytes.js",
       "src/core/defs.js",
       "src/core/settings.js",
       "src/background/background.js",
       "src/modules/dark/def.js",
       "src/modules/dark/background.js",
+      "src/modules/fonts/def.js",
+      "src/modules/fonts/background.js",
       "src/background/start.js"
     ]
   },

@@ -6,7 +6,7 @@
   var ui = SES.ui, t = SES.i18n.t;
   var origins = chrome.runtime.getManifest().host_permissions || [];
 
-  function renderModule(def, opts) {
+  function renderModule(def, opts, picks) {
     var nameId = ui.nextId('mod-name');
     var text = ui.el('div', {}, [
       ui.el('div', { class: 'name', id: nameId, text: t(def.name) }),
@@ -27,12 +27,37 @@
       return ui.el('div', { class: 'mod stack' }, [text, seg]);
     }
     var sw = ui.makeSwitch(nameId, opts.on, function (on) { SES.settings.setModule(def.id, { on: on }); }, 'on.' + def.id);
-    return ui.el('div', { class: 'mod' }, [text, sw]);
+    var row = ui.el('div', { class: 'mod' }, [text, sw]);
+    if (def.pick && picks[def.id]) {
+      /* A list of choices under the switch; choosing one also switches the module on. */
+      var select = ui.makeSelect(nameId, picks[def.id], opts[def.pick], function (value) {
+        var patch = { on: true };
+        patch[def.pick] = value;
+        SES.settings.setModule(def.id, patch);
+      }, 'pick.' + def.id);
+      return ui.el('div', { class: 'mod stack' }, [row, select]);
+    }
+    return row;
   }
 
-  function render(settings) { ui.keepFocus(function () { draw(settings); }); }
+  /* The lists some modules offer (a font list includes fonts stored on this device), read
+     before drawing: { <moduleId>: groups }. */
+  function gather(settings) {
+    var defs = SES.defs.list.filter(function (def) { return def.pick && SES.pickers && SES.pickers[def.id]; });
+    return Promise.all(defs.map(function (def) {
+      return SES.pickers[def.id](settings[def.id][def.pick]).catch(function () { return null; });
+    })).then(function (lists) {
+      var out = {};
+      defs.forEach(function (def, i) { if (lists[i]) out[def.id] = lists[i]; });
+      return out;
+    });
+  }
 
-  function draw(settings) {
+  function render(settings) {
+    return gather(settings).then(function (picks) { ui.keepFocus(function () { draw(settings, picks); }); });
+  }
+
+  function draw(settings, picks) {
     var main = doc.getElementById('modules');
     main.textContent = '';
     var shown = SES.defs.list.filter(function (def) { return SES.caps.hasAll(def.requires); });
@@ -40,7 +65,7 @@
       main.appendChild(ui.el('p', { class: 'muted small', text: t('uiNoModules') }));
       return;
     }
-    shown.forEach(function (def) { main.appendChild(renderModule(def, settings[def.id])); });
+    shown.forEach(function (def) { main.appendChild(renderModule(def, settings[def.id], picks)); });
   }
 
   /* A user can take site access away at any time (and in some browsers must grant it after

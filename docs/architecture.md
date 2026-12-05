@@ -29,11 +29,11 @@ Order is kept by hand in five lists, and the build checks them:
 
 | List | Used by | Holds |
 |---|---|---|
-| `manifest/base.json` → `content_scripts[0].js` | every Sefaria page | core, lib, adapter, each module's `def.js` then `module.js`, `content/main.js` last |
+| `manifest/base.json` → `content_scripts[0].js` | every Sefaria page | core, lib, adapter, each module's `def.js`, then its `store.js` and `module.js`, `content/main.js` last |
 | `src/background/sw.js` → `importScripts(...)` | Chrome, Edge | core, each module's `def.js` and `background.js`, `start.js` last |
 | `manifest/firefox.json` → `background.scripts` | Firefox | the same files as `sw.js`, as paths from the package root |
-| `src/ui/popup.html` | popup | core, each `def.js`, `ui-common.js`, `popup.js` |
-| `src/ui/options.html` | options page | core, each `def.js`, each module's `options.js`, `options.js` |
+| `src/ui/popup.html` | popup | core, each `def.js`, `ui-common.js`, each `store.js`, `popup.js` |
+| `src/ui/options.html` | options page | core, each `def.js`, `ui-common.js`, `options.js`, then each module's `store.js` and `options.js` |
 
 A `def.js` comes after `core/defs.js` and before anything that reads settings. A `module.js`
 comes after `core/registry.js`.
@@ -81,7 +81,20 @@ logs `module "<id>" was switched off on this page:` with the error. Other module
 The options page draws a card per module: its switch, a segmented control per visible `enum`
 option (labelled by message keys `opt_<module>_<option>` and `opt_<module>_<option>_<value>`),
 then whatever the module's `options.js` adds through
-`SES.optionsUI[id] = function (container, opts, save, def)`.
+`SES.optionsUI[id] = function (container, opts, save, def)`. The card is rebuilt on every
+settings change, so a module's options code keeps its own state outside the container and calls
+`SES.optionsRender()` to redraw; controls carry a `data-key` so focus returns to the same
+control after a redraw (`SES.ui.keepFocus`).
+
+The popup draws a switch per module. Two declarations change that:
+
+- `quick: '<option>'`: a segmented control of Off plus that enum option's values (dark mode).
+- `pick: '<option>'`: the switch, and under it a drop-down list from
+  `SES.pickers[id](current)`, which resolves to `[{ label, items: [{ value, label }] }]`.
+  Choosing an item also switches the module on (the font list).
+
+A module that keeps something outside the synced settings puts that code in `store.js`, loaded
+by the content script, the popup and the options page (the font switcher's uploaded fonts).
 
 ## Settings
 
@@ -108,6 +121,11 @@ The background script holds no state. `SES.bg.onMessage(type, handler)` register
 through `sendResponse`. `SES.bg.onSettings(handler)` runs at start-up, on install or update,
 and after every settings change. Senders other than this extension are ignored.
 
+| Message | Answered with | Used by |
+|---|---|---|
+| `ses:dark-css` / `ses:dark-css-remove` | nothing | dark mode, for a tab that was open before it was switched on |
+| `ses:font` `{ id }` | the bundled font file as base64 | the font switcher |
+
 ## Styles and decoration
 
 - `SES.styles.set(id, css)` keeps one `<style data-ses="<id>">` in `<head>`; `remove(id)` takes
@@ -129,7 +147,8 @@ itself):
 3. Fails if: a file the manifest names is missing; `sw.js` and Firefox's background list differ;
    Chrome's or Edge's manifest has `background.scripts` or `update_url`; a locale's keys differ
    from English; a message names a browser; a message key used in `src/` is not defined; a
-   module file is missing from a list it belongs in.
+   module file (`def.js`, `module.js`, `background.js`, `options.js`, `store.js`) is missing
+   from a list it belongs in.
 4. `--zip` writes `dist/artifacts/ses-<browser>-<version>.zip` with `web-ext build`.
 
 Chrome and Edge get `background.service_worker` and `minimum_chrome_version`; Firefox gets

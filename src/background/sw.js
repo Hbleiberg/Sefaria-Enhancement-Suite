@@ -4,10 +4,13 @@ importScripts(
   '../core/ns.js',
   '../core/safe-json.js',
   '../lib/color.js',
+  '../lib/bytes.js',
   '../core/defs.js',
   '../core/settings.js',
   'background.js',
   '../modules/dark/def.js',
   '../modules/dark/background.js',
+  '../modules/fonts/def.js',
+  '../modules/fonts/background.js',
   'start.js'
 );

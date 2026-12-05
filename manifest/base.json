@@ -44,17 +44,23 @@
         "src/core/ns.js",
         "src/core/safe-json.js",
         "src/lib/color.js",
+        "src/lib/bytes.js",
+        "src/lib/font-lib.js",
         "src/core/defs.js",
         "src/modules/dark/def.js",
+        "src/modules/fonts/def.js",
         "src/core/settings.js",
         "src/core/caps.js",
         "src/core/styles.js",
         "src/sefaria/text-walk.js",
         "src/sefaria/reader.js",
         "src/sefaria/sheets.js",
+        "src/sefaria/fonts.js",
         "src/sefaria/adapter.js",
         "src/core/registry.js",
         "src/modules/dark/module.js",
+        "src/modules/fonts/store.js",
+        "src/modules/fonts/module.js",
         "src/content/main.js"
       ]
     }

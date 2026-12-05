@@ -126,6 +126,11 @@ function checkModuleLists() {
     if (has('module.js')) need(content, rel('module.js'), 'manifest/base.json content_scripts');
     if (has('background.js')) need(background, rel('background.js'), 'src/background/sw.js');
     if (has('options.js')) need(options, rel('options.js'), 'src/ui/options.html');
+    if (has('store.js')) {
+      need(content, rel('store.js'), 'manifest/base.json content_scripts');
+      need(popup, rel('store.js'), 'src/ui/popup.html');
+      need(options, rel('store.js'), 'src/ui/options.html');
+    }
   }
 }
 

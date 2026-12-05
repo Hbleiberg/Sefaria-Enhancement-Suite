@@ -29,6 +29,10 @@ the text.
 | `reader.js` | www.sefaria.org, www.sefaria.org.il | `p.segmentText > .contentSpan` | one language of one segment; `ref` from the closest `.segment[data-ref]` |
 | `sheets.js` | voices.sefaria.org | `.sheetItem .sourceContentText` | one language of one sheet item; `ref` is `null` |
 
+`fonts.js` is not a source of blocks. It knows where Sefaria's Hebrew font comes from:
+`SES.sefariaFont.read()` returns the page's own `--hebrew-serif-font-family` list (cleaned), and
+`rule(family)` returns the style rule that puts one SES font in front of it.
+
 Blocks inside an editable region (`[contenteditable]`, `[data-slate-editor]`) are skipped: a
 sheet's owner edits it in place.
 
@@ -56,7 +60,11 @@ body.interface-english[data-active-module="library"]
   show is not in the DOM; a module simply finds no vowel marks in the text.
 - The sidebar (`.readerPanelBox.sidebar`, `.connectionsPanel`) uses the same segment markup.
 - Hebrew body text takes its font from `--hebrew-serif-font-family`, defined on
-  `[data-active-module="library"]` (and with the same value on `"voices"`).
+  `[data-active-module="library"]` (and with the same value on `"voices"`); that element is the
+  `<body>`. Reader text reaches it through `.serif { --hebrew-font: var(--hebrew-serif-font-family) }`.
+  `:root` defines an older list that the body's overrides. A few places outside the reader's
+  text (search snippets, some navigation titles) name "Taamey Frank" directly and do not follow
+  the variable.
 
 Inline markup inside a Hebrew verse:
 

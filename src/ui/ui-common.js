@@ -43,6 +43,20 @@
     return set;
   }
 
+  /* A drop-down list. groups: [{ label, items: [{ value, label }] }]; a group with no label puts
+     its items at the top level. */
+  function makeSelect(labelledBy, groups, current, onChange, key) {
+    var select = el('select', { class: 'select', 'aria-labelledby': labelledBy, 'data-key': key });
+    groups.forEach(function (grp) {
+      var host = grp.label ? el('optgroup', { label: grp.label }) : select;
+      grp.items.forEach(function (it) { host.appendChild(el('option', { value: it.value, text: it.label })); });
+      if (grp.label) select.appendChild(host);
+    });
+    select.value = current;
+    select.addEventListener('change', function () { onChange(select.value); });
+    return select;
+  }
+
   /* Re-rendering replaces the controls; put the focus back on the one the user was on.
      Controls are matched by their data-key. */
   function keepFocus(render) {
@@ -89,6 +103,7 @@
     nextId: nextId,
     makeSwitch: makeSwitch,
     makeSegmented: makeSegmented,
+    makeSelect: makeSelect,
     optionLabel: optionLabel,
     keepFocus: keepFocus,
     brandLine: brandLine,

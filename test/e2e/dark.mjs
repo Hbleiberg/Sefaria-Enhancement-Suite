@@ -82,6 +82,7 @@ export default async function dark(s, t, { live }) {
   t.check('the popup offers Off, On and Follow my device', labels.length === 3 && labels.every(Boolean), labels);
   await popup.click('[data-key="quick.dark:on"]');
   await until(page, () => document.documentElement.hasAttribute('data-ses-dark'));
+  await until(page, () => getComputedStyle(document.documentElement).getPropertyValue('--ses-dark-css').trim() === '1');
   t.check('choosing On in the popup darkens the open page', isDark(await look(page)), await look(page));
   await until(popup, () => document.activeElement && document.activeElement.getAttribute('data-key') === 'quick.dark:on');
   await popup.keyboard.press('ArrowLeft');
