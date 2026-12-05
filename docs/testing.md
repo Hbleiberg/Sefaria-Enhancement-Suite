@@ -63,4 +63,4 @@ at each release: the checklist is in `docs/release.md`.
 
 ## Developer tools
 
-- `node scripts/make-icons.mjs` re-renders the PNG icons from `icons/icon.svg`.
+- `node scripts/make-icons.mjs` re-renders the PNG icons from `icons/ses-icon.svg` and `icons/ses-icon-small.svg` (the committed PNGs are the maintainer's own renders).
