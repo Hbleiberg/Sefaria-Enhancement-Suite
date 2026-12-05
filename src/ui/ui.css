@@ -143,6 +143,13 @@ body.options { padding-block-end: 48px; }
 .fitem .ftag { color: var(--ui-muted); font-size: .8rem; }
 .fitem .fsample { font-size: 1.45rem; line-height: 1.5; text-align: end; }
 .frow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+
+/* Vowel colors: a color input per vowel, and the sample line. */
+.ngrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.nitem { display: flex; align-items: center; gap: 10px; padding-block: 6px; padding-inline: 10px; border: 1px solid var(--ui-border); border-radius: 8px; cursor: pointer; }
+.nitem input[type="color"] { inline-size: 34px; block-size: 28px; padding: 0; border: 1px solid var(--ui-border); border-radius: 6px; background: none; cursor: pointer; flex: none; }
+.nitem .nglyph { font-size: 1.6rem; line-height: 1.2; inline-size: 1.4em; text-align: center; font-family: "SES sample ezra-sil", "Times New Roman", serif; }
+.nsample { font-size: 1.7rem; line-height: 2.1; font-family: "SES sample ezra-sil", "Times New Roman", serif; padding-block: 4px; padding-inline: 12px; border: 1px solid var(--ui-border); border-radius: 8px; }
 .fconfirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 @media (prefers-reduced-motion: reduce) {

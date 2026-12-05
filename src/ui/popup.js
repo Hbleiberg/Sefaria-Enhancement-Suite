@@ -15,7 +15,12 @@
     if (def.quick) {
       /* Off, then each value of the named option. */
       var optName = def.quick;
-      var choices = [{ value: '', label: t('uiOff') }].concat(def.options[optName].values.map(function (v) {
+      var spec = def.options[optName];
+      var values = spec.values.filter(function (v) {
+        var need = spec.valueRequires && spec.valueRequires[v];
+        return !need || SES.caps.has(need);
+      });
+      var choices = [{ value: '', label: t('uiOff') }].concat(values.map(function (v) {
         return { value: v, label: ui.optionLabel(def, optName, v) };
       }));
       var current = opts.on ? opts[optName] : '';

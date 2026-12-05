@@ -16,6 +16,7 @@ License, version 3.
 |---|---|
 | **Dark mode** | A dark page for texts and sheets: on, off, or following your device. |
 | **Hebrew font** | Read Hebrew text in one of seventeen fonts (print, Torah and cursive), or in a font you upload. Sefaria's own font stays one click away. |
+| **Vowel colors** | Color each letter by its vowel: the letter itself, a highlight behind it, or an underline. Two color schemes, and every color can be changed. |
 
 Every module is off when you install. Use the toolbar button to switch one on, and
 **More options** for its settings. Settings sync with your browser account if you use one;

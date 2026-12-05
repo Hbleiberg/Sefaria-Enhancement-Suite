@@ -88,7 +88,8 @@ control after a redraw (`SES.ui.keepFocus`).
 
 The popup draws a switch per module. Two declarations change that:
 
-- `quick: '<option>'`: a segmented control of Off plus that enum option's values (dark mode).
+- `quick: '<option>'`: a segmented control of Off plus that enum option's values (dark mode,
+  vowel colors). A value whose `valueRequires` capability is missing is left out.
 - `pick: '<option>'`: the switch, and under it a drop-down list from
   `SES.pickers[id](current)`, which resolves to `[{ label, items: [{ value, label }] }]`.
   Choosing an item also switches the module on (the font list).

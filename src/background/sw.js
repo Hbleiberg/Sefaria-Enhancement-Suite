@@ -5,6 +5,7 @@ importScripts(
   '../core/safe-json.js',
   '../lib/color.js',
   '../lib/bytes.js',
+  '../lib/nikud.js',
   '../core/defs.js',
   '../core/settings.js',
   'background.js',
@@ -12,5 +13,6 @@ importScripts(
   '../modules/dark/background.js',
   '../modules/fonts/def.js',
   '../modules/fonts/background.js',
+  '../modules/nikud/def.js',
   'start.js'
 );

@@ -51,6 +51,9 @@ node test/e2e/run.mjs firefox --live           # also the real site (needs netwo
 - **`test/e2e/measure.mjs`** runs in a page and lists what is still light (a visible surface
   lighter than 0.55 luminance and larger than 600 px²) and what is hard to read (text under
   3.2:1 against what is behind it). The dark suite and the audit tool share it.
+- **`coloredPixels(page, clip)`** in `lib.mjs` takes a screenshot of one box and counts its
+  pixels by hue. A highlight has no computed style to read, so this is how a suite proves that
+  a color was really painted.
 
 What each module's suite must cover: on; off without a reload with nothing left behind
 (`leftovers(page)` finds no `data-ses-*` attribute, no `ses-` highlight, no SES element or

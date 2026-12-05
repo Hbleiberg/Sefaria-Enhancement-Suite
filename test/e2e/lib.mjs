@@ -13,6 +13,7 @@
    real Sefaria origin and the shipped manifest is the one under test. How to run: docs/testing.md. */
 import fs from 'node:fs';
 import os from 'node:os';
+import zlib from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -229,6 +230,53 @@ export async function until(page, fn, arg, ms = 8000) {
     }
     await sleep(60);
   }
+}
+
+/* Decode a PNG screenshot (8-bit RGB or RGBA, not interlaced) to { width, height, data, channels }. */
+export function decodePng(buf) {
+  const b = Buffer.from(buf);
+  let at = 8, width = 0, height = 0, type = 0;
+  const chunks = [];
+  while (at < b.length) {
+    const len = b.readUInt32BE(at);
+    const name = b.toString('latin1', at + 4, at + 8);
+    const body = b.subarray(at + 8, at + 8 + len);
+    if (name === 'IHDR') { width = body.readUInt32BE(0); height = body.readUInt32BE(4); type = body[9]; }
+    if (name === 'IDAT') chunks.push(body);
+    at += 12 + len;
+  }
+  const ch = type === 6 ? 4 : 3;
+  const raw = zlib.inflateSync(Buffer.concat(chunks));
+  const stride = width * ch;
+  const data = Buffer.alloc(stride * height);
+  for (let y = 0; y < height; y++) {
+    const f = raw[y * (stride + 1)];
+    const src = y * (stride + 1) + 1, dst = y * stride;
+    for (let x = 0; x < stride; x++) {
+      const a = x >= ch ? data[dst + x - ch] : 0;
+      const up = y ? data[dst + x - stride] : 0;
+      const c = x >= ch && y ? data[dst + x - stride - ch] : 0;
+      let v = raw[src + x];
+      if (f === 1) v += a;
+      else if (f === 2) v += up;
+      else if (f === 3) v += (a + up) >> 1;
+      else if (f === 4) { const p = a + up - c, pa = Math.abs(p - a), pb = Math.abs(p - up), pc = Math.abs(p - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? up : c; }
+      data[dst + x] = v & 255;
+    }
+  }
+  return { width, height, data, channels: ch };
+}
+
+/* How much of a region of the page is drawn in a color (not black, white or grey): the number
+   of such pixels. Used to prove that a highlight is really painted. */
+export async function coloredPixels(page, clip) {
+  const img = decodePng(await page.screenshot({ clip }));
+  let n = 0;
+  for (let i = 0; i < img.data.length; i += img.channels) {
+    const r = img.data[i], g = img.data[i + 1], b = img.data[i + 2];
+    if (Math.max(r, g, b) - Math.min(r, g, b) > 50) n++;
+  }
+  return n;
 }
 
 /* What SES has left in a page: used to prove that switching everything off leaves nothing. */
