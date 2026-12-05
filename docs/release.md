@@ -37,7 +37,7 @@ Load: `edge://extensions` → Developer mode → Load unpacked → `dist/edge`.
 - [ ] The extension loads with no error or warning on its card.
 - [ ] The toolbar popup opens; every module is listed and off; the footer shows "Powered by IvritSuite" and "Send feedback".
 - [ ] Tab reaches every popup control, each shows a focus ring, Space or the arrow keys change it.
-- [ ] "More options" opens the options page in a tab; the unofficial line is there.
+- [ ] "All options" opens the options page in a tab; the unofficial line is there.
 - [ ] On https://www.sefaria.org/Genesis.1 with every module off, the page looks as it does without the extension.
 - [ ] Each module: switch on in the popup with the page open → it applies without a reload; switch off → the page is as before.
 - [ ] Dark mode on, then reload: the page is dark from the first paint, with no white flash.

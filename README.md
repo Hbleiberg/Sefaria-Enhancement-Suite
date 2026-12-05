@@ -20,7 +20,7 @@ License, version 3.
 | **Transliteration** | See how the Hebrew is read, in Latin letters, under each verse that has vowels. Five styles (Modern Israeli, Ashkenazi, two academic ones, and syllables with the stress marked), three sizes, and Adonai or Hashem for the four-letter name. |
 
 Every module is off when you install. Use the toolbar button to switch one on, and
-**More options** for its settings. Settings sync with your browser account if you use one;
+**All options** for its settings. Settings sync with your browser account if you use one;
 nothing is sent to anyone else. See [PRIVACY.md](PRIVACY.md).
 
 ## Install from source
@@ -57,6 +57,11 @@ After loading, these should all be true:
    Escape still closes a panel.
 5. Tab reaches every control in the popup and options page, and each shows a focus ring.
 6. With your browser set to Hebrew, the popup and options page are in Hebrew.
+7. Hebrew font: pick a font in the popup and the Hebrew changes while the English does not.
+8. Vowel colors: each letter takes its vowel's color; switch vowels off in Sefaria's own text
+   settings and the colors go, switch them on and they return.
+9. Transliteration: a line of Latin letters sits under each Hebrew verse; selecting and copying
+   a verse gives the verse without that line.
 
 ## Develop
 
@@ -72,6 +77,7 @@ npm run package                                 # zips in dist/artifacts
 - Tests: [docs/testing.md](docs/testing.md)
 - Releasing, and the Edge checklist: [docs/release.md](docs/release.md)
 - Fonts, data and their licenses: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
+- Store listing drafts: [store/](store/)
 
 The build copies source files as they are; nothing is minified. The one bundled library
 (`src/vendor/`) is rebuilt with `npm run vendor`.
