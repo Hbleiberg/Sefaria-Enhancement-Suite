@@ -24,7 +24,7 @@ body { margin: 0; background: var(--lightest-grey); color: var(--theme-text); fo
 .header img.icon { width: 18px; height: 18px; vertical-align: middle; }
 .panelContainer #panelWrapBox { display: flex; }
 .readerPanelBox { flex: 1; min-width: 0; border-inline-end: 1px solid var(--lighter-grey); }
-.readerPanel { background-color: #fff; color: #000; }
+.readerPanel.light { background-color: white; }
 .readerPanelBox.sidebar .readerPanel { background-color: var(--lightest-grey); }
 .textColumn { height: 620px; overflow-y: auto; padding: 0 40px; }
 .segment { position: relative; padding: 4px 28px; cursor: pointer; }
@@ -47,7 +47,7 @@ i.footnote { display: none; }
 big { font-size: 130%; }
 small { font-size: 80%; }
 a { color: var(--sefaria-blue); }
-.sheetContent { max-width: 720px; margin: 0 auto; padding: 20px; background: #fff; }
+.sheetContent { max-width: 720px; margin: 0 auto; padding: 20px; background: var(--white); }
 section.SheetSource { margin: 14px 0; padding-inline-start: 14px; background: var(--white); }
 .sheetItem .ref a { font: 13px system-ui, sans-serif; color: var(--dark-grey); }
 .static-box { background: #fff; border: 1px solid #ccc; padding: 12px; margin: 12px 40px; }

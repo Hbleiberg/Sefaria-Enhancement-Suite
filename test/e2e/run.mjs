@@ -33,6 +33,7 @@ for (const name of suites) {
     await s.resetSettings();
     await suite(s, t, { live });
     t.check('no page errors', s.errors.length === 0, s.errors);
+    if (s.liveErrors.length) console.log(`  note  ${s.liveErrors.length} script error(s) on the live site's own pages: ${s.liveErrors.slice(0, 3).join(' | ').slice(0, 200)}`);
   } catch (e) {
     t.check('suite ran to the end', false, String(e && e.stack || e));
   } finally {

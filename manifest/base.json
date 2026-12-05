@@ -11,7 +11,10 @@
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
-  "permissions": ["storage", "scripting"],
+  "permissions": [
+    "storage",
+    "scripting"
+  ],
   "host_permissions": [
     "https://www.sefaria.org/*",
     "https://www.sefaria.org.il/*",
@@ -42,6 +45,7 @@
         "src/core/safe-json.js",
         "src/lib/color.js",
         "src/core/defs.js",
+        "src/modules/dark/def.js",
         "src/core/settings.js",
         "src/core/caps.js",
         "src/core/styles.js",
@@ -50,6 +54,7 @@
         "src/sefaria/sheets.js",
         "src/sefaria/adapter.js",
         "src/core/registry.js",
+        "src/modules/dark/module.js",
         "src/content/main.js"
       ]
     }

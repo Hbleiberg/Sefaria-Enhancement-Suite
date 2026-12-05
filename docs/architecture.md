@@ -63,9 +63,14 @@ Option types: `enum` (`values`, `default`, optional `valueRequires` and `hidden`
 SES.registry.implement('dark', {
   init(ctx) { … },           // start: subscribe, add styles
   update(opts, ctx) { … },   // optional: options changed while running (else teardown + init)
-  teardown() { … }           // remove everything init and update added
+  teardown() { … },          // remove everything init and update added
+  cleanup() { … }            // optional: runs once on a page where the module is off at load
 });
 ```
+
+`cleanup` exists for a module whose early script may have run before the settings were read
+(dark mode's): it undoes what that script did. It must be safe to call when there is nothing to
+undo, and it may not add anything.
 
 `ctx` carries `id`, `opts`, `caps`, `styles`, `adapter`, `guard(fn)` and `isDark()`.
 `SES.runtime.apply(settings)` starts a module when it is on, not failed, and its `requires` are

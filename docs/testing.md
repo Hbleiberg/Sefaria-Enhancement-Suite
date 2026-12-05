@@ -31,6 +31,11 @@ node test/e2e/run.mjs firefox --live           # also the real site (needs netwo
   `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1` (without it Firefox refuses to let a test driver open
   `moz-extension://` pages) and pins the add-on's internal UUID with the
   `extensions.webextensions.uuids` preference so the options page has a known address.
+- **Emulation in Firefox.** There is no media emulation over BiDi, so the harness opens
+  `about:config` (a privileged page) and runs code there: the color scheme is the preference
+  `layout.css.prefers-color-scheme.content-override`, print is the tab's
+  `browsingContext.mediumOverride`. `s.emulateScheme()` and `s.emulatePrint()` hide the
+  difference from a suite.
 - **Fixtures.** `test/fixtures/reader.html` and `sheets.html` are answered by request
   interception at `https://www.sefaria.org/ses-fixture/…` and
   `https://voices.sefaria.org/ses-fixture/…`, so the package under test is the shipped one with
@@ -41,7 +46,11 @@ node test/e2e/run.mjs firefox --live           # also the real site (needs netwo
   `SES.settings.setModule` inside the real options page.
 - **A suite** is `test/e2e/<name>.mjs` exporting `async function (s, t, { live })`. `run.mjs`
   opens a fresh browser per suite, resets settings, and fails the suite on any page error.
-  Screenshots go to `test/e2e/out/` (git-ignored).
+  Screenshots go to `test/e2e/out/` (git-ignored). With `--live`, an error thrown by Sefaria's
+  own scripts is printed as a note and not counted (`s.liveErrors`).
+- **`test/e2e/measure.mjs`** runs in a page and lists what is still light (a visible surface
+  lighter than 0.55 luminance and larger than 600 px²) and what is hard to read (text under
+  3.2:1 against what is behind it). The dark suite and the audit tool share it.
 
 What each module's suite must cover: on; off without a reload with nothing left behind
 (`leftovers(page)` finds no `data-ses-*` attribute, no `ses-` highlight, no SES element or
@@ -64,3 +73,7 @@ at each release: the checklist is in `docs/release.md`.
 ## Developer tools
 
 - `node scripts/make-icons.mjs` re-renders the PNG icons from `icons/ses-icon.svg` and `icons/ses-icon-small.svg` (the committed PNGs are the maintainer's own renders).
+- `node scripts/audit-dark.mjs [url…] [--light]` opens live Sefaria pages in Chromium with dark
+  mode on, prints what `measure.mjs` finds and saves a screenshot of each to `test/e2e/out/`.
+  With no URL it walks a standard list of page types. It changes nothing; it is how
+  `dark.css` is kept up with Sefaria's stylesheets (`docs/modules/dark.md`).

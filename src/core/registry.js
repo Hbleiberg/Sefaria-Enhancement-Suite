@@ -1,5 +1,5 @@
 /* The module registry (content side). A module's module.js calls
-       SES.registry.implement(id, { init(ctx), update(opts, ctx), teardown() })
+       SES.registry.implement(id, { init(ctx), update(opts, ctx), teardown(), cleanup() })
    for a declaration made in its def.js. SES.runtime.apply(settings) starts, updates and stops
    modules to match the settings.
 
@@ -74,6 +74,12 @@
         } catch (e) { fail(def.id, e); }
       } else if (!want && s.running) {
         stop(def.id);
+      } else if (!want && !s.cleaned) {
+        /* Off at page load. A module whose early script may have run before the settings were
+           read gets one chance to undo it. */
+        s.cleaned = true;
+        try { if (impl.cleanup) impl.cleanup(); }
+        catch (e) { SES.warn('module "' + def.id + '" threw while cleaning up:', e); }
       } else if (want && s.running && key !== s.optsKey) {
         try {
           s.optsKey = key;

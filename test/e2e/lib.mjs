@@ -114,6 +114,20 @@ async function openFirefox(opts) {
   await browser.installExtension(dir);
   await sleep(800);
   let extPage = null;
+  let chromePage = null;
+  /* Run fn(arg) in a page that has the browser's own privileges (about:config). */
+  async function privileged(fn, arg) {
+    if (!chromePage) {
+      chromePage = await browser.newPage();
+      await chromePage.goto('about:config', { timeout: 2500 }).catch(() => {});
+      const end = Date.now() + 10000;
+      while (!(await chromePage.evaluate(() => typeof Services === 'object').catch(() => false))) {
+        if (Date.now() > end) throw new Error('could not open a privileged page');
+        await sleep(80);
+      }
+    }
+    return chromePage.evaluate(fn, arg);
+  }
   const session = {
     name: 'firefox',
     version: await browser.version(),
@@ -130,8 +144,21 @@ async function openFirefox(opts) {
       return page;
     },
     async goto(page, url) { await page.goto(url, { waitUntil: 'load', timeout: 60000 }); },
-    async emulateScheme(page, scheme) { await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }]); },
-    async emulatePrint(page, on) { await page.emulateMediaType(on ? 'print' : 'screen'); },
+    /* Firefox's driver has no media emulation. Both are done from a privileged page instead:
+       the color scheme through the preference the browser's own settings use, print through
+       the tab's medium override (what the developer tools' print simulation sets). */
+    async emulateScheme(page, scheme) {
+      await privileged(v => Services.prefs.setIntPref('layout.css.prefers-color-scheme.content-override', v), scheme === 'dark' ? 0 : 1);
+    },
+    async emulatePrint(page, on) {
+      const url = page.url();
+      await privileged(([u, medium]) => {
+        const win = Services.wm.getMostRecentWindow('navigator:browser');
+        for (const b of win.gBrowser.browsers) {
+          if (b.currentURI.spec === u) b.browsingContext.mediumOverride = medium;
+        }
+      }, [url, on ? 'print' : '']);
+    },
     async setViewport(page, w, h) { await page.setViewport({ width: w, height: h, deviceScaleFactor: opts.scale || 1 }); },
     async shot(page, name) { fs.mkdirSync(OUT, { recursive: true }); await page.screenshot({ path: path.join(OUT, `firefox-${name}.png`) }); },
     async close() { await browser.close(); }
@@ -172,8 +199,11 @@ export async function open(name, opts = {}) {
     await s.goto(page, fixtureUrl(file));
     return page;
   };
+  /* A real Sefaria page. Its own script errors are noted, not counted: they are Sefaria's. */
+  s.liveErrors = [];
   s.livePage = async url => {
-    const page = watch(await s.rawPage());
+    const page = await s.rawPage();
+    page.on('pageerror', e => s.liveErrors.push(String(e && e.message || e)));
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 90000 });
     return page;
   };
@@ -193,7 +223,10 @@ export async function until(page, fn, arg, ms = 8000) {
   for (;;) {
     last = await page.evaluate(fn, arg);
     if (last) return last;
-    if (Date.now() > end) throw new Error('timed out waiting for: ' + String(fn).slice(0, 160));
+    if (Date.now() > end) {
+      const where = await page.evaluate(() => location.href + ' | ' + document.title + ' | ' + (document.body ? document.body.innerText.slice(0, 120) : '')).catch(() => '');
+      throw new Error('timed out waiting for: ' + String(fn).slice(0, 160) + '\n  page: ' + where);
+    }
     await sleep(60);
   }
 }

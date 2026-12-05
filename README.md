@@ -14,7 +14,7 @@ License, version 3.
 
 | Module | What you get |
 |---|---|
-| *(modules are listed here as they land)* | |
+| **Dark mode** | A dark page for texts and sheets: on, off, or following your device. |
 
 Every module is off when you install. Use the toolbar button to switch one on, and
 **More options** for its settings. Settings sync with your browser account if you use one;

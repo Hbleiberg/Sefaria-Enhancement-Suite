@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <title>SES fixture: reader</title>
 <link rel="stylesheet" href="fixture.css">
+<script>
+/* What the page looked like when its first script ran: the tests read this to see whether a
+   change was in place before first paint. */
+window.fixtureFirst = {
+  attrs: [].map.call(document.documentElement.attributes, function (a) { return a.name; }).join(","),
+  bg: getComputedStyle(document.documentElement).backgroundColor
+};
+</script>
 </head>
 <body class="interface-english" data-active-module="library">
 <div id="s2">

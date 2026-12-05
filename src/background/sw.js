@@ -7,5 +7,7 @@ importScripts(
   '../core/defs.js',
   '../core/settings.js',
   'background.js',
+  '../modules/dark/def.js',
+  '../modules/dark/background.js',
   'start.js'
 );

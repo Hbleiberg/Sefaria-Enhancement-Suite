@@ -1,0 +1,853 @@
+/* Sefaria Enhancement Suite: dark mode.
+
+   Every rule is gated on html[data-ses-dark] and on the screen, so this file can stay attached
+   to a page while dark mode is off (the attribute is the switch) and never reaches paper.
+
+   How it is built, in order:
+     1. Sefaria's color variables are given dark values. Most of the site follows from these.
+     2. Rules for surfaces and text that Sefaria colors with literal values.
+     3. Icons drawn dark-on-transparent are lightened with a filter.
+   Selectors here name Sefaria's classes because a stylesheet has to; the values are SES's own.
+   To find what a Sefaria change left light: node scripts/audit-dark.mjs (docs/modules/dark.md). */
+
+/* Tells the content script that this file is attached to the page. */
+html { --ses-dark-css: 1; }
+
+@media screen {
+
+/* ── 1. Variables ─────────────────────────────────────────────────────────────────────────── */
+
+html[data-ses-dark] {
+  color-scheme: dark;
+
+  /* SES's own palette, used by the rules below. */
+  --ses-bg: #17191c;
+  --ses-bg-raised: #1e2125;
+  --ses-bg-hover: #2a2e34;
+  --ses-border: #3a3f47;
+  --ses-text: #e4e2dd;
+  --ses-text-soft: #b5b2ab;
+  --ses-text-faint: #8f8c85;
+  --ses-link: #8fb2e6;
+  --ses-select: #23395a;
+  --ses-tint-blue: #1b2a40;
+  --ses-tint-red: #3b1b16;
+  --ses-tint-yellow: #3a3116;
+  --ses-tint-green: #173322;
+  --ses-red: #e58d80;
+  --ses-brand: #2c4f8a;
+  --ses-brand-hover: #386099;
+
+  /* Sefaria's palette. */
+  --inline-link-blue: #8fb2e6;
+  --sefaria-blue: #8aaee1;
+  --sefaria-purple: #9a5a8c;
+  --sheets-green: #558c61;
+  --chatbot-purple-hover: #ab6b9d;
+  --highlight-blue: #23395a;
+  --highlight-blue-light: #1b2a40;
+  --light-blue-border: #35507a;
+  --highlight-green-light: #173322;
+  --near-black: #e4e2dd;
+  --beit-midrash-grey: #2a2e34;
+  --darkest-grey: #d6d3cd;
+  --darker-grey: #c2bfb8;
+  --dark-grey: #b5b2ab;
+  --medium-grey: #a5a29b;
+  --secondary-text-grey: #a5a29b;
+  --medium-grey-legacy: #8f8c85;
+  --light-grey: #4a4f58;
+  --lighter-grey-hover: #343941;
+  --lighter-grey: #2a2e34;
+  --skeleton-grey-shimmer: #30343b;
+  --skeleton-grey: #262a30;
+  --background-grey: #1b1d21;
+  --lightest-grey: #1b1d21;
+  --black: #efede8;
+  --white: #17191c;
+  --commentary-blue: #7f9fdc;
+  --essay-links-green: #86b79d;
+  --tanakh-teal: #4fb0c6;
+  --mishnah-blue: #78acc4;
+  --midrash-green: #7fb592;
+  --halakhah-red: #d0788a;
+  --kabbalah-purple: #a48bc6;
+  --liturgy-rose: #cf7f95;
+  --philosophy-purple: #9fa5c9;
+  --taanitic-green: #3fb7b3;
+  --miscelaneous-green: #86b79d;
+  --selected-option: #efede8;
+  --select-blue: #6aa5ea;
+  --select-green: #3fb7b3;
+  --focus-blue: #6aa5ea;
+
+  /* Sefaria's design tokens (core.css). Light tints become dark tints; dark shades become light. */
+  --core-base-white: #17191c;
+  --core-base-black: #efede8;
+  --core-base-transparent: #17191c00;
+  --core-neutral-gray-50: #1b1d21;
+  --core-neutral-gray-100: #24272c;
+  --core-neutral-gray-200: #2a2e34;
+  --core-neutral-gray-250: #30343b;
+  --core-neutral-gray-275: #343941;
+  --core-neutral-gray-300: #4a4f58;
+  --core-neutral-gray-400: #7b7870;
+  --core-neutral-gray-500: #a5a29b;
+  --core-neutral-gray-550: #a5a29b;
+  --core-neutral-gray-600: #b5b2ab;
+  --core-neutral-gray-700: #c2bfb8;
+  --core-neutral-gray-800: #d6d3cd;
+  --core-neutral-gray-900: #dedcd6;
+  --core-neutral-gray-1000: #e4e2dd;
+  --core-navy-100: #1a2434;
+  --core-navy-200: #1f2c42;
+  --core-navy-300: #293a55;
+  --core-navy-400: #354b6c;
+  --core-navy-500: #5f7ba3;
+  --core-navy-600: #7f9abd;
+  --core-navy-700: #8aaee1;
+  --core-navy-800: #9bbae6;
+  --core-navy-900: #abc6ea;
+  --core-navy-1000: #bbd1ee;
+  --core-navy-1100: #cbdcf2;
+  --core-blue-50: #172536;
+  --core-blue-100: #1b2a40;
+  --core-blue-200: #23395a;
+  --core-blue-250: #25315e;
+  --core-blue-300: #31504f;
+  --core-blue-400: #78acc4;
+  --core-blue-500: #7f9fdc;
+  --core-blue-600: #8fb2e6;
+  --core-blue-700: #6aa5ea;
+  --core-blue-800: #6aa5ea;
+  --core-blue-850: #6aa5ea;
+  --core-brand-purple-100: #2f1a2b;
+  --core-brand-purple-200: #3d2037;
+  --core-brand-purple-300: #512546;
+  --core-brand-purple-600: #ba82ad;
+  --core-brand-purple-700: #c58fba;
+  --core-brand-purple-800: #d0a0c6;
+  --core-brand-purple-900: #d9b0d0;
+  --core-brand-purple-1000: #e1c0da;
+  --core-brand-purple-1100: #e9d0e3;
+  --core-brand-green-100: #173322;
+  --core-brand-green-200: #20472e;
+  --core-brand-green-600: #7fb592;
+  --core-brand-green-700: #88b48f;
+  --core-brand-green-800: #3fb7b3;
+  --core-brand-green-900: #86b79d;
+  --core-brand-coral-200: #d0788a;
+  --core-brand-pink-200: #cf7f95;
+  --core-brand-teal-200: #4fb0c6;
+  --core-brand-violet-100: #a48bc6;
+  --core-brand-lavender-100: #9fa5c9;
+  --core-validation-red-100: #3b1b16;
+  --core-validation-red-200: #431e19;
+  --core-validation-red-300: #562821;
+  --core-validation-red-400: #682f28;
+  --core-validation-red-600: #d47669;
+  --core-validation-red-700: #e07c6e;
+  --core-validation-red-800: #e58d80;
+  --core-validation-red-900: #e99d92;
+  --core-validation-red-1000: #edada4;
+  --core-validation-red-1100: #f1bdb6;
+  --core-validation-red-1200: #f4cdc7;
+  --core-validation-yellow-100: #3a3116;
+  --core-validation-yellow-200: #403618;
+  --core-validation-yellow-300: #50441e;
+  --core-validation-yellow-400: #605225;
+  --core-validation-yellow-700: #e3c15a;
+  --core-validation-yellow-800: #e6c96f;
+  --core-validation-yellow-900: #e9d084;
+  --core-validation-yellow-1000: #edd899;
+  --core-validation-yellow-1100: #f0e0ae;
+  --core-validation-green-100: #1f2e23;
+  --core-validation-green-200: #213428;
+  --core-validation-green-300: #284131;
+  --core-validation-green-400: #2f503a;
+  --core-validation-green-700: #6cc592;
+  --core-validation-green-800: #7ccb9d;
+  --core-validation-green-900: #8cd1a9;
+  --core-validation-green-1000: #9cd7b4;
+  --core-validation-green-1100: #acddc0;
+  --core-validation-green-1200: #bce3cb;
+}
+
+/* The theme variables are set on the element that carries data-active-module. */
+html[data-ses-dark] [data-active-module] {
+  --theme-background: var(--ses-bg);
+  --theme-text: var(--ses-text);
+  --theme-primary: var(--ses-brand);
+  --theme-button-dropshadow: none;
+}
+
+/* ── 2. Surfaces and text that Sefaria colors with literal values ─────────────────────────── */
+
+html[data-ses-dark],
+html[data-ses-dark] body {
+  background-color: var(--ses-bg);
+  color: var(--ses-text);
+}
+
+
+/* Surfaces Sefaria paints in its brand blue with white text. The variable --sefaria-blue is
+   light in dark mode (most of its uses are text and borders), so these get the brand surface
+   back. :where() keeps the simple button classes easy for Sefaria's own variants to override. */
+html[data-ses-dark] :where(.button, .btn, .btn-sm, .btn-xs),
+html[data-ses-dark] button.sefaria-common-button.auth-primary,
+html[data-ses-dark] a.sefaria-common-button.auth-primary,
+html[data-ses-dark] .sefaria-auth-page,
+html[data-ses-dark] .mobileNavMenu a.blue,
+html[data-ses-dark] #interruptingMessage.sefariaModalContentBox,
+html[data-ses-dark] .navSidebarModule.blue,
+html[data-ses-dark] .textTableOfContents .sectionLink.current,
+html[data-ses-dark] .noSearchResults-cta,
+html[data-ses-dark] .topic-landing-newsletter,
+html[data-ses-dark] .rowed-salad-item-container,
+html[data-ses-dark] .toggleSet.blueStyle .toggleOption.on,
+html[data-ses-dark] .editorSidebarToggle,
+html[data-ses-dark] .langSelectPopover .radioChoice.active,
+html[data-ses-dark] .resourcesLink.blue,
+html[data-ses-dark] .largeFollowButton,
+html[data-ses-dark] .layout-button input:checked {
+  background-color: var(--ses-brand);
+}
+html[data-ses-dark] .noSearchResults-cta,
+html[data-ses-dark] .cookiesNotification,
+html[data-ses-dark] .cookiesNotification a {
+  color: #fff;
+}
+
+/* Grouped by the value each takes. The first selector of every rule is Sefaria's own; when
+   the audit shows a surface or a line of text left behind, add its selector to the right group. */
+
+html[data-ses-dark] .toggleOption:active,
+html[data-ses-dark] .toggleOption:hover,
+html[data-ses-dark] .sefaria-select-control:disabled,
+html[data-ses-dark] .sefaria-select-item.is-active,
+html[data-ses-dark] .sefaria-provider-button-shell.is-disabled .sefaria-provider-button,
+html[data-ses-dark] .sefaria-provider-button:disabled,
+html[data-ses-dark] .sefaria-divider::before,
+html[data-ses-dark] .sefaria-divider::after,
+html[data-ses-dark] .ui-autocomplete .ui-menu-item.ui-state-focus,
+html[data-ses-dark] .blockLink:active,
+html[data-ses-dark] .navButton:active,
+html[data-ses-dark] .readerNavCategory:active,
+html[data-ses-dark] .resourcesLink:active,
+html[data-ses-dark] .bookPage .versionBlock .versionBlockHeading .versionLanguage,
+html[data-ses-dark] .searchFilters .searchBox,
+html[data-ses-dark] .search-suggestion.highlighted,
+html[data-ses-dark] .topic-landing-search-container,
+html[data-ses-dark] .topic-landing-search-suggestion.highlighted,
+html[data-ses-dark] .readerControls.connectionsHeader.fullPanel,
+html[data-ses-dark] .readerControls.transLangPrefSuggBann,
+html[data-ses-dark] .saveButton.tooltip-toggle.three-dots-button,
+html[data-ses-dark] .textList.fullPanel .topFilters,
+html[data-ses-dark] .sheetTag.button,
+html[data-ses-dark] .sheetTag.button:hover,
+html[data-ses-dark] .sheetTag.button:active,
+html[data-ses-dark] .mediaList .media .panel,
+html[data-ses-dark] .sheetMetaDataBox .publishBox textarea,
+html[data-ses-dark] .sheetMetaDataBox .publishBox input,
+html[data-ses-dark] .sheetMetaDataBox .publishBox .react-tags,
+html[data-ses-dark] .publishBox .react-tags__selected-tag,
+html[data-ses-dark] .publishBox .publishButton .button.published,
+html[data-ses-dark] .publishBox .react-tags__suggestions li:hover,
+html[data-ses-dark] .publishBox .react-tags__suggestions li.is-active,
+html[data-ses-dark] .collectionMemberListingActionsMenu .action:hover,
+html[data-ses-dark] .topicPanel .topicSource .score:hover,
+html[data-ses-dark] .topicPanel .topicSource .score:active,
+html[data-ses-dark] .readerMessageBox,
+html[data-ses-dark] .filterable-list .filter-bar-new .filter-input,
+html[data-ses-dark] .filterable-list .filter-bar-new .sort-option,
+html[data-ses-dark] .checkmarkLabel:hover input ~ .checkmark,
+html[data-ses-dark] .settingsNav a:hover {
+  background-color: var(--ses-bg-hover);
+}
+
+html[data-ses-dark] .sefaria-input-error,
+html[data-ses-dark] .sefaria-checkbox--error .sefaria-checkbox-icon,
+html[data-ses-dark] .sefaria-captcha-error,
+html[data-ses-dark] .sefaria-auth-error,
+html[data-ses-dark] .sefaria-auth-error a,
+html[data-ses-dark] .sefaria-auth-provider-action,
+html[data-ses-dark] .settingsPage #accountSettingsPage #email-edit-errors,
+html[data-ses-dark] .settingsPage #accountSettingsPage #reading-history-warning,
+html[data-ses-dark] .settingsPage #accountSettingsPage #account-save-error {
+  color: var(--ses-red);
+}
+
+html[data-ses-dark] .static input,
+html[data-ses-dark] .headerInner,
+html[data-ses-dark] .sefaria-input-control,
+html[data-ses-dark] .sefaria-select-control,
+html[data-ses-dark] .sefaria-select-menu,
+html[data-ses-dark] .sefaria-auth-card,
+html[data-ses-dark] .sefaria-provider-button,
+html[data-ses-dark] .popover-button,
+html[data-ses-dark] .btn.white,
+html[data-ses-dark] .btn-sm.white,
+html[data-ses-dark] .btn-xs.white,
+html[data-ses-dark] .mobileNavMenu,
+html[data-ses-dark] .header .accountLinks.anon a:nth-last-child(2),
+html[data-ses-dark] .dialogModal .modal-content,
+html[data-ses-dark] #interruptingMessageOverlay,
+html[data-ses-dark] .whiteOverlay,
+html[data-ses-dark] #interruptingMessageContentBox,
+html[data-ses-dark] .ui-autocomplete,
+html[data-ses-dark] .readerPanel.light,
+html[data-ses-dark] .sidebarPromo.colored a.button,
+html[data-ses-dark] .blockLink,
+html[data-ses-dark] .readerNavMenu .resourcesLink,
+html[data-ses-dark] .readerNavMenu .blockLink,
+html[data-ses-dark] .readerNavMenu .catLink,
+html[data-ses-dark] .readerNavMenu .navButton,
+html[data-ses-dark] .bookPage .refLink,
+html[data-ses-dark] .connectionsPanel .textTableOfContents .sectionLink,
+html[data-ses-dark] select,
+html[data-ses-dark] .bookPage .content .versionDownloadButton,
+html[data-ses-dark] body .ui-autocomplete.dictionary-toc-autocomplete,
+html[data-ses-dark] .searchToggle__slider,
+html[data-ses-dark] .searchFilterBoxes .type-button.active,
+html[data-ses-dark] .dropdown-option-list,
+html[data-ses-dark] .autocomplete-dropdown,
+html[data-ses-dark] .topic-landing-search-dropdown,
+html[data-ses-dark] .topic-landing-newsletter .topic-landing-newsletter-input-row input,
+html[data-ses-dark] .topic-landing-newsletter .topic-landing-newsletter-input-row button,
+html[data-ses-dark] .readerControls .readerControlsInner.transLangPrefSuggBannInner .yesNoButton,
+html[data-ses-dark] .toggleOption.on,
+html[data-ses-dark] .toggleOption:hover,
+html[data-ses-dark] .shareInputBox .shareInputButton,
+html[data-ses-dark] .connectionsPanel .notePrivateButton.active,
+html[data-ses-dark] .connectionsPanel .notePublicButton.active,
+html[data-ses-dark] .button.white,
+html[data-ses-dark] .sheet.userSheet .sheetEditButtons,
+html[data-ses-dark] .profile-page .collectionListing,
+html[data-ses-dark] .sheetMetaDataBox .publishBox .react-tags__selected-tag,
+html[data-ses-dark] .publishBox .react-tags,
+html[data-ses-dark] .publishSettingsEditMode .button.published,
+html[data-ses-dark] .publishBox .react-tags__suggestions ul,
+html[data-ses-dark] .editorSaveStateIndicator,
+html[data-ses-dark] .collectionListingImage,
+html[data-ses-dark] .collectionMemberListingActionsMenu,
+html[data-ses-dark] .noteListing .mask,
+html[data-ses-dark] .dropdown .dropdownMain,
+html[data-ses-dark] .dropdown .dropdownListBox,
+html[data-ses-dark] .dropdown .dropdownList,
+html[data-ses-dark] #footer,
+html[data-ses-dark] .bubbleTab,
+html[data-ses-dark] .guideBox .guidePromptBox,
+html[data-ses-dark] .versionsBox a.selectButton:not(.version-with-preview-title-line .selectButton),
+html[data-ses-dark] .sheetContent .element-link .popup,
+html[data-ses-dark] .editorAddInterface:before,
+html[data-ses-dark] .editorAddLineButton:before,
+html[data-ses-dark] .editorAddInterface.active:hover::before,
+html[data-ses-dark] .editorAddInterface.active,
+html[data-ses-dark] .addInterfaceInput .textPreview,
+html[data-ses-dark] .sheetItem .SheetSource .he.editable.selected .sourceContentText,
+html[data-ses-dark] .sheetItem .SheetSource .en.editable.selected .sourceContentText,
+html[data-ses-dark] .sheetItem .SheetOutsideBiText .he.editable.selected .sourceContentText,
+html[data-ses-dark] .sheetItem .SheetOutsideBiText .en.editable.selected .sourceContentText,
+html[data-ses-dark] .langSelectPopover,
+html[data-ses-dark] .langSelectPopover .radioChoice input[type=radio],
+html[data-ses-dark] .langSelectPopover .radioChoice input[type=radio]:checked,
+html[data-ses-dark] .profile-page .filterable-list,
+html[data-ses-dark] .tooltip-toggle::before,
+html[data-ses-dark] .largeFollowButton.following,
+html[data-ses-dark] .smallFollowButton.following,
+html[data-ses-dark] body .homeFeedWrapper,
+html[data-ses-dark] .homeFeedWrapper .mainColumn,
+html[data-ses-dark] .collectionsWidget,
+html[data-ses-dark] .highlightButton,
+html[data-ses-dark] .highlightMenu,
+html[data-ses-dark] .checkmark,
+html[data-ses-dark] .texts-properties-menu,
+html[data-ses-dark] .toggle-switch-switch,
+html[data-ses-dark] .show-source-translation-buttons input[type=radio],
+html[data-ses-dark] .font-size-button,
+html[data-ses-dark] .button.getStartedSheets,
+html[data-ses-dark] .header .headerDropdownMenu .dropdownLinks-menu,
+html[data-ses-dark] .sheetsInPanel .headerDropdownMenu .dropdownLinks-menu,
+html[data-ses-dark] .sheetsProfileList {
+  background-color: var(--ses-bg);
+}
+
+html[data-ses-dark] .sefaria-input-control,
+html[data-ses-dark] .sefaria-input-control:disabled,
+html[data-ses-dark] .sefaria-input--readonly .sefaria-input-control,
+html[data-ses-dark] .sefaria-input--readonly .sefaria-input-control:hover,
+html[data-ses-dark] .sefaria-select-control,
+html[data-ses-dark] .sefaria-provider-button-shell.is-disabled .sefaria-provider-button,
+html[data-ses-dark] .sefaria-provider-button:disabled,
+html[data-ses-dark] .header .accountLinks.anon a:nth-last-child(2),
+html[data-ses-dark] #interruptingMessage,
+html[data-ses-dark] #interruptingMessageContentBox,
+html[data-ses-dark] .newsletterInput#email-input,
+html[data-ses-dark] .navTitle .languageToggle,
+html[data-ses-dark] .tocTitle .languageToggle,
+html[data-ses-dark] .header .languageToggle,
+html[data-ses-dark] .imageWithCaptionPhoto,
+html[data-ses-dark] h1 .languageToggle,
+html[data-ses-dark] select,
+html[data-ses-dark] .bookPage .content .versionDownloadButton,
+html[data-ses-dark] .searchFilterBoxes .type-button,
+html[data-ses-dark] .dropdown-option-list,
+html[data-ses-dark] .toggleOption,
+html[data-ses-dark] .englishAvailableTag,
+html[data-ses-dark] .sheetTag.button,
+html[data-ses-dark] .sheetTag.button:hover,
+html[data-ses-dark] .sheetTag.button:active,
+html[data-ses-dark] .addToSourceSheetBox input,
+html[data-ses-dark] .connectionsPanel .noteSharingToggle,
+html[data-ses-dark] .story-action-button,
+html[data-ses-dark] .button.transparent.bordered,
+html[data-ses-dark] .sheet.userSheet .sheetEditButtons,
+html[data-ses-dark] .sheetButton,
+html[data-ses-dark] .profile-page .collectionListing,
+html[data-ses-dark] .publishBox .publishButton .button.published,
+html[data-ses-dark] .publishSettingsEditMode .button.published,
+html[data-ses-dark] .publishBox .react-tags__suggestions ul,
+html[data-ses-dark] .collectionMemberListingActionsMenu,
+html[data-ses-dark] .addToSourceSheetModal,
+html[data-ses-dark] .newsletterSignUpBox .newsletterInput,
+html[data-ses-dark] .bubbleTab,
+html[data-ses-dark] .readerMessageBox,
+html[data-ses-dark] .feedbackBox input,
+html[data-ses-dark] .profile-page .filterable-list,
+html[data-ses-dark] .smallFollowButton.following,
+html[data-ses-dark] .highlightMenu,
+html[data-ses-dark] .checkmark,
+html[data-ses-dark] .button.getStartedSheets,
+html[data-ses-dark] .sheetsProfileList {
+  border-color: var(--ses-border);
+}
+
+html[data-ses-dark] .browserNavItem,
+html[data-ses-dark] .mobileNavMenu .searchLine,
+html[data-ses-dark] .mobileNavMenu hr,
+html[data-ses-dark] .mobileNavMenu .mobileAccountLinks,
+html[data-ses-dark] .ui-autocomplete .ui-menu-item.search-override,
+html[data-ses-dark] .globeLanguageToggle .languageHeader,
+html[data-ses-dark] .navSidebar,
+html[data-ses-dark] .readerNavTop,
+html[data-ses-dark] .topicPanel .sideColumn h2,
+html[data-ses-dark] .language-block .versionLanguage,
+html[data-ses-dark] .searchContent .searchResultList #searchTopics,
+html[data-ses-dark] .dropdown-option-list tr:not(:last-child),
+html[data-ses-dark] .search-suggestion-link-wrapper.search-override-wrapper,
+html[data-ses-dark] .singlePanel .topic-landing-temporal > .topic-landing-parasha,
+html[data-ses-dark] .readerNavMenu .sheet:not(.profile-page .sheet),
+html[data-ses-dark] .readerOptionsPanel,
+html[data-ses-dark] .textRange.basetext .title .titleBox,
+html[data-ses-dark] .sheetContent .customSourceTitle .titleBox,
+html[data-ses-dark] .textList .recentFilterSet .textFilter,
+html[data-ses-dark] .connectionsPanelHeader .recentFilterSet.topFilters .textFilter,
+html[data-ses-dark] .categoryFilterGroup.withBooks .categoryFilter,
+html[data-ses-dark] .categoryFilterGroup .textFilter,
+html[data-ses-dark] .textListTextRangeBox,
+html[data-ses-dark] .manuscript,
+html[data-ses-dark] .connectionsPanel .connectionPanelSectionHeader,
+html[data-ses-dark] .connectionsPanel .line,
+html[data-ses-dark] .profile-page .collectionListing,
+html[data-ses-dark] .noteListing,
+html[data-ses-dark] .sheetContent table thead th,
+html[data-ses-dark] .tab-view .tab-list .active .tab,
+html[data-ses-dark] .tab-view.largeTabs .tab-list,
+html[data-ses-dark] .profile-page .filterable-list,
+html[data-ses-dark] .filterable-list .filter-bar,
+html[data-ses-dark] .collectionsWidgetTop,
+html[data-ses-dark] .collectionsWidgetList,
+html[data-ses-dark] .collectionsWidgetCreate,
+html[data-ses-dark] .sheetsProfileList {
+  border-bottom-color: var(--ses-border);
+}
+
+html[data-ses-dark] .static,
+html[data-ses-dark] .sefaria-input-control:disabled,
+html[data-ses-dark] .sefaria-input--readonly .sefaria-input-control,
+html[data-ses-dark] .sefaria-input--readonly .sefaria-input-control:hover,
+html[data-ses-dark] .siteWideBanner,
+html[data-ses-dark] .mobileNavMenu .mobileAccountLinks,
+html[data-ses-dark] #interruptingMessage,
+html[data-ses-dark] .navSidebar,
+html[data-ses-dark] .readerNavTop,
+html[data-ses-dark] .ai-info-messages-box,
+html[data-ses-dark] .topicPanel .sideColumn,
+html[data-ses-dark] .navSidebarModule.wide,
+html[data-ses-dark] .readerNavMenu .dedication,
+html[data-ses-dark] .textTableOfContents .sectionLink,
+html[data-ses-dark] .readerControls,
+html[data-ses-dark] .readerControls.connectionsHeader,
+html[data-ses-dark] .readerOptionsPanel,
+html[data-ses-dark] .toggleOption,
+html[data-ses-dark] .basetext .segment:active,
+html[data-ses-dark] .basetext .segment:focus,
+html[data-ses-dark] .textList,
+html[data-ses-dark] .textList .texts,
+html[data-ses-dark] .confirmAddToSheet,
+html[data-ses-dark] #appLoading,
+html[data-ses-dark] .addToSourceSheetModal,
+html[data-ses-dark] .sheetItem .SheetSource .en,
+html[data-ses-dark] .sheetItem .SheetOutsideBiText .en,
+html[data-ses-dark] .readerPanel.bilingual .sheetItem .SheetSource:after,
+html[data-ses-dark] .readerPanel.bilingual .sheetItem .SheetOutsideBiText:after,
+html[data-ses-dark] .feedbackOverlay,
+html[data-ses-dark] .sideColumn .feedbackBoxOverlay.open,
+html[data-ses-dark] .guideOverlay,
+html[data-ses-dark] .settingsPage #accountSettingsPage input[disabled],
+html[data-ses-dark] .readerNavMenu.settingsPage-account,
+html[data-ses-dark] .settingsNav a[aria-current="page"] {
+  background-color: var(--ses-bg-raised);
+}
+
+html[data-ses-dark] *::selection,
+html[data-ses-dark] .sheetItem .SheetSource .he.editable.selected ::selection,
+html[data-ses-dark] .sheetItem .SheetSource .en.editable.selected ::selection,
+html[data-ses-dark] .sheetItem .SheetOutsideBiText .he.editable.selected ::selection,
+html[data-ses-dark] .sheetItem .SheetOutsideBiText .en.editable.selected ::selection,
+html[data-ses-dark] .draggedOver.draggedOverBefore::before,
+html[data-ses-dark] .draggedOver.draggedOverAfter::after,
+html[data-ses-dark] .segment .queryTextHighlight {
+  background-color: var(--ses-select);
+}
+
+html[data-ses-dark] .sefaria-input-reveal,
+html[data-ses-dark] .sefaria-input-fieldAddon,
+html[data-ses-dark] .sefaria-input-hint,
+html[data-ses-dark] .sefaria-select-control:disabled,
+html[data-ses-dark] .sefaria-select--disabled .sefaria-select-label,
+html[data-ses-dark] .sefaria-checkbox-icon,
+html[data-ses-dark] .sefaria-checkbox-description,
+html[data-ses-dark] .sefaria-divider,
+html[data-ses-dark] #defaultModalBody,
+html[data-ses-dark] .ai-info-messages-box,
+html[data-ses-dark] .header .headerDropdownMenu .dropdownLinks-menu .globeLanguageToggle a,
+html[data-ses-dark] .interface-english .dropdownLanguageToggle a.hebrewLanguageLink,
+html[data-ses-dark] .interface-hebrew .dropdownLanguageToggle a.englishLanguageLink,
+html[data-ses-dark] .guideOverlayText {
+  color: var(--ses-text-soft);
+}
+
+html[data-ses-dark] .mobileNavMenu .mobileAccountLinks,
+html[data-ses-dark] .navSidebar,
+html[data-ses-dark] .topicPanel .sideColumn,
+html[data-ses-dark] .navBlock,
+html[data-ses-dark] div.TOCCardsWrapper :nth-child(1 of .card),
+html[data-ses-dark] .versionsBox .versionBlock:not(.with-preview),
+html[data-ses-dark] .searchContent .searchResultList #searchTopics,
+html[data-ses-dark] .search-suggestion-link-wrapper.search-override-wrapper,
+html[data-ses-dark] .singlePanel .topic-landing-temporal > .topic-landing-seasonal,
+html[data-ses-dark] .readerOptionsPanel .line,
+html[data-ses-dark] .categoryFilterGroup :first-child .textFilter,
+html[data-ses-dark] .textList .sheet + .sheet,
+html[data-ses-dark] .textList .sheetList + .sheetList,
+html[data-ses-dark] .mediaList .media,
+html[data-ses-dark] .webpageList .webpagesLinkerMessage,
+html[data-ses-dark] .topicButton,
+html[data-ses-dark] .addToSourceSheetBox .newSheet,
+html[data-ses-dark] .noteList + .noteList,
+html[data-ses-dark] .connectionsPanel.textList .note,
+html[data-ses-dark] .profile-page .collectionListing,
+html[data-ses-dark] .collectionListing + .collectionListing,
+html[data-ses-dark] .publishBox hr,
+html[data-ses-dark] .collectionMemberListingActionsMenu .action + .action,
+html[data-ses-dark] #footer,
+html[data-ses-dark] .aboutBox .currVersionSection .versionBlock + .versionBlock,
+html[data-ses-dark] .versionsBox .version-with-buy-button,
+html[data-ses-dark] .sheetContent table th,
+html[data-ses-dark] .sheetContent table td,
+html[data-ses-dark] div.TOCCardsWrapper :nth-child(-n+2 of .card),
+html[data-ses-dark] .profile-page .note + .note,
+html[data-ses-dark] .profile-page .filterable-list,
+html[data-ses-dark] .topicPanel .navSidebar,
+html[data-ses-dark] .sheetsHomepage .navSidebar,
+html[data-ses-dark] .sheetsProfileList,
+html[data-ses-dark] .guideOverlay {
+  border-top-color: var(--ses-border);
+}
+
+html[data-ses-dark] a,
+html[data-ses-dark] a:hover,
+html[data-ses-dark] .sefaria-checkbox-icon--on,
+html[data-ses-dark] .ai-info-messages-box a,
+html[data-ses-dark] .sheetContent .segment a,
+html[data-ses-dark] .multiPanel .textRange .numberLabel.itag,
+html[data-ses-dark] .editorSaveStateIndicator .saveStateMessage a,
+html[data-ses-dark] .collectionPage .collectionWebsite,
+html[data-ses-dark] .sheetContent .element-link .popup input,
+html[data-ses-dark] .topicSearch.addInterfaceInput input.selected,
+html[data-ses-dark] .feedbackOverlay a,
+html[data-ses-dark] .inlineTextRef {
+  color: var(--ses-link);
+}
+
+html[data-ses-dark] .static label,
+html[data-ses-dark] .sefaria-input-label,
+html[data-ses-dark] .sefaria-input-control,
+html[data-ses-dark] .sefaria-input--readonly .sefaria-input-control,
+html[data-ses-dark] .sefaria-input--readonly .sefaria-input-control:hover,
+html[data-ses-dark] .sefaria-select-label,
+html[data-ses-dark] .sefaria-select-control,
+html[data-ses-dark] .sefaria-select-chevron,
+html[data-ses-dark] .sefaria-select-item,
+html[data-ses-dark] .sefaria-checkbox-input:hover:not(:disabled) ~ .sefaria-checkbox-icon--off,
+html[data-ses-dark] .sefaria-checkbox-label,
+html[data-ses-dark] .sefaria-auth-card-back,
+html[data-ses-dark] .sefaria-auth-card-heading,
+html[data-ses-dark] .sefaria-auth-card-sub,
+html[data-ses-dark] .sefaria-provider-button,
+html[data-ses-dark] .sefaria-provider-button *,
+html[data-ses-dark] .sefaria-legal-text,
+html[data-ses-dark] .sefaria-auth-notice,
+html[data-ses-dark] [data-active-module="library"] .topicPanel .navTitle h1,
+html[data-ses-dark] [data-active-module="voices"] .collectionPage div.navTitle h1,
+html[data-ses-dark] [data-active-module="voices"] .topicPanel .navTitle h1,
+html[data-ses-dark] .btn.white,
+html[data-ses-dark] .btn-sm.white,
+html[data-ses-dark] .btn-xs.white,
+html[data-ses-dark] .featureTitle .int-en,
+html[data-ses-dark] .pageTitle .int-en,
+html[data-ses-dark] .pageTitle .int-he.enInHe,
+html[data-ses-dark] .chapterText .int-en,
+html[data-ses-dark] .systemText .int-en,
+html[data-ses-dark] .systemText .int-he.enInHe,
+html[data-ses-dark] .contentText .int-en,
+html[data-ses-dark] .contentText .en,
+html[data-ses-dark] .contentText.en,
+html[data-ses-dark] .featureTitle .int-he,
+html[data-ses-dark] .pageTitle .int-he,
+html[data-ses-dark] .pageTitle .int-en.heInEn,
+html[data-ses-dark] .chapterText .int-he,
+html[data-ses-dark] .systemText .int-he,
+html[data-ses-dark] .systemText .int-en.heInEn,
+html[data-ses-dark] .contentText .int-he,
+html[data-ses-dark] .contentText .he,
+html[data-ses-dark] .contentText.he,
+html[data-ses-dark] .siteWideBanner .siteWideBannerClose,
+html[data-ses-dark] div.interfaceLinks-row a.active,
+html[data-ses-dark] #interruptingMessage h1,
+html[data-ses-dark] .ui-autocomplete .ui-menu-item a,
+html[data-ses-dark] .navSidebarLink a,
+html[data-ses-dark] .aboutTextMetadata .aboutTextComposedText,
+html[data-ses-dark] .aboutTextMetadata .aboutTextAuthorText,
+html[data-ses-dark] .readerPanel .readerNavTop h2,
+html[data-ses-dark] .topicPanel .sideColumn .sideList a.relatedTopic,
+html[data-ses-dark] .readerPanel .translationsPage h2,
+html[data-ses-dark] .readerNavMenu .navToggle.active,
+html[data-ses-dark] .readerNavCategories a,
+html[data-ses-dark] a.navBlockTitle,
+html[data-ses-dark] .blockLink,
+html[data-ses-dark] .readerNavMenu .resourcesLink,
+html[data-ses-dark] .blockLink:hover,
+html[data-ses-dark] .readerNavMenu.readerNavCategoryMenu .navTitle h1,
+html[data-ses-dark] .readerNavMenu .blockLink,
+html[data-ses-dark] .readerNavMenu .catLink,
+html[data-ses-dark] .readerNavMenu .navButton,
+html[data-ses-dark] .bookPage .refLink,
+html[data-ses-dark] .bookPage .authorStatement a,
+html[data-ses-dark] .textTableOfContents .structToggles .altStructToggle.active,
+html[data-ses-dark] .connectionsPanel .textTableOfContents .sectionLink,
+html[data-ses-dark] .textTableOfContents .schema-node-title,
+html[data-ses-dark] .versionBlock .versionTitle,
+html[data-ses-dark] .versionDetails-version-title,
+html[data-ses-dark] .versionBlock .versionTitle a,
+html[data-ses-dark] select,
+html[data-ses-dark] body .ui-autocomplete.dictionary-toc-autocomplete .ui-menu-item,
+html[data-ses-dark] .searchContent h1,
+html[data-ses-dark] .searchTopMatter .search-dropdown-button.active,
+html[data-ses-dark] .searchFilterBoxes .type-button.active,
+html[data-ses-dark] .dropdown-button .active,
+html[data-ses-dark] .searchContent .searchFilterBoxes li,
+html[data-ses-dark] .search-suggestion-text,
+html[data-ses-dark] .topic-landing-search-suggestion-category-path,
+html[data-ses-dark] .readerNavMenu .sheet:not(.profile-page .sheet),
+html[data-ses-dark] .toggleSet.fontSize .toggleOption,
+html[data-ses-dark] .toggleOption.on,
+html[data-ses-dark] .toggleOption:hover,
+html[data-ses-dark] .sheetContent .modalMessage,
+html[data-ses-dark] .textRange.basetext .title,
+html[data-ses-dark] .sheetContent .customSourceTitle,
+html[data-ses-dark] .parashahHeader,
+html[data-ses-dark] .stacked.bilingual .basetext .segment > p > .he.translation,
+html[data-ses-dark] .segment .segmentNumber,
+html[data-ses-dark] .textRagnge .numberLabel,
+html[data-ses-dark] .segment .refLink,
+html[data-ses-dark] .scrollLink,
+html[data-ses-dark] .topFilters .textFilter.on,
+html[data-ses-dark] .textList .recentFilterSet .textFilter.on,
+html[data-ses-dark] .connectionsPanelHeader .recentFilterSet.topFilters .textFilter.on,
+html[data-ses-dark] .categoryFilter,
+html[data-ses-dark] .textFilter,
+html[data-ses-dark] .categoryFilter.on,
+html[data-ses-dark] .textFilter.on,
+html[data-ses-dark] .textList .sheet .sheetTitle,
+html[data-ses-dark] .mediaList .media .title,
+html[data-ses-dark] .webpageList .website,
+html[data-ses-dark] .webpageList .webpage .title,
+html[data-ses-dark] .toolsButtonContainer,
+html[data-ses-dark] .topicButton,
+html[data-ses-dark] .button.white,
+html[data-ses-dark] .button.extraSmall.topic,
+html[data-ses-dark] .sheet.userSheet .sheetTitle,
+html[data-ses-dark] .sheetMetaDataBox .publishBox .react-tags__selected-tag,
+html[data-ses-dark] .publishBox p strong,
+html[data-ses-dark] .publishBox .react-tags__selected-tag,
+html[data-ses-dark] .publishSettingsEditMode .publishButton .publishedText .publishedTextBold,
+html[data-ses-dark] .collectionListingName,
+html[data-ses-dark] .collectionListingName:hover,
+html[data-ses-dark] .collectionMemberListingName,
+html[data-ses-dark] .topicPanel .topicSource .score,
+html[data-ses-dark] .aboutSheetPanel h2,
+html[data-ses-dark] .note a,
+html[data-ses-dark] .searchBox.TopicSearchBox input,
+html[data-ses-dark] #footer .section .header,
+html[data-ses-dark] .newsletterSignUpBox .newsletterInput,
+html[data-ses-dark] #footer #siteLanguageToggle #siteLanguageToggleLabel,
+html[data-ses-dark] .bubbleTab.active,
+html[data-ses-dark] .aboutBox .aboutTitle,
+html[data-ses-dark] .aboutBox .aboutAuthor .authorName,
+html[data-ses-dark] .guideBox .guideTitle,
+html[data-ses-dark] .bookPage .content h2.tagsTitle,
+html[data-ses-dark] .readerMessageBox,
+html[data-ses-dark] .he sup.sourcePrefix,
+html[data-ses-dark] .en sup.sourcePrefix,
+html[data-ses-dark] .tab-view .tab-list .tab,
+html[data-ses-dark] .langSelectPopover .radioChoice,
+html[data-ses-dark] .feedbackOverlay h2,
+html[data-ses-dark] .feedbackOverlay p,
+html[data-ses-dark] .feedbackOverlay ul,
+html[data-ses-dark] .feedbackOverlay textarea,
+html[data-ses-dark] .filterable-list .filter-bar-new .filter-input,
+html[data-ses-dark] .filterable-list .filter-bar-new .sort-option.active,
+html[data-ses-dark] .filterable-list .filter-bar-new .systemText span,
+html[data-ses-dark] .profile-page .follow-header,
+html[data-ses-dark] .profile-page .profile-summary .sub-title,
+html[data-ses-dark] .tooltip-toggle::before,
+html[data-ses-dark] .profile-page .largeFollowButton.following .int-en,
+html[data-ses-dark] .profile-page .largeFollowButton.following .int-he,
+html[data-ses-dark] .largeFollowButton.following,
+html[data-ses-dark] .smallFollowButton.following,
+html[data-ses-dark] .smallFollowButton.following.smallText span,
+html[data-ses-dark] .sideColumn .newsletterInput,
+html[data-ses-dark] .sideColumn .newsletterInput::placeholder,
+html[data-ses-dark] .collectionsWidget input.collectionsWidgetCreateInput,
+html[data-ses-dark] a.topicLexiconTitle.contentText,
+html[data-ses-dark] .show-source-translation-buttons .button:has(input:not(:checked)),
+html[data-ses-dark] .button.getStartedSheets,
+html[data-ses-dark] .button.getStartedSheets:hover,
+html[data-ses-dark] .header .headerDropdownMenu .dropdownLinks-menu a,
+html[data-ses-dark] .titlePrefix,
+html[data-ses-dark] .titleVariable {
+  color: var(--ses-text);
+}
+
+html[data-ses-dark] .sefaria-auth-notice,
+html[data-ses-dark] .basetext .segment.highlight,
+html[data-ses-dark] .editorContent .sheetItem.highlight,
+html[data-ses-dark] .editorContent .sheetItem.highlight .SheetSource .en,
+html[data-ses-dark] .editorContent .sheetItem.highlight .SheetSource::after,
+html[data-ses-dark] .dragIcon {
+  background-color: var(--ses-tint-blue);
+}
+
+html[data-ses-dark] .siteWideBanner .button.white,
+html[data-ses-dark] .siteWideBanner .button.white:hover {
+  color: var(--sefaria-purple);
+}
+
+html[data-ses-dark] .readerPanelBox + .readerPanelBox,
+html[data-ses-dark] .hebrew .connectionsPanel .notePrivateButton {
+  border-left-color: var(--ses-border);
+}
+
+html[data-ses-dark] .pageTitle .topicTitleInHe .heInEn,
+html[data-ses-dark] .topicPanel .topicLabel a {
+  color: var(--ses-text-faint);
+}
+
+html[data-ses-dark] .topic-landing-temporal > .topic-landing-parasha,
+html[data-ses-dark] section.SheetSource,
+html[data-ses-dark] section.SheetOutsideBiText {
+  border-inline-end-color: var(--ses-border);
+}
+
+html[data-ses-dark] .connectionsPanel .notePrivateButton {
+  border-right-color: var(--ses-border);
+}
+
+html[data-ses-dark] section.SheetSource,
+html[data-ses-dark] section.SheetOutsideBiText,
+html[data-ses-dark] .interface-english .stacked section.SheetSource .sheetItem > .en {
+  border-block-start-color: var(--ses-border);
+}
+
+html[data-ses-dark] section.SheetSource,
+html[data-ses-dark] section.SheetOutsideBiText,
+html[data-ses-dark] .interface-english .stacked section.SheetSource .sheetItem > .en,
+html[data-ses-dark] .interface-english .heRight section.SheetSource .sheetItem,
+html[data-ses-dark] .interface-english .heLeft section.SheetSource .sheetItem {
+  border-block-end-color: var(--ses-border);
+}
+
+
+/* Surfaces the lists above cannot reach: set from a variable Sefaria uses for text as well, or
+   painted by a rule whose text color only works on a light surface. */
+html[data-ses-dark] #staticContentWrapper,
+html[data-ses-dark] .static {
+  background-color: var(--ses-bg);
+  color: var(--ses-text);
+}
+html[data-ses-dark] .default-profile-img {
+  background-color: var(--ses-bg-hover);
+  color: var(--ses-text);
+}
+html[data-ses-dark] .sefaria-common-button.secondary,
+html[data-ses-dark] .button.getStartedSheets {
+  background-color: var(--ses-bg-raised);
+  color: var(--ses-text);
+  border-color: var(--ses-border);
+}
+/* Thick borders Sefaria uses as spacing take the color of the surface they extend. */
+html[data-ses-dark] .navSidebar,
+html[data-ses-dark] .topicPanel .sideColumn,
+html[data-ses-dark] .topicPanel .navSidebar,
+html[data-ses-dark] .sheetsHomepage .navSidebar {
+  border-color: var(--ses-bg-raised);
+}
+html[data-ses-dark] .profile-page .collectionListing,
+html[data-ses-dark] .profile-page .filterable-list,
+html[data-ses-dark] .sheetsProfileList {
+  border-color: var(--ses-bg);
+}
+html[data-ses-dark] ::selection {
+  background-color: #3a5a8c;
+  color: #fff;
+}
+html[data-ses-dark] input,
+html[data-ses-dark] textarea,
+html[data-ses-dark] select {
+  color: var(--ses-text);
+}
+html[data-ses-dark] ::placeholder {
+  color: var(--ses-text-faint);
+}
+
+/* Sefaria's assistant widget draws itself inside a shadow tree with colors of its own that a
+   page stylesheet cannot reach. It stays a light card; this keeps its form controls light too. */
+html[data-ses-dark] lc-chatbot {
+  color-scheme: light;
+}
+
+/* ── 3. Images ────────────────────────────────────────────────────────────────────────────── */
+
+/* Sefaria's interface icons are drawn dark on a clear background. Inverting and then turning
+   the hue half way round makes dark strokes light and leaves a colored icon its colors.
+   Photographs, manuscripts and pictures inside texts and sheets are not touched. */
+html[data-ses-dark] img[src*="/static/icons/"],
+html[data-ses-dark] img[src*="/static/img/"][src$=".svg"],
+html[data-ses-dark] img[src*="/static/img/"][src*=".svg?"],
+html[data-ses-dark] .header a.home {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+}
