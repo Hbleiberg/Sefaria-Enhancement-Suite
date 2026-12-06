@@ -34,7 +34,7 @@ Order is kept by hand in five lists, and the build checks them:
 | `manifest/base.json` → `content_scripts[0].js` | every Sefaria page | core, lib, adapter, each module's `def.js`, then its `store.js` and `module.js`, `content/main.js` last |
 | `src/background/sw.js` → `importScripts(...)` | Chrome, Edge | core, each module's `def.js` and `background.js`, `start.js` last |
 | `manifest/firefox.json` → `background.scripts` | Firefox | the same files as `sw.js`, as paths from the package root |
-| `src/ui/popup.html` | popup | core, each `def.js`, `ui-common.js`, each `store.js`, `popup.js` |
+| `src/ui/popup.html` | popup | core, each `def.js`, `ui-common.js`, each `store.js`, `quick-panel.js` (the rows: a switch, a row of choices or a list per module), `popup.js` |
 | `src/ui/options.html` | options page | core, each `def.js`, `ui-common.js`, `options.js`, then each module's `store.js` and `options.js` |
 
 A `def.js` comes after `core/defs.js` and before anything that reads settings. A `module.js`

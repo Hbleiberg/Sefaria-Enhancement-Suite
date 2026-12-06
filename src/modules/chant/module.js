@@ -247,17 +247,6 @@
     return null;
   }
 
-  /* Is the page showing something other than this panel's text at a point? */
-  function covered(x, y, panel) {
-    if (!panel) return false;
-    var list = g.document.elementsFromPoint(x, y);
-    for (var i = 0; i < list.length; i++) {
-      if (SES.styles.isOurs(list[i])) continue;
-      return !panel.contains(list[i]);
-    }
-    return false;
-  }
-
   function place() {
     if (!hover) return;
     var seg = hover.segment;
@@ -294,8 +283,8 @@
     if (spot !== hover.spot || now - hover.looked > LOOK_AGAIN) {
       hover.spot = spot;
       hover.looked = now;
-      hover.x = !covered(x + size / 2, y + size / 2, info.panel) ? x :
-        other !== x && !covered(other + size / 2, y + size / 2, info.panel) ? other : null;
+      hover.x = !SES.layer.covered(x + size / 2, y + size / 2, info.panel) ? x :
+        other !== x && !SES.layer.covered(other + size / 2, y + size / 2, info.panel) ? other : null;
     }
     if (hover.x === null) { ui.verseButton(null); return; }
     ui.verseButton({ x: hover.x, y: y }, t('chantPlayVerseNamed', [label(hover.key)]));

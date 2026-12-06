@@ -58,13 +58,15 @@
   }
 
   /* Re-rendering replaces the controls; put the focus back on the one the user was on.
-     Controls are matched by their data-key. */
-  function keepFocus(render) {
-    var active = doc.activeElement;
+     Controls are matched by their data-key. root is where they live: the document (the
+     default) or a shadow root. */
+  function keepFocus(render, root) {
+    var scope = root || doc;
+    var active = scope.activeElement;
     var key = active && active.getAttribute ? active.getAttribute('data-key') : null;
     render();
     if (!key) return;
-    var all = doc.querySelectorAll('[data-key]');
+    var all = scope.querySelectorAll('[data-key]');
     for (var i = 0; i < all.length; i++) {
       if (all[i].getAttribute('data-key') === key) { all[i].focus(); return; }
     }

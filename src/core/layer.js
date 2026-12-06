@@ -29,6 +29,18 @@
       delete hosts[id];
       layer.host.remove();
     },
-    get: function (id) { return hosts[id] || null; }
+    get: function (id) { return hosts[id] || null; },
+    /* Is the page showing something other than `within` at a point? SES's own elements are
+       looked through. A control SES places beside something of Sefaria's hides when this says
+       yes (a pop-up or a menu of Sefaria's lies over the spot). */
+    covered: function (x, y, within) {
+      if (!within) return false;
+      var list = g.document.elementsFromPoint(x, y);
+      for (var i = 0; i < list.length; i++) {
+        if (SES.styles.isOurs(list[i])) continue;
+        return !within.contains(list[i]);
+      }
+      return false;
+    }
   };
 })(globalThis);
