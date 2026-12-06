@@ -73,6 +73,10 @@ node test/e2e/run.mjs firefox --live           # also the real site (needs netwo
   the settings button too (`s.resetSettings()`), so "nothing left behind" means nothing;
   `s.freshSettings()` gives what a new install has, where the button is on, for the `core` and
   `menu` suites.
+- **A saved file** is read with `s.savedFile(page, act)`: the text of the file the browser
+  saves while `act()` runs. Chromium reports the download; Firefox's driver does not, so that
+  browser saves into a folder of the run's own and the folder is watched. The `core` suite uses
+  it for Export, then loads the same file back through Import.
 - **A suite** is `test/e2e/<name>.mjs` exporting `async function (s, t, { live })`. `run.mjs`
   opens a fresh browser per suite, resets settings, and fails the suite on any page error.
   Screenshots go to `test/e2e/out/` (git-ignored). With `--live`, an error thrown by Sefaria's

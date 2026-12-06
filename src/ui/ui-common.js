@@ -1,10 +1,42 @@
-/* Pieces the popup and the options page share: control builders, the brand line, the feedback
-   link. Everything is built with createElement and textContent. */
+/* Pieces the popup, the options page and the settings button's list on Sefaria's page share:
+   control builders, the body of a module's settings, the brand line, the feedback link.
+   Everything is built with createElement and textContent.
+
+   A module's own settings controls are drawn by its options.js:
+
+     SES.optionsUI[id] = function (container, opts, save, def, env) { ... }
+       container  an empty element, rebuilt on every draw
+       opts       the module's current settings
+       save       save(patch) stores a change (the host redraws when storage reports it)
+       env        where it is being drawn:
+                    root         the document, or the shadow root the controls live in
+                    redraw()     draw again now (returns a promise)
+                    full         true on the options page: samples and long notes are shown
+                    dialogs      false where the browser's file or color window would close
+                                 the host (the toolbar popup): such a control is then a
+                                 button that opens the options page
+                    dark()       is the surface the controls change dark right now
+                    openOptions(anchor)  open the options page, at that card if named */
 (function (g) {
   'use strict';
   var SES = g.SES = g.SES || {};
   var doc = g.document;
   var t = function (k, s) { return SES.i18n.t(k, s); };
+  SES.optionsUI = SES.optionsUI || {};
+
+  /* A page of the extension's own can be reached only by the extension. Controls drawn in
+     Sefaria's page sit in an open shadow root that the page's own scripts can reach too, so
+     there a control acts only on an event the browser made for a person. */
+  var strict = (function () {
+    try { return g.location.origin !== new g.URL(g.chrome.runtime.getURL('')).origin; }
+    catch (e) { return true; }
+  })();
+  function on(node, type, fn) {
+    node.addEventListener(type, function (e) {
+      if (strict && !e.isTrusted) return;
+      fn(e);
+    });
+  }
 
   function el(tag, attrs, children) {
     var node = doc.createElement(tag);
@@ -24,7 +56,7 @@
   function makeSwitch(labelledBy, checked, onChange, key) {
     var input = el('input', { type: 'checkbox', role: 'switch', 'aria-labelledby': labelledBy, 'data-key': key });
     input.checked = !!checked;
-    input.addEventListener('change', function () { onChange(input.checked); });
+    on(input, 'change', function () { onChange(input.checked); });
     var wrap = el('span', { class: 'switch' }, [input, el('span', { class: 'track', 'aria-hidden': 'true' })]);
     wrap.input = input;
     return wrap;
@@ -37,7 +69,7 @@
     choices.forEach(function (c) {
       var input = el('input', { type: 'radio', name: name, value: c.value, 'data-key': key + ':' + c.value });
       input.checked = c.value === current;
-      input.addEventListener('change', function () { if (input.checked) onChange(c.value); });
+      on(input, 'change', function () { if (input.checked) onChange(c.value); });
       set.appendChild(el('label', {}, [input, el('span', { text: c.label })]));
     });
     return set;
@@ -53,7 +85,7 @@
       if (grp.label) select.appendChild(host);
     });
     select.value = current;
-    select.addEventListener('change', function () { onChange(select.value); });
+    on(select, 'change', function () { onChange(select.value); });
     return select;
   }
 
@@ -74,6 +106,68 @@
 
   /* The label for one value of an enum option: message key 'opt_<module>_<option>_<value>'. */
   function optionLabel(def, optName, value) { return t('opt_' + def.id + '_' + optName + '_' + value); }
+
+  /* A button that opens the browser's file window. It is a label around the real file input,
+     so the browser opens the window itself (no click is made by script, which in Sefaria's
+     page would travel on into the page), and the input keeps the keyboard and the focus.
+     onFile gets the chosen File. */
+  function fileButton(text, accept, onFile, key, mark) {
+    var attrs = { type: 'file', accept: accept, class: 'vh', 'data-key': key };
+    if (mark) attrs[mark] = '';
+    var input = el('input', attrs);
+    on(input, 'change', function () {
+      var f = input.files && input.files[0];
+      input.value = '';
+      if (f) onFile(f);
+    });
+    return el('label', { class: 'btn filebtn' }, [input, el('span', { text: text })]);
+  }
+
+  /* Hand the person a text file to save. The link is never put in a document, so its click
+     goes nowhere but to the browser. */
+  function download(fileName, text, type) {
+    var url = g.URL.createObjectURL(new g.Blob([text], { type: type || 'text/plain' }));
+    var a = el('a', { href: url, download: fileName });
+    a.click();
+    g.setTimeout(function () { g.URL.revokeObjectURL(url); }, 1000);
+  }
+
+  /* One choice row for an enum option, labelled by 'opt_<module>_<option>'. */
+  function enumField(def, name, spec, opts, save) {
+    var values = spec.values.filter(function (v) {
+      var need = spec.valueRequires && spec.valueRequires[v];
+      return !need || SES.caps.has(need);
+    });
+    var label = t('opt_' + def.id + '_' + name);
+    var seg = makeSegmented(label, values.map(function (v) {
+      return { value: v, label: optionLabel(def, name, v) };
+    }), opts[name], function (value) {
+      var patch = {};
+      patch[name] = value;
+      save(patch);
+    }, 'opt.' + def.id + '.' + name);
+    return el('div', { class: 'field' }, [el('div', { class: 'label', text: label }), seg]);
+  }
+
+  /* The body of a module's settings: a choice row per visible enum option (but not one in
+     `skip`, which the caller has drawn itself), then whatever the module's options.js adds.
+     Returns the element; it is hidden when there is nothing in it. */
+  function moduleBody(def, opts, save, env, skip) {
+    var body = el('div', { class: 'body' });
+    Object.keys(def.options).forEach(function (name) {
+      var spec = def.options[name];
+      if (spec.type !== 'enum' || spec.hidden || (skip && skip.indexOf(name) !== -1)) return;
+      body.appendChild(enumField(def, name, spec, opts, save));
+    });
+    if (typeof SES.optionsUI[def.id] === 'function') {
+      var custom = el('div', { class: 'body' });
+      try { SES.optionsUI[def.id](custom, opts, save, def, env); }
+      catch (e) { SES.warn('options for "' + def.id + '" could not be drawn:', e); }
+      if (custom.childNodes.length) body.appendChild(custom);
+    }
+    body.hidden = !body.childNodes.length;
+    return body;
+  }
 
   /* Which browser, for the feedback subject only. It is never used to choose behavior. */
   function browserLabel() {
@@ -102,7 +196,11 @@
 
   SES.ui = {
     el: el,
+    on: on,
     nextId: nextId,
+    fileButton: fileButton,
+    download: download,
+    moduleBody: moduleBody,
     makeSwitch: makeSwitch,
     makeSegmented: makeSegmented,
     makeSelect: makeSelect,

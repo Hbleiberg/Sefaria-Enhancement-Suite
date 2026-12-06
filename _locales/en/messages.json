@@ -144,5 +144,7 @@
   "chantBookExodus": {"message": "Exodus"},
   "chantBookLeviticus": {"message": "Leviticus"},
   "chantBookNumbers": {"message": "Numbers"},
-  "chantBookDeuteronomy": {"message": "Deuteronomy"}
+  "chantBookDeuteronomy": {"message": "Deuteronomy"},
+  "uiOpensOptions": {"message": "Opens the options page."},
+  "nikudChangeColors": {"message": "Change colors"}
 }

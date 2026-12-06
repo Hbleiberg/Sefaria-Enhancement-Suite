@@ -1,5 +1,8 @@
-/* Hebrew font switcher: its part of the options page. A list of fonts, each with a sample in
-   that font, and the place to upload, choose and remove your own. */
+/* Hebrew font switcher: its settings controls (src/ui/ui-common.js says what env is). On the
+   options page: a list of fonts, each with a sample in that font, and the place to upload,
+   choose and remove your own. In a tab, where the host's own list already offers the fonts:
+   the upload alone. Nothing here runs until it is asked to draw, and only the options page
+   loads a sample font or follows the font store. */
 (function (g) {
   'use strict';
   var SES = g.SES, doc = g.document;
@@ -13,12 +16,13 @@
   var confirming = '';      // id of the uploaded font whose removal is being confirmed
   var message = null;       // { text, kind } shown under the upload button
   var faces = {};           // family -> true once its sample font was requested
+  var following = false;    // the options page asked for the uploaded fonts and follows them
 
-  function refresh() {
+  function refresh(env) {
     return SES.fontStore.list().then(function (list) {
       mine = list;
       mineLoaded = true;
-      return SES.optionsRender();
+      return env.redraw();
     }).catch(function (e) { SES.warn('could not read the uploaded fonts:', e); });
   }
 
@@ -48,19 +52,19 @@
   function item(name, value, label, checked, family, extra, onPick, text) {
     var input = ui.el('input', { type: 'radio', name: name, value: value, 'data-key': 'opt.fonts.font:' + value });
     input.checked = checked;
-    input.addEventListener('change', function () { if (input.checked) onPick(value); });
+    ui.on(input, 'change', function () { if (input.checked) onPick(value); });
     var body = ui.el('span', { class: 'ftext' }, [ui.el('span', { class: 'fname', text: label }), extra]);
     return ui.el('label', { class: 'fitem' }, [input, body, sample(family, text || SAMPLE)]);
   }
 
-  function note(text, kind) {
+  function note(text, kind, env) {
     message = text ? { text: text, kind: kind || '' } : null;
-    SES.optionsRender();
+    env.redraw();
   }
 
-  function upload(file, save) {
+  function upload(file, save, env) {
     if (!file) return;
-    if (file.size > lib.MAX_BYTES) { note(t('fontsErrBig'), 'error'); return; }
+    if (file.size > lib.MAX_BYTES) { note(t('fontsErrBig'), 'error', env); return; }
     file.arrayBuffer().then(function (buf) {
       var u8 = new Uint8Array(buf);
       if (!lib.kind(u8)) throw Object.assign(new Error('bad'), { code: 'bad' });
@@ -71,13 +75,38 @@
     }).then(function (entry) {
       message = { text: t('fontsAdded', [entry.name]), kind: 'ok' };
       return save({ font: 'user:' + entry.id });
-    }).then(refresh).catch(function (e) {
+    }).then(function () { return refresh(env); }).catch(function (e) {
       var key = { big: 'fontsErrBig', full: 'fontsErrFull', space: 'fontsErrSpace' }[e && e.code] || 'fontsErrBad';
-      note(t(key), 'error');
+      note(t(key), 'error', env);
     });
   }
 
-  SES.optionsUI.fonts = function (container, opts, save, def) {
+  /* The upload button, its hint and what the last upload came to. */
+  function uploadRow(save, env) {
+    var up;
+    if (env.dialogs) {
+      up = ui.fileButton(t('fontsUpload'), '.ttf,.otf,.woff,.woff2', function (f) { upload(f, save, env); }, 'font.upload', 'data-font-file');
+    } else {
+      /* The file window would close this host: upload on the options page instead. */
+      up = ui.el('button', { type: 'button', class: 'btn', text: t('fontsUpload'), title: t('uiOpensOptions'), 'data-key': 'font.upload' });
+      ui.on(up, 'click', function () { env.openOptions('mod-fonts'); });
+    }
+    var status = ui.el('p', { class: 'note' + (message && message.kind ? ' ' + message.kind : ''), role: 'status', 'aria-live': 'polite', 'data-font-note': '' });
+    status.textContent = message ? message.text : '';
+    return [ui.el('div', { class: 'row' }, [up, ui.el('span', { class: 'muted small', text: t('fontsUploadHint') })]), status];
+  }
+
+  SES.optionsUI.fonts = function (container, opts, save, def, env) {
+    if (!env.full) {
+      uploadRow(save, env).forEach(function (node) { container.appendChild(node); });
+      return;
+    }
+    if (!following) {
+      following = true;
+      refresh(env);
+      SES.fontStore.onChange(function () { refresh(env); });
+    }
+    var find = function (key) { return env.root.querySelector('[data-key="' + key + '"]'); };
     var name = ui.nextId('font');
     var pick = function (value) { save({ font: value }); };
     var list = ui.el('fieldset', { class: 'fontlist' }, [ui.el('legend', { text: t('opt_fonts_font') })]);
@@ -106,18 +135,18 @@
       if (confirming === e.id) {
         var yes = ui.el('button', { type: 'button', class: 'btn danger', text: t('fontsRemoveYes'), 'data-key': 'font.remove.yes' });
         var no = ui.el('button', { type: 'button', class: 'btn', text: t('fontsRemoveNo'), 'data-key': 'font.remove:' + e.id });
-        yes.addEventListener('click', function () {
+        ui.on(yes, 'click', function () {
           confirming = '';
           var after = opts.font === value ? save({ font: def.SEFARIA }) : Promise.resolve();
           Promise.resolve(after).then(function () { return SES.fontStore.remove(e.id); }).then(function () {
             message = { text: t('fontsRemoved', [e.name]), kind: 'ok' };
-            return refresh();
+            return refresh(env);
           }).then(function () {
-            var up = doc.querySelector('[data-key="font.upload"]');
+            var up = find('font.upload');
             if (up) up.focus();
           });
         });
-        no.addEventListener('click', function () { confirming = ''; SES.optionsRender(); });
+        ui.on(no, 'click', function () { confirming = ''; env.redraw(); });
         row.appendChild(ui.el('span', { class: 'fconfirm', role: 'group', 'aria-label': t('fontsRemoveAsk', [e.name]) }, [
           ui.el('span', { class: 'small', text: t('fontsRemoveAsk', [e.name]) }), yes, no
         ]));
@@ -126,10 +155,10 @@
           type: 'button', class: 'btn', text: t('fontsRemove'),
           'aria-label': t('fontsRemoveLabel', [e.name]), 'data-key': 'font.remove:' + e.id
         });
-        rm.addEventListener('click', function () {
+        ui.on(rm, 'click', function () {
           confirming = e.id;
-          SES.optionsRender().then(function () {
-            var y = doc.querySelector('[data-key="font.remove.yes"]');
+          env.redraw().then(function () {
+            var y = find('font.remove.yes');
             if (y) y.focus();
           });
         });
@@ -138,18 +167,7 @@
       mineBox.appendChild(row);
     });
 
-    var file = ui.el('input', { type: 'file', accept: '.ttf,.otf,.woff,.woff2', hidden: true, 'data-font-file': '' });
-    var up = ui.el('button', { type: 'button', class: 'btn', text: t('fontsUpload'), 'data-key': 'font.upload' });
-    up.addEventListener('click', function () { file.click(); });
-    file.addEventListener('change', function () {
-      var f = file.files && file.files[0];
-      file.value = '';
-      upload(f, save);
-    });
-    mineBox.appendChild(ui.el('div', { class: 'row' }, [up, file, ui.el('span', { class: 'muted small', text: t('fontsUploadHint') })]));
-    var status = ui.el('p', { class: 'note' + (message && message.kind ? ' ' + message.kind : ''), role: 'status', 'aria-live': 'polite', 'data-font-note': '' });
-    status.textContent = message ? message.text : '';
-    mineBox.appendChild(status);
+    uploadRow(save, env).forEach(function (node) { mineBox.appendChild(node); });
     list.appendChild(mineBox);
 
     container.appendChild(list);
@@ -159,9 +177,4 @@
     if (missing) container.appendChild(ui.el('p', { class: 'note error', text: t('fontsMissing') }));
     container.appendChild(ui.el('p', { class: 'muted small', text: t('fontsTaamimNote') }));
   };
-
-  doc.addEventListener('DOMContentLoaded', function () {
-    refresh();
-    SES.fontStore.onChange(refresh);
-  });
 })(globalThis);

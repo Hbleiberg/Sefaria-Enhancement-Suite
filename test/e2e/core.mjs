@@ -47,6 +47,38 @@ export default async function core(s, t) {
     /^mailto:Harrison@IvritSuite\.com\?subject=.*0\.\d+\.\d+.*(Chrome|Firefox|Edge)/.test(decodeURIComponent(o.brand[1] || '')), o.brand[1]);
   t.check('options page shows the version', /\d+\.\d+\.\d+/.test(o.version), o.version);
 
+  /* Back up settings: the file that is saved, and loading one back. */
+  await s.setModule('translit', { size: 'large' });
+  const file = await s.savedFile(opt, () => opt.click('[data-key="backup.export"]'));
+  let parsed = null;
+  try { parsed = JSON.parse(file); } catch { /* reported below */ }
+  t.check('Export settings saves a file that holds the settings',
+    !!parsed && typeof parsed.app === 'string' && parsed.settings && parsed.settings.translit && parsed.settings.translit.size === 'large',
+    file && file.slice(0, 200));
+  await until(opt, () => document.querySelector('[data-backup-note]').classList.contains('ok'));
+  await s.setModule('translit', { size: 'small' });
+  const give = (text, name) => opt.evaluate(([data, fileName]) => {
+    const dt = new DataTransfer();
+    dt.items.add(new File([data], fileName, { type: 'application/json' }));
+    const input = document.querySelector('[data-backup-file]');
+    input.files = dt.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, [text, name]);
+  await give('{"app":"something else","settings":{}}', 'other.json');
+  await until(opt, () => document.querySelector('[data-backup-note]').classList.contains('error'));
+  const refused = await s.ext(() => globalThis.SES.settings.load().then(x => x.translit.size));
+  t.check('a file that is not a settings file is refused, and nothing changes', refused === 'small', refused);
+  await give(file || '', 'ses-settings.json');
+  await until(opt, () => document.querySelector('[data-backup-note]').classList.contains('ok'));
+  const loaded = await s.ext(() => globalThis.SES.settings.load().then(x => x.translit.size));
+  t.check('Import settings loads the saved file back', loaded === 'large', loaded);
+  const named = await opt.evaluate(() => {
+    const input = document.querySelector('[data-backup-file]');
+    return { inLabel: !!input.closest('label') && input.closest('label').textContent.trim().length > 0, shown: !input.hidden, tab: input.tabIndex };
+  });
+  t.check('the import control is a real file input the keyboard can reach, named by its label', named.inLabel && named.shown && named.tab === 0, named);
+  await s.resetSettings();
+
   /* Popup: renders at its real URL. */
   const popup = await s.extPage('src/ui/popup.html');
   await sleep(300);

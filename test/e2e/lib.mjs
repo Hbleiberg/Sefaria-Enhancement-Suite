@@ -107,6 +107,13 @@ async function openChromium(opts) {
     async emulatePrint(page, on) { await page.emulateMedia({ media: on ? 'print' : 'screen' }); },
     async setViewport(page, w, h) { await page.setViewportSize({ width: w, height: h }); },
     async shot(page, name) { fs.mkdirSync(OUT, { recursive: true }); await page.screenshot({ path: path.join(OUT, `chromium-${name}.png`) }); },
+    /* The text of the file the browser saves while act() runs, or null when none is saved. */
+    async savedFile(page, act, ms = 8000) {
+      const wait = page.waitForEvent('download', { timeout: ms }).catch(() => null);
+      await act();
+      const d = await wait;
+      return d ? fs.readFileSync(await d.path(), 'utf8') : null;
+    },
     async close() { await ctx.close(); fs.rmSync(profile, { recursive: true, force: true }); }
   };
   session._extPage = async () => extPage || (extPage = await openExtPage(session));
@@ -119,7 +126,11 @@ async function openFirefox(opts) {
   const mod = await import('puppeteer-core');
   const puppeteer = mod.default || mod;
   const dir = path.join(ROOT, 'dist', opts.dist || '', 'firefox');
+  /* Saved files go to a folder of this run's own, with no question asked. */
+  const saved = fs.mkdtempSync(path.join(os.tmpdir(), 'ses-firefox-saved-'));
   const prefs = {
+    'browser.download.folderList': 2, 'browser.download.dir': saved, 'browser.download.useDownloadDir': true,
+    'browser.download.alwaysOpenPanel': false, 'browser.download.always_ask_before_handling_new_types': false,
     'extensions.webextensions.uuids': JSON.stringify({ [GECKO_ID]: GECKO_UUID }),
     'layout.css.prefers-color-scheme.content-override': opts.colorScheme === 'dark' ? 0 : 1
   };
@@ -191,7 +202,22 @@ async function openFirefox(opts) {
     },
     async setViewport(page, w, h) { await page.setViewport({ width: w, height: h, deviceScaleFactor: opts.scale || 1 }); },
     async shot(page, name) { fs.mkdirSync(OUT, { recursive: true }); await page.screenshot({ path: path.join(OUT, `firefox-${name}.png`) }); },
-    async close() { await browser.close(); }
+    /* The driver reports no saved file, so the folder is watched instead. */
+    async savedFile(page, act, ms = 8000) {
+      const before = new Set(fs.readdirSync(saved));
+      await act();
+      const end = Date.now() + ms;
+      for (;;) {
+        const fresh = fs.readdirSync(saved).filter(f => !before.has(f) && !f.endsWith('.part'));
+        if (fresh.length) {
+          const text = fs.readFileSync(path.join(saved, fresh[0]), 'utf8');
+          if (text.length) return text;
+        }
+        if (Date.now() > end) return null;
+        await sleep(100);
+      }
+    },
+    async close() { await browser.close(); fs.rmSync(saved, { recursive: true, force: true }); }
   };
   session._extPage = async () => extPage || (extPage = await openExtPage(session, browser));
   return session;

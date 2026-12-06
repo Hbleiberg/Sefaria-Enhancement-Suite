@@ -21,19 +21,12 @@
 
   <div id="modules"></div>
 
-  <section class="card" aria-labelledby="backupTitle">
+  <section class="card" id="backup" aria-labelledby="backupTitle">
     <div class="head"><div>
       <h2 id="backupTitle" data-i18n="uiBackupTitle"></h2>
       <p class="muted small" data-i18n="uiBackupDesc"></p>
     </div></div>
-    <div class="body">
-      <div class="row">
-        <button type="button" id="exportBtn" class="btn" data-i18n="uiExport"></button>
-        <button type="button" id="importBtn" class="btn" data-i18n="uiImport"></button>
-        <input type="file" id="importFile" accept=".json,application/json" hidden>
-      </div>
-      <p id="backupNote" class="note" role="status" aria-live="polite"></p>
-    </div>
+    <div class="body" id="backupBody"></div>
   </section>
 
   <footer>
@@ -64,6 +57,7 @@
 <script src="../core/caps.js"></script>
 <script src="../core/i18n.js"></script>
 <script src="ui-common.js"></script>
+<script src="backup.js"></script>
 <script src="options.js"></script>
 <script src="../modules/fonts/store.js"></script>
 <script src="../modules/fonts/options.js"></script>

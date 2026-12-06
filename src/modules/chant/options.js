@@ -1,6 +1,7 @@
-/* Chant-along: its part of the options page. The look and the pause between repeats are drawn
-   by the page itself; this adds the speed, the two switches, the keyboard shortcut as the
-   browser has it now, and a note on where the recordings come from. */
+/* Chant-along: its settings controls (src/ui/ui-common.js says what env is). The look and the
+   pause between repeats are drawn by the host; this adds the speed and the two switches, and
+   on the options page the keyboard shortcut as the browser has it now and a note on where the
+   recordings come from. */
 (function (g) {
   'use strict';
   var SES = g.SES, chrome = g.chrome;
@@ -21,7 +22,7 @@
 
   function speedText(n) { return (Math.round(n * 100) / 100) + '×'; }
 
-  SES.optionsUI.chant = function (container, opts, save) {
+  SES.optionsUI.chant = function (container, opts, save, def, env) {
     var speedId = ui.nextId('chant-speed');
     var value = ui.el('span', { class: 'small', dir: 'ltr', text: speedText(opts.speed) });
     var range = ui.el('input', {
@@ -29,13 +30,13 @@
       'aria-labelledby': speedId, 'aria-valuetext': speedText(opts.speed), 'data-key': 'opt.chant.speed'
     });
     range.value = String(opts.speed);
-    range.addEventListener('input', function () {
+    ui.on(range, 'input', function () {
       var n = chant.clampSpeed(Number(range.value));
       if (n === undefined) return;
       value.textContent = speedText(n);
       range.setAttribute('aria-valuetext', speedText(n));
     });
-    range.addEventListener('change', function () {
+    ui.on(range, 'change', function () {
       var n = chant.clampSpeed(Number(range.value));
       if (n !== undefined) save({ speed: n });
     });
@@ -46,6 +47,7 @@
 
     container.appendChild(switchRow('cont', 'chantCont', 'chantContHint', opts, save));
     container.appendChild(switchRow('follow', 'chantFollow', 'chantFollowHint', opts, save));
+    if (!env.full) return;
 
     /* The shortcut is the browser's to keep: show what it is set to now. */
     var keys = ui.el('p', { class: 'muted small', 'data-chant-shortcut': '' });

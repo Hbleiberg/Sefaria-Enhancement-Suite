@@ -35,7 +35,7 @@ Order is kept by hand in five lists, and the build checks them:
 | `src/background/sw.js` → `importScripts(...)` | Chrome, Edge | core, each module's `def.js` and `background.js`, `start.js` last |
 | `manifest/firefox.json` → `background.scripts` | Firefox | the same files as `sw.js`, as paths from the package root |
 | `src/ui/popup.html` | popup | core, each `def.js`, `ui-common.js`, each `store.js`, `quick-panel.js` (the rows: a switch, a row of choices or a list per module), `popup.js` |
-| `src/ui/options.html` | options page | core, each `def.js`, `ui-common.js`, `options.js`, then each module's `store.js` and `options.js` |
+| `src/ui/options.html` | options page | core, each `def.js`, `ui-common.js`, `backup.js`, `options.js`, then each module's `store.js` and `options.js` |
 
 A `def.js` comes after `core/defs.js` and before anything that reads settings. A `module.js`
 comes after `core/registry.js`.
@@ -95,10 +95,28 @@ logs `module "<id>" was switched off on this page:` with the error. Other module
 The options page draws a card per module: its switch, a segmented control per visible `enum`
 option (labelled by message keys `opt_<module>_<option>` and `opt_<module>_<option>_<value>`),
 then whatever the module's `options.js` adds through
-`SES.optionsUI[id] = function (container, opts, save, def)`. The card is rebuilt on every
-settings change, so a module's options code keeps its own state outside the container and calls
-`SES.optionsRender()` to redraw; controls carry a `data-key` so focus returns to the same
-control after a redraw (`SES.ui.keepFocus`).
+`SES.optionsUI[id] = function (container, opts, save, def, env)`. Both halves are drawn by
+`SES.ui.moduleBody(def, opts, save, env)`. The card is rebuilt on every settings change, so a
+module's options code keeps its own state outside the container; controls carry a `data-key` so
+focus returns to the same control after a redraw (`SES.ui.keepFocus`).
+
+`env` says where the settings are being drawn, so the code assumes no particular page:
+
+| Field | Is |
+|---|---|
+| `root` | the document or shadow root the controls live in; look a control up through it, never through `document` |
+| `redraw()` | draws the settings again |
+| `full` | `true` where there is room for samples, long notes and lists (the options page) |
+| `dialogs` | `false` where a file or color window would close the surface it was opened from; the control is then a button that calls `openOptions` |
+| `dark()` | whether the surface is drawn dark right now |
+| `openOptions(anchor)` | opens the options page at `mod-<id>` or `backup` (each card carries that `id`, and the page scrolls to the one in its address) |
+
+A control listens through `SES.ui.on(node, type, fn)`, which ignores an event a script made
+whenever the code is running on a page that is not the extension's own. A file control is
+`SES.ui.fileButton()`: a real `<label>` around the real file input, so the browser opens the
+file window itself and no click is ever made by script. "Back up settings" is
+`SES.backup.draw(container, env)` in `src/ui/backup.js`; its Export goes through
+`SES.ui.download()`, a link that is never attached to any page.
 
 The popup draws a switch per module (`src/ui/quick-panel.js`, which the settings button calls
 too, for its list on the page). Two declarations change that:

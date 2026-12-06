@@ -63,6 +63,11 @@ button, input, select { font: inherit; color: inherit; }
   background: var(--ui-surface); cursor: pointer;
 }
 .btn:hover { border-color: var(--ui-text); }
+/* A file button is a label around the real file input: the input is there for the keyboard
+   and the screen reader but takes no room, and the label shows its focus. */
+.filebtn { position: relative; }
+.vh { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 1px; block-size: 1px; margin: 0; padding: 0; opacity: 0; overflow: hidden; clip-path: inset(50%); }
+.filebtn:has(input:focus-visible) { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
 .btn.primary { background: var(--ui-accent); color: var(--ui-accent-text); border-color: var(--ui-accent); }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
 

@@ -144,5 +144,7 @@
   "chantBookExodus": {"message": "שמות"},
   "chantBookLeviticus": {"message": "ויקרא"},
   "chantBookNumbers": {"message": "במדבר"},
-  "chantBookDeuteronomy": {"message": "דברים"}
+  "chantBookDeuteronomy": {"message": "דברים"},
+  "uiOpensOptions": {"message": "נפתח בדף האפשרויות."},
+  "nikudChangeColors": {"message": "שינוי צבעים"}
 }
