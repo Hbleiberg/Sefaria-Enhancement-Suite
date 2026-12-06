@@ -8,12 +8,12 @@ How SES is put together. The binding rules are in `CLAUDE.md`; this file explain
 manifest/        base.json + one overlay per browser (chrome.json, edge.json, firefox.json)
 src/core/        ns, flags, safe-json, defs, settings, caps, styles, layer, registry, i18n
 src/lib/         pure helpers (no DOM, no extension API), unit-tested in Node
-src/sefaria/     the adapter: every selector, the only MutationObserver, and the one signal SES sends the page (layout.js)
+src/sefaria/     the adapter: every selector (text blocks, and the reader bar in bars.js), the only MutationObserver, and the one signal SES sends the page (layout.js)
 src/vendor/      third-party libraries, each built into one plain file by scripts/build-vendor.mjs
 src/modules/<id> def.js, module.js, and options.js / background.js where needed
 src/content/     main.js, the content script's entry
 src/background/  background.js (shared), sw.js (Chrome and Edge entry), start.js
-src/ui/          popup and options page
+src/ui/          popup and options page; ui-common.js, quick-panel.js and ui.css also serve the settings button's list on the page
 _locales/        en, he
 fonts/           font files, each beside its license file
 data/            data the extension reads from its own package (the chant timing table)
@@ -42,9 +42,11 @@ comes after `core/registry.js`.
 
 `core/flags.js` comes right after `core/ns.js` in every list: it holds the build flags
 (`SES.flags`), all off in a default build. The content list also carries `core/layer.js` and
-`core/i18n.js`, for a module that draws controls on the page (chant-along), and
-`sefaria/layout.js`, before any `module.js`, for a module that changes how tall the text is
-(`docs/sefaria-adapter.md` → *Verse numbers*).
+`core/i18n.js`, for a module that draws controls on the page (chant-along, the settings
+button), `sefaria/layout.js`, before any `module.js`, for a module that changes how tall the
+text is (`docs/sefaria-adapter.md` → *Verse numbers*), and four files for the settings button,
+which draws the popup's rows on the page: `lib/logo.js`, `ui/ui-common.js` and
+`ui/quick-panel.js` (after `core/i18n.js`) and `sefaria/bars.js` (`docs/modules/menu.md`).
 
 A vendor file is in none of the five lists: it is large, so the module that needs it asks the
 background to put it into the page (`docs/modules/translit.md`), and the options page names it
@@ -98,7 +100,8 @@ settings change, so a module's options code keeps its own state outside the cont
 `SES.optionsRender()` to redraw; controls carry a `data-key` so focus returns to the same
 control after a redraw (`SES.ui.keepFocus`).
 
-The popup draws a switch per module. Two declarations change that:
+The popup draws a switch per module (`src/ui/quick-panel.js`, which the settings button calls
+too, for its list on the page). Two declarations change that:
 
 - `quick: '<option>'`: a segmented control of Off plus that enum option's values (dark mode,
   vowel colors). A value whose `valueRequires` capability is missing is left out.
@@ -142,6 +145,8 @@ and after every settings change. Senders other than this extension are ignored.
 | `ses:font` `{ id }` | the bundled font file as base64 | the font switcher |
 | `ses:translit-lib` | `true`, after the library file has run in the asking tab | transliteration |
 | `ses:chant-data` `{ book, c, v }` | the index and the parasha file that holds the verse, read from `data/pockettorah/` | chant-along |
+| `ses:ui-css` | the text of the packaged `src/ui/ui.css` | the settings button, for its list |
+| `ses:open-options` | nothing, after opening the options page | the settings button's "All options" |
 
 One message goes the other way: when the browser reports the `chant-toggle` command, the
 background sends `{ type: 'ses:chant-toggle' }` to the active tab, and the chant module there
@@ -160,6 +165,10 @@ checks that the sender is this extension.
   `<div data-ses="<id>">` appended to `<html>`, outside Sefaria's app, with an open shadow root
   and the module's own stylesheet; `unmount(id)` removes it. Nothing of Sefaria's is inside it
   and the adapter's observer ignores it. A control there acts only on trusted events.
+  `SES.layer.covered(x, y, within)` says whether the topmost thing drawn at a point, SES's own
+  nodes apart, is outside the element `within`: the layer is above all of Sefaria's page, so a
+  control placed beside something of Sefaria's asks this before it shows (chant-along's verse
+  button, the settings button).
 
 ## The build
 

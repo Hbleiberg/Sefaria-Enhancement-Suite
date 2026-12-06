@@ -22,5 +22,7 @@ importScripts(
   '../modules/translit/background.js',
   '../modules/chant/def.js',
   '../modules/chant/background.js',
+  '../modules/menu/def.js',
+  '../modules/menu/background.js',
   'start.js'
 );

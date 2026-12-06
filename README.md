@@ -20,8 +20,10 @@ License, version 3.
 | **Transliteration** | See how the Hebrew is read, in Latin letters, under each verse that has vowels. Five styles (Modern Israeli, Ashkenazi, two academic ones, and syllables with the stress marked), three sizes, and Adonai or Hashem for the four-letter name. |
 | **Chant-along** | On a page of the Torah, press play on a verse and hear it chanted while each Hebrew word lights as it is sung. Repeat a verse, change the speed, read on. The recordings are [PocketTorah](https://github.com/rneiss/PocketTorah)'s (© Russel Neiss & Rabbi Charlie Schwartz, CC BY-SA 4.0, Reform melody). |
 
-Every module is off when you install. Use the toolbar button to switch one on, and
-**All options** for its settings. Settings sync with your browser account if you use one;
+Every reading tool is off when you install. Use the toolbar button to switch one on, and
+**All options** for its settings. The tools can also be switched from a small button beside
+Sefaria's text settings (the extension's logo, after the "A"), and that button can itself be
+switched off: it is the **Settings button** switch in the same list. Settings sync with your browser account if you use one;
 nothing is sent to anyone else. The one thing the extension fetches is a recording, after you
 press play. See [PRIVACY.md](PRIVACY.md).
 
@@ -52,7 +54,8 @@ Then open any text on sefaria.org and click the extension's toolbar button.
 
 After loading, these should all be true:
 
-1. With every module off, a Sefaria page looks and behaves as it does without the extension.
+1. With every module off (the **Settings button** switch too), a Sefaria page looks and behaves
+   as it does without the extension.
 2. Switching a module on in the popup changes the open page at once, with no reload.
 3. Switching it off puts the page back.
 4. Clicking a verse still opens Sefaria's sidebar; copying text still adds Sefaria's source line;

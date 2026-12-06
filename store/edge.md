@@ -37,7 +37,7 @@ Optional reading tools for Sefaria: dark mode, a choice of Hebrew fonts, color-c
 **Description:**
 
 ```
-Sefaria Enhancement Suite adds optional reading tools to Sefaria's texts and source sheets. Each tool is switched on by itself from the toolbar button, and with everything off Sefaria is exactly as Sefaria made it.
+Sefaria Enhancement Suite adds optional reading tools to Sefaria's texts and source sheets. Each tool is switched on by itself from the toolbar button, and with everything off Sefaria is exactly as Sefaria made it. The tools can also be switched from a small button beside Sefaria's text settings, and that button can itself be switched off.
 
 WHAT YOU GET
 
@@ -158,8 +158,8 @@ Permissions:
 
 How to test:
 1. No account, sign-in or payment is needed, on Sefaria or in the extension.
-2. Open https://www.sefaria.org/Genesis.1?lang=bi . With the extension just installed the page is unchanged: every tool is off.
-3. Click the extension's toolbar button. Five tools are listed.
+2. Open https://www.sefaria.org/Genesis.1?lang=bi . With the extension just installed every tool is off. The one thing added to the page is a small settings button (the extension's logo) after Sefaria's "A" button at the top of the text, with a note that says what it is; pressing it opens the same list as the toolbar button.
+3. Click the extension's toolbar button. Five tools are listed, and a sixth switch, "Settings button", which takes that button off the page.
 4. Dark mode: choose "On". The open page turns dark at once. Reload: it is dark from the first paint. Choose "Off": the page is as before.
 5. Hebrew font: switch it on and pick a font from the list (for example "Shlomo Stam"). The Hebrew text changes font; the English does not.
 6. Vowel colors: choose "Letter". Each Hebrew letter takes the color of its vowel. "Highlight" and "Underline" show the same colors another way.
@@ -169,7 +169,7 @@ How to test:
 10. Click a verse: Sefaria's sidebar opens as usual. Press Escape: it closes.
 11. Open https://voices.sefaria.org/sheets/333332 : dark mode, fonts, vowel colors and transliteration work on a source sheet too.
 12. "All options" in the popup opens the settings page: the font list with samples and "Upload your own font", a color for each vowel, the transliteration sample, the chant-along speed, and "Back up settings" (export and import a JSON file).
-13. Switch every tool off: the page is exactly as it was.
+13. Switch every tool and "Settings button" off: the page is exactly as it was.
 
 The extension's own pages (the popup and the settings page) are in English and Hebrew and follow
 the browser's language.

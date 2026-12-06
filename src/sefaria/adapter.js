@@ -6,6 +6,10 @@
 
    'changed' means the block's contents were replaced (React re-renders a verse when the reader
    switches vowels or cantillation), so anything a module built from its text nodes is stale.
+   A module that places a control beside something of Sefaria's can instead ask to be told when
+   Sefaria adds or removes any element (a panel, a pop-up, a menu), so it can look again at
+   where things are: watchStructure(fn).
+
    The observer runs only while something is subscribed. It reads the DOM and never writes to it.
    The selectors themselves live in reader.js and sheets.js. */
 (function (g) {
@@ -13,6 +17,7 @@
   var SES = g.SES = g.SES || {};
 
   var listeners = [];
+  var structureListeners = [];
   var known = new Map();     // el -> block
   var observer = null;
   var selector = '';
@@ -65,6 +70,7 @@
     if (!SES.alive()) { SES.runtime.shutdown(); return; }
     var changed = new Set();
     var removedSomething = false;
+    var structure = false;
     for (var i = 0; i < records.length; i++) {
       var r = records[i];
       var target = r.target.nodeType === 1 ? r.target : r.target.parentElement;
@@ -75,9 +81,12 @@
       }
       if (r.type === 'childList') {
         if (r.removedNodes.length) removedSomething = true;
+        for (var k = 0; k < r.removedNodes.length && !structure; k++) {
+          if (r.removedNodes[k].nodeType === 1 && !SES.styles.isOurs(r.removedNodes[k])) structure = true;
+        }
         for (var j = 0; j < r.addedNodes.length; j++) {
           var n = r.addedNodes[j];
-          if (n.nodeType === 1 && !SES.styles.isOurs(n)) scan(n);
+          if (n.nodeType === 1 && !SES.styles.isOurs(n)) { structure = true; scan(n); }
         }
       }
     }
@@ -86,6 +95,7 @@
       var block = known.get(el);
       if (block && el.isConnected) emit('changed', block);
     });
+    if (structure) structureListeners.slice().forEach(function (fn) { fn(); });
   }
 
   function start() {
@@ -111,7 +121,19 @@
       return function unsubscribe() {
         var i = listeners.indexOf(fn);
         if (i !== -1) listeners.splice(i, 1);
-        if (!listeners.length) stop();
+        if (!listeners.length && !structureListeners.length) stop();
+      };
+    },
+    /* fn() after Sefaria added or removed elements anywhere in the page (never for SES's own).
+       It can be called many times in a row: the listener does its work once a frame. Returns
+       the function that ends it. */
+    watchStructure: function (fn) {
+      structureListeners.push(fn);
+      if (!observer) start();
+      return function unwatch() {
+        var i = structureListeners.indexOf(fn);
+        if (i !== -1) structureListeners.splice(i, 1);
+        if (!listeners.length && !structureListeners.length) stop();
       };
     },
     /* For tests and docs: is the observer running? */

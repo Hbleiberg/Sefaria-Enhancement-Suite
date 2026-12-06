@@ -17,6 +17,19 @@ export default async function core(s, t) {
   t.check("the page's own scripts cannot see SES", state.sesGlobal === 'undefined', state);
   t.check('nothing of SES is left in the page', (await leftovers(page)).length === 0, await leftovers(page));
 
+  /* A new install has one module on, the settings button: its element is all that is added. */
+  await s.freshSettings();
+  await until(page, () => !!document.querySelector('div[data-ses="menu"]'));
+  const fresh = await page.evaluate(() => ({
+    styles: document.querySelectorAll('style').length,
+    htmlAttrs: [...document.documentElement.attributes].map(a => a.name).join(',')
+  }));
+  t.check('a new install adds the settings button\'s element and nothing else',
+    (await leftovers(page)).join() === 'div[data-ses]' && fresh.styles === 0 && fresh.htmlAttrs === 'lang', { left: await leftovers(page), fresh });
+  await s.resetSettings();
+  await until(page, () => !document.querySelector('div[data-ses="menu"]'));
+  t.check('and switching it off takes that away', (await leftovers(page)).length === 0, await leftovers(page));
+
   /* Options page: renders, names itself, carries the required lines. */
   const opt = await s.optionsPage();
   const o = await opt.evaluate(() => ({

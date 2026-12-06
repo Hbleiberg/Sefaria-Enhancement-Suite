@@ -4,7 +4,8 @@ Every rule here is binding. How each part *works* lives in `docs/` (index below)
 for the area you are touching before you touch it.
 
 SES is a browser extension (Chrome, Edge, Firefox; Manifest V3) that adds optional reading tools
-to Sefaria. Each tool is a module that is off until someone switches it on.
+to Sefaria. Each tool is a module that is off until someone switches it on, except the settings
+button, which starts on.
 
 ## Git
 - Work on a `claude/*` branch feeding a **draft PR**; the maintainer merges and publishes (a store upload is the maintainer's own action, never a session's).
@@ -19,8 +20,9 @@ to Sefaria. Each tool is a module that is off until someone switches it on.
 | Touching… | Read first |
 |---|---|
 | The namespace, load order, registry, settings, messages, the build | `docs/architecture.md` |
-| Any selector, the MutationObserver, text blocks, what Sefaria re-renders, anything that changes how tall Sefaria's text is (`src/sefaria/layout.js`) | `docs/sefaria-adapter.md` |
+| Any selector, the MutationObserver, text blocks, what Sefaria re-renders, the reader bar (`src/sefaria/bars.js`), anything that changes how tall Sefaria's text is (`src/sefaria/layout.js`) | `docs/sefaria-adapter.md` |
 | A module (`src/modules/<id>/`) | `docs/modules/<id>.md` |
+| The popup's rows, its stylesheet or the logo's shapes (`src/ui/quick-panel.js`, `src/ui/ui.css`, `src/lib/logo.js`): the settings button draws all three on Sefaria's page | `docs/modules/menu.md` |
 | The chant timing table (`data/pockettorah/`, `scripts/build-chant-data.mjs`, `scripts/chant-sources/`), its repairs and the audit (`scripts/audit/`) | `docs/modules/chant.md` → *The timing table*, *The audit* |
 | A build flag or the flagged recording source (`flags/`, `scripts/lib/flag-traces.mjs`, `test/e2e/chant-flagged.mjs`) | `flags/totaltorah/README.md`, `docs/architecture.md` → *The build* → *Flags* |
 | A vendor file (`src/vendor/`, `scripts/build-vendor.mjs`) | `docs/architecture.md` → *The build*, `docs/modules/translit.md` → *The library* |

@@ -48,7 +48,10 @@ node test/e2e/run.mjs firefox --live           # also the real site (needs netwo
   `https://voices.sefaria.org/ses-fixture/…`, so the package under test is the shipped one with
   its real host list. `fixture.js` builds Sefaria's element tree and re-renders the way React
   does (`fixture.setVowels`, `setLanguage`, `setLayout`, `setFlow`, `loadMore`, `addPanel`,
-  `openSidebar`) and logs the events Sefaria handles (`fixture.log`). Like the live site it
+  `openSidebar`) and logs the events Sefaria handles (`fixture.log`). Each panel has Sefaria's bar
+  with its "A" (`setInterface('hebrew')` mirrors it), and `fixture.popup('add' | 'remove' |
+  'show' | 'hide')` puts Sefaria's pop-up over the page the two ways Sefaria can: by adding the
+  element, or by showing one that was there. Like the live site it
   places each verse number by script, when it draws and on `resize` only, and counts the
   `resize` events it was sent (`fixture.resizes`), so a suite can measure that a number is
   beside its verse and that the page was not told more often than needed.
@@ -66,7 +69,10 @@ node test/e2e/run.mjs firefox --live           # also the real site (needs netwo
   with no sound device, headless Firefox runs straight to the end of a file only a few seconds
   long). Nothing of the real recordings is used by any test.
 - **Settings** are changed the way the UI changes them: `s.setModule(id, patch)` runs
-  `SES.settings.setModule` inside the real options page.
+  `SES.settings.setModule` inside the real options page. A suite starts with every module off,
+  the settings button too (`s.resetSettings()`), so "nothing left behind" means nothing;
+  `s.freshSettings()` gives what a new install has, where the button is on, for the `core` and
+  `menu` suites.
 - **A suite** is `test/e2e/<name>.mjs` exporting `async function (s, t, { live })`. `run.mjs`
   opens a fresh browser per suite, resets settings, and fails the suite on any page error.
   Screenshots go to `test/e2e/out/` (git-ignored). With `--live`, an error thrown by Sefaria's

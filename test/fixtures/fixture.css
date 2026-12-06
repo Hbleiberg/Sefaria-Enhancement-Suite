@@ -27,6 +27,20 @@ body { margin: 0; background: var(--lightest-grey); color: var(--theme-text); fo
 .readerPanel.light { background-color: white; }
 .readerPanelBox.sidebar .readerPanel { background-color: var(--lightest-grey); }
 .textColumn { height: 620px; overflow-y: auto; padding: 0 40px; }
+/* The bar at the top of a text panel: 30px are left free after the text-settings button, as on
+   the live site, and the Hebrew interface mirrors it. */
+.readerControlsOuter { position: relative; z-index: 103; }
+.readerControls { position: relative; height: 56px; background: var(--lightest-grey); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
+.readerControlsInner { display: flex; justify-content: space-between; align-items: center; max-width: 760px; height: 56px; margin: 0 auto; padding: 0 30px; box-sizing: border-box; }
+.interface-hebrew .readerControlsInner { direction: rtl; }
+.leftButtons, .rightButtons { display: flex; width: 70px; }
+.readerControlsTitle h1 { margin: 0; font-size: 19px; font-weight: normal; }
+.saveButton { width: 30px; height: 56px; }
+.readerNavMenuCloseButton { width: 40px; line-height: 56px; font-size: 26px; text-decoration: none; }
+.readerOptions { display: inline-block; width: 40px; height: 56px; line-height: 56px; text-align: center; font-size: 22px; cursor: pointer; }
+/* A pop-up of the page's own, over everything. */
+#fixturePopup, #fixtureVeil { position: fixed; inset: 0; z-index: 100000; background: rgba(255, 255, 255, 0.7); }
+#fixturePopupClose { position: absolute; top: 120px; left: 50%; font-size: 24px; }
 /* A verse number is placed against the text range by the fixture's script, as on the live site. */
 .textRange { position: relative; }
 .segment { padding: 4px 28px; cursor: pointer; }

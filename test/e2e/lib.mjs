@@ -242,7 +242,13 @@ export async function open(name, opts = {}) {
   s.optionsPage = () => s._extPage();
   s.extPage = async rel => gotoExt(s, await s.rawPage(), rel);
   s.setModule = (id, patch) => s.ext(([i, p]) => globalThis.SES.settings.setModule(i, p), [id, patch]);
-  s.resetSettings = () => s.ext(() => globalThis.SES.settings.replaceAll({}));
+  /* Every module off. The settings button starts on in a real install; the suites switch it
+     off here so that "nothing of SES is left" keeps its meaning, and its own suite and the core
+     suite ask for a new install's settings with freshSettings(). */
+  s.resetSettings = () => s.ext(() => globalThis.SES.settings.replaceAll({ menu: { on: false } }));
+  s.freshSettings = () => s.ext(() => globalThis.SES.settings.replaceAll({}));
+  /* Every open tab, as the extension sees it: [{ id, active, url }]. */
+  s.tabs = () => s.ext(() => new Promise(done => globalThis.chrome.tabs.query({}, tabs => done(tabs.map(t => ({ id: t.id, active: t.active, url: t.url || '' }))))));
   return s;
 }
 

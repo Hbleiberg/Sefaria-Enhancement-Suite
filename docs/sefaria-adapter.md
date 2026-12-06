@@ -25,6 +25,17 @@ block's contents were replaced, so anything built from its text nodes is stale. 
 the element left the document. The observer starts with the first subscriber and stops with the
 last, so with no module on nothing watches the page. It reads the DOM and never writes to it.
 
+A module that places a control beside something of Sefaria's needs to know when the page's
+furniture changes, not its text:
+
+```js
+const stop = SES.adapter.watchStructure(function () { /* look again at where things are */ });
+```
+
+It is called after Sefaria adds or removes any element (a panel, a pop-up, a menu), never for
+SES's own nodes, and possibly many times in a row, so the listener does its work once a frame.
+It uses the same observer: the observer runs while there is a subscriber of either kind.
+
 `lang` says which of Sefaria's two slots the block sits in, not what script its text is in: the
 sidebar can put Hebrew in the English slot. A module that cares about Hebrew letters looks at
 the text.
@@ -48,6 +59,9 @@ a line break or a block element ends a word. `SES.spokenPieces(el)` gives the sa
 pieces that remember their text node, and `SES.spokenRange(pieces, start, end)` and
 `SES.spokenAll(pieces)` turn a stretch of it into ranges for a highlight (chant-along's sung
 word); `SES.spoken` itself is unchanged, so transliteration cannot move.
+
+`bars.js` is not a source either: it knows the bar at the top of a text panel (*The reader
+bar*, below).
 
 Blocks inside an editable region (`[contenteditable]`, `[data-slate-editor]`) are skipped: a
 sheet's owner edits it in place.
@@ -93,6 +107,46 @@ body.interface-english[data-active-module="library"]
   text (search snippets, some navigation titles) name "Taamey Frank" directly and do not follow
   the variable.
 
+## The reader bar
+
+```
+div#s2                                   (position: fixed; z-index: 1000: all of Sefaria's app)
+  … div.readerPanelBox > div.readerPanel
+      div.readerControlsOuter            (position: relative, above the text)
+        header.readerControls.fullPanel
+          div.readerControlsInner        (at most 760 px wide, 30 px of padding each side)
+            div.leftButtons              (close)
+            div.readerTextToc            (the text's name)
+            div.rightButtons
+              div.saveButton             (bookmark)
+              div.readerDropdownMenu > div.dropdownLinks-button
+                > div.readerOptionsTooltip.tooltip-toggle[aria-label="Text display options"]
+                  > span.readerOptions   (the "A", 40 by 56 px)
+```
+
+`SES.sefariaBars.list()` returns `[{ bar, anchor }]`: each main panel's `.readerControls` that
+holds a `.readerOptions`, and that element. `SES.sefariaBars.watch(fn)` tells of a watched bar
+changing size (a `ResizeObserver`; `sync(bars)` says which to watch, `stop()` ends it). Both
+only measure.
+
+- The bar is 56 px tall and does not move when the text scrolls, at any width.
+- After the "A" there are always at least 30 px before the bar ends: at 1280 px the "A" is at
+  950 to 990, at 924 px at 772 to 812, at 390 px at 320 to 360, and with two panels at 570 to
+  610 and 1210 to 1250.
+- In Sefaria's Hebrew interface (`body.interface-hebrew`) the bar is mirrored: at 1280 px the
+  "A" is at 298 to 338, with the free space before it.
+- The side column's bar is `.readerControls.connectionsHeader` inside `.readerPanelBox.sidebar`
+  and has no `.readerOptions`. A panel showing a table of contents has none either. A source
+  sheet (voices.sefaria.org) has no `.readerControls` at all.
+- **Everything of Sefaria's is inside `#s2`, one stacking layer.** SES's layer is outside it,
+  so whatever SES draws is above everything Sefaria draws, its pop-up
+  (`#interruptingMessageBox`, z-index 100000 inside `#s2`) and its menus included, and no
+  z-index can put an SES control between two things of Sefaria's. A control that sits beside
+  one of Sefaria's therefore hides while something else of Sefaria's is drawn over that spot
+  (`SES.layer.covered`, `docs/modules/menu.md` → *It steps aside*).
+
+## Inline markup
+
 Inline markup inside a Hebrew verse:
 
 | Markup | Meaning | Note for modules |
@@ -136,10 +190,12 @@ The four-letter name is printed in full with its vowels (`יְהֹוָה`; after
   lies over the verse numbers of a 1280-pixel window; a cookie notice may sit in the bottom
   corner on the start side. Chant-along's bar is at the bottom center, clear of both, and its
   verse button moves to the verse's other margin, or hides, where something outside the panel
-  covers its spot.
+  covers its spot. On a phone the open assistant covers the whole window, and the settings
+  button hides until it is minimized.
 - Sefaria sometimes opens a pop-up of its own over the text (`#interruptingMessageBox`, closed
-  with `#interruptingMessageClose`), a few seconds after the text is there. SES leaves it
-  alone; the live tests wait for it and close it as a reader would.
+  with `#interruptingMessageClose`), about a second after the text is there. SES leaves it
+  alone, and anything SES has drawn where it lands hides at once; the live tests wait for it
+  and close it as a reader would.
 
 The fixtures in `test/fixtures/` reproduce this tree and these handlers by hand and log each
 event, so the suites can prove SES swallowed none.
