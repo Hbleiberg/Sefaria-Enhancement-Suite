@@ -345,6 +345,30 @@ async function fixtureChecks(s, t, host) {
   t.check('follow-along brings the sung verse into view', inView.top >= 0 && inView.bottom >= 0 && inView.scrollTop > 0, inView);
   await s.setViewport(page, 1280, 800);
 
+  /* ---- a narrow screen: the bar wraps to a second row rather than run off the edge ---- */
+  const barFit = () => page.evaluate(() => {
+    const root = document.querySelector('div[data-ses="chant"]').shadowRoot;
+    const bar = root.querySelector('.bar').getBoundingClientRect();
+    const parts = [...root.querySelectorAll('.bar button, .bar input, .bar .ref')].filter(el => el.getClientRects().length);
+    const boxes = parts.map(el => el.getBoundingClientRect());
+    return {
+      width: innerWidth, bar: [Math.round(bar.left), Math.round(bar.right)], parts: parts.length,
+      outside: boxes.filter(b => b.left < bar.left - 0.5 || b.right > bar.right + 0.5 || b.left < 0 || b.right > innerWidth).length,
+      rows: new Set(boxes.map(b => Math.round((b.top + b.bottom) / 2 / 10))).size
+    };
+  });
+  await sleep(300);
+  let fit = await barFit();
+  t.check('on a wide screen the bar is one row', fit.parts >= 7 && fit.rows === 1 && fit.outside === 0, fit);
+  for (const width of [390, 320]) {
+    await s.setViewport(page, width, 800);
+    await sleep(400);
+    fit = await barFit();
+    t.check(`at ${width} px every control of the bar is inside it and on the screen, in two rows`, fit.width === width && fit.parts >= 7 && fit.outside === 0 && fit.rows === 2 && fit.bar[0] >= 0 && fit.bar[1] <= width, fit);
+  }
+  await s.setViewport(page, 1280, 800);
+  await sleep(300);
+
   /* ---- the keyboard: the shortcut's message, and the bar's own keys ---- */
   const toggled = async () => s.ext(() => new Promise(resolve => {
     chrome.tabs.query({ url: 'https://www.sefaria.org/*' }, tabs => {

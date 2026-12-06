@@ -29,9 +29,11 @@
     '.bar { position: fixed; inset-block-end: 12px; inset-inline: 0; margin-inline: auto; inline-size: fit-content; max-inline-size: calc(100vw - 24px); box-sizing: border-box; z-index: 2147483000;',
     '  background: var(--bg); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22); padding: 4px 6px; }',
     '.bar[hidden], .vb[hidden], .more[hidden], .status[hidden], .credit[hidden], .ref[hidden] { display: none; }',
-    '.row { display: flex; align-items: center; gap: 4px; }',
+    /* On a narrow screen the controls are wider than the bar may be: the second group goes to
+       a row of its own, at the end, rather than off the edge. */
+    '.row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }',
     '.transport { display: flex; align-items: center; gap: 2px; direction: ltr; }',
-    '.more { display: flex; align-items: center; gap: 4px; }',
+    '.more { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }',
     'button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; inline-size: 34px; block-size: 34px; border-radius: 50%; cursor: pointer; color: var(--fg); flex: none; }',
     'button[hidden] { display: none; }',
     'button:hover { background: var(--hover); }',

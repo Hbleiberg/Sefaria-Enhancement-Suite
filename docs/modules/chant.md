@@ -164,7 +164,10 @@ shown in the bar, the module stays on, and Play tries again).
   the only element the module adds, and teardown removes it. The adapter's observer ignores it.
 - **The bar** (`ui.js`): a toolbar at the bottom center: previous verse, play/pause, next
   verse, the verse's name, repeat, speed, close; a status line (`role="status"`); and the
-  credit. Handlers act only on trusted events.
+  credit. Handlers act only on trusted events. The row of controls may wrap: where the bar
+  would be wider than the screen (a phone, or a long verse name), repeat, speed and close move
+  to a second row and sit at its end, so no control is ever off the edge. On a wide screen it
+  stays one row.
 - **The verse button**: one small play button, placed from the verse's position on screen under
   Sefaria's verse number (beside it for a one-line verse), on hover or focus. When something
   outside the panel lies over that spot (Sefaria's assistant does, on a mid-sized screen) it
