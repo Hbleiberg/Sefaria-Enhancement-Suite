@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sefaria Enhancement Suite</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="popup">
+<header>
+  <img src="../../icons/icon-48.png" alt="">
+  <h1 data-i18n="extName"></h1>
+</header>
+<div id="access" class="access" role="alert" hidden>
+  <p data-i18n="uiAccessMissing"></p>
+  <div><button type="button" id="grant" class="btn primary" data-i18n="uiAccessGrant"></button></div>
+</div>
+<main id="modules"></main>
+<div class="actions">
+  <button type="button" id="openOptions" class="btn" data-i18n="uiMoreOptions"></button>
+</div>
+<footer id="brand"></footer>
+
+<script src="../core/ns.js"></script>
+<script src="../core/flags.js"></script>
+<script src="../core/safe-json.js"></script>
+<script src="../lib/color.js"></script>
+<script src="../lib/bytes.js"></script>
+<script src="../lib/font-lib.js"></script>
+<script src="../lib/nikud.js"></script>
+<script src="../lib/hebrew.js"></script>
+<script src="../lib/translit.js"></script>
+<script src="../lib/chant.js"></script>
+<script src="../core/defs.js"></script>
+<script src="../core/settings.js"></script>
+<script src="../modules/dark/def.js"></script>
+<script src="../modules/fonts/def.js"></script>
+<script src="../modules/nikud/def.js"></script>
+<script src="../modules/translit/def.js"></script>
+<script src="../modules/chant/def.js"></script>
+<script src="../modules/menu/def.js"></script>
+<script src="../core/caps.js"></script>
+<script src="../core/i18n.js"></script>
+<script src="ui-common.js"></script>
+<script src="../modules/fonts/store.js"></script>
+<script src="quick-panel.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

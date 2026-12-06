@@ -1,0 +1,8 @@
+{
+  "opt_chant_source_pockettorah": {"message": "PocketTorah (נעימה רפורמית)"},
+  "opt_chant_source_totaltorah": {"message": "Total Torah (נעימה קונסרבטיבית)"},
+  "chantNote": {"message": "פועל בחמשת חומשי התורה. ההקלטות של PocketTorah שמורות ב-GitHub; ההקלטות של Total Torah, מאת החזנית Arianne Brown מקהילת Adas Israel, שמורות אצל IvritSuite. בלחיצה על ניגון הדפדפן מבקש את הפסוק ממי ששומר את ההקלטה שבחרתם, ולפני כן לא מתבקש דבר. פסוק שאין ב-Total Torah מתנגן מ-PocketTorah. פסוק שמילותיו אינן מתוזמנות מואר כולו."},
+  "chantCreditTotalTorah": {"message": "הקלטה: החזנית Arianne Brown, קהילת Adas Israel, [[source]]. נעימה קונסרבטיבית. [[video]]."},
+  "chantCreditTotalTorahDirect": {"message": "הקלטה: החזנית Arianne Brown, קהילת Adas Israel, [[source]]. נעימה קונסרבטיבית."},
+  "chantCreditTotalTorahVideo": {"message": "לצפייה בעלייה הזאת ב-YouTube"}
+}

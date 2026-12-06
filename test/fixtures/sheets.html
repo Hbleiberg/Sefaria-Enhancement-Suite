@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SES fixture: sheet</title>
+<link rel="stylesheet" href="fixture.css">
+</head>
+<body class="interface-english" data-active-module="voices">
+<div id="s2">
+  <div id="readerAppWrap">
+    <div class="readerApp multiPanel interface-english">
+      <div class="header" role="banner"><span class="int-en">Fixture sheet</span></div>
+      <main id="main">
+        <div class="sheetsInPanel">
+          <div class="sheetContent">
+            <div class="text"><div class="textInner" id="sheetBody"></div></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+<script src="verses.js"></script>
+<script>
+/* A source sheet as voices.sefaria.org renders one: a quoted source, a comment, a two-language
+   note, and (as the sheet's owner sees it) an editable block that SES must leave alone. */
+(function () {
+  var V = window.FIXTURE_VERSES;
+  var body = document.getElementById('sheetBody');
+  function source(v, node) {
+    return '<section class="SheetSource" style="border-inline-start:4px solid var(--talmud-gold)">' +
+      '<div class="sheetItem segment" data-node="' + node + '">' +
+      '<div class="he"><div class="ref"><a href="/' + v.ref.replace(/ /g, '.') + '">' + v.ref + '</a></div>' +
+      '<div class="sourceContentText">' + v.he + '</div></div>' +
+      '<div class="en"><div class="ref"><a href="/' + v.ref.replace(/ /g, '.') + '">' + v.ref + '</a></div>' +
+      '<div class="sourceContentText">' + v.en + '</div></div></div></section>';
+  }
+  body.innerHTML = source(V[0], 1) +
+    '<section class="SheetOutsideText"><div class="sheetItem segment enOnly" data-node="2"><div class="en">' +
+    '<div class="sourceContentText">A comment the sheet\'s author wrote.</div></div></div></section>' +
+    source(V[5], 3) +
+    '<section class="SheetOutsideBiText"><div class="sheetItem segment" data-node="4">' +
+    '<div class="he"><div class="sourceContentText outsideBiText">' + V[2].he + '</div></div>' +
+    '<div class="en"><div class="sourceContentText outsideBiText">A two-language note.</div></div></div></section>' +
+    '<section class="SheetSource" id="editing"><div class="sheetItem segment" data-node="5"><div class="he" contenteditable="true">' +
+    '<div class="sourceContentText">' + V[1].he + '</div></div></div></section>';
+  window.fixture = { log: [] };
+})();
+</script>
+</body>
+</html>

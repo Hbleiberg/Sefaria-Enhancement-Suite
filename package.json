@@ -1,0 +1,28 @@
+{
+  "name": "sefaria-enhancement-suite",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Optional reading tools for Sefaria: a browser extension for Chrome, Edge and Firefox.",
+  "license": "GPL-3.0-only",
+  "homepage": "https://ivritsuite.com",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "vendor": "node scripts/build-vendor.mjs",
+    "build-for-amo": "node scripts/build-vendor.mjs && node scripts/build.mjs firefox",
+    "package": "node scripts/build.mjs --zip",
+    "test": "node --test \"test/unit/*.test.mjs\"",
+    "lint": "web-ext lint --source-dir dist/firefox",
+    "e2e:chromium": "node test/e2e/run.mjs chromium",
+    "e2e:firefox": "node test/e2e/run.mjs firefox",
+    "check": "node scripts/build-vendor.mjs --check && node scripts/build-chant-data.mjs --check && npm run build && npm test && npm run lint"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "hebrew-transliteration": "2.9.1",
+    "puppeteer-core": "26.0.0",
+    "web-ext": "10.9.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

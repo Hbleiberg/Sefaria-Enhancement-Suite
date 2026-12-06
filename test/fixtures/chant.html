@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SES fixture: reader, for chant-along</title>
+<link rel="stylesheet" href="fixture.css">
+<script>
+/* What the page looked like when its first script ran: the tests read this to see whether a
+   change was in place before first paint. */
+window.fixtureFirst = {
+  attrs: [].map.call(document.documentElement.attributes, function (a) { return a.name; }).join(","),
+  bg: getComputedStyle(document.documentElement).backgroundColor
+};
+</script>
+</head>
+<body class="interface-english" data-active-module="library">
+<div id="s2">
+  <div id="readerAppWrap">
+    <div class="readerApp multiPanel interface-english">
+      <div class="header" role="banner">
+        <img class="icon" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Ccircle cx='9' cy='9' r='7' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E">
+        <span class="int-en">Fixture reader</span>
+        <a href="#texts">Texts</a>
+        <input class="search" type="text" placeholder="Search" aria-label="Search">
+      </div>
+      <main id="main">
+        <div class="panelContainer">
+          <div id="panelWrapBox"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+<script src="verses.js"></script>
+<script src="verses-chant.js"></script>
+<script src="fixture.js"></script>
+</body>
+</html>

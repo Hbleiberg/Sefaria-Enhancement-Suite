@@ -1,0 +1,242 @@
+{
+  "v": 1,
+  "note": "Written by scripts/audit/audit-chant.mjs decide --write. heard is set by a person who has listened; a repair with by: hand, and every demote entry, is kept as it is.",
+  "files": {
+    "Bereshit-5.mp3": {
+      "repairs": [
+        {"verses":["4:20","4:21"],"why":"the marks do not follow the singing here","heard":false,"edits":[{"op":"delete","at":16},{"op":"delete","at":18},{"op":"delete","at":19},{"op":"delete","at":20},{"op":"insert","before":15,"t":13.96},{"op":"insert","before":15,"t":14.7},{"op":"insert","before":17,"t":16.86},{"op":"insert","before":17,"t":17.64}],"evidence":{"by":"doubtful mark","moved":6,"gain":4.94,"score":0.5,"breath":{"gained":0,"lost":0}}}
+      ]
+    },
+    "Lech-Lecha-4.mp3": {
+      "repairs": [
+        {"verses":null,"why":"the last mark is the end of the last word","edits":[{"op":"end","at":284}],"evidence":{"by":"count","moved":0,"gain":0,"score":0.26,"breath":{"gained":0,"lost":0}}}
+      ]
+    },
+    "Lech-Lecha-6.mp3": {
+      "repairs": [
+        {"verses":["15:7","15:7"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":5,"gain":2.5,"score":0.23,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":0},{"op":"insert","before":5,"t":6.11}]},
+        {"verses":["15:17","15:17"],"why":"a double or misplaced mark, and a word nearby with none","heard":false,"edits":[{"op":"delete","at":129},{"op":"insert","before":128,"t":107.15}],"evidence":{"by":"doubtful mark","moved":2,"gain":1.07,"score":0.31,"breath":{"gained":0,"lost":0}}},
+        {"verses":["15:18","15:18"],"why":"a double or misplaced mark, and a word nearby with none","heard":false,"edits":[{"op":"delete","at":146},{"op":"insert","before":145,"t":122.3}],"evidence":{"by":"doubtful mark","moved":2,"gain":1.07,"score":0.37,"breath":{"gained":0,"lost":0}}},
+        {"verses":["15:18","15:18"],"why":"a double or misplaced mark, and a word nearby with none","heard":false,"edits":[{"op":"delete","at":150},{"op":"insert","before":149,"t":124.92}],"evidence":{"by":"doubtful mark","moved":2,"gain":0.78,"score":0.14,"breath":{"gained":0,"lost":0}}},
+        {"verses":["15:19","15:20"],"why":"a double or misplaced mark, and a word nearby with none","heard":false,"edits":[{"op":"delete","at":159},{"op":"insert","before":158,"t":131.18}],"evidence":{"by":"doubtful mark","moved":2,"gain":0.95,"score":0.24,"breath":{"gained":0,"lost":0}}},
+        {"verses":["15:21","16:1"],"why":"the marks do not follow the singing here","heard":false,"edits":[{"op":"delete","at":171},{"op":"delete","at":172},{"op":"delete","at":173},{"op":"insert","before":170,"t":138.97},{"op":"insert","before":170,"t":139.87},{"op":"insert","before":170,"t":140.29}],"evidence":{"by":"doubtful mark","moved":4,"gain":3,"score":0.19,"breath":{"gained":0,"lost":0}}},
+        {"verses":["16:1","16:1"],"why":"a double or misplaced mark, and a word nearby with none","heard":false,"edits":[{"op":"delete","at":182},{"op":"insert","before":181,"t":150.13}],"evidence":{"by":"doubtful mark","moved":2,"gain":0.79,"score":0.26,"breath":{"gained":0,"lost":0}}},
+        {"verses":["16:3","16:3"],"why":"a double or misplaced mark, and a word nearby with none","heard":false,"edits":[{"op":"delete","at":219},{"op":"delete","at":220},{"op":"insert","before":218,"t":179.73},{"op":"insert","before":218,"t":180.99}],"evidence":{"by":"doubtful mark","moved":3,"gain":1.6,"score":0.21,"breath":{"gained":0,"lost":0}}}
+      ]
+    },
+    "Vayera-3.mp3": {
+      "repairs": [
+        {"verses":["19:3","19:20"],"why":"the marks do not follow the singing here","heard":false,"edits":[{"op":"delete","at":50},{"op":"delete","at":51},{"op":"delete","at":53},{"op":"delete","at":54},{"op":"delete","at":56},{"op":"delete","at":57},{"op":"delete","at":58},{"op":"delete","at":82},{"op":"delete","at":84},{"op":"delete","at":86},{"op":"delete","at":89},{"op":"delete","at":99},{"op":"delete","at":114},{"op":"delete","at":115},{"op":"delete","at":117},{"op":"delete","at":118},{"op":"delete","at":128},{"op":"delete","at":144},{"op":"delete","at":145},{"op":"delete","at":163},{"op":"delete","at":173},{"op":"delete","at":176},{"op":"delete","at":203},{"op":"delete","at":210},{"op":"delete","at":211},{"op":"delete","at":212},{"op":"delete","at":213},{"op":"delete","at":215},{"op":"delete","at":226},{"op":"delete","at":233},{"op":"delete","at":251},{"op":"delete","at":260},{"op":"delete","at":263},{"op":"delete","at":265},{"op":"delete","at":266},{"op":"delete","at":290},{"op":"delete","at":293},{"op":"delete","at":301},{"op":"delete","at":313},{"op":"insert","before":66,"t":63.88},{"op":"insert","before":72,"t":69.32},{"op":"insert","before":81,"t":77.55},{"op":"insert","before":81,"t":78.29},{"op":"insert","before":81,"t":78.99},{"op":"insert","before":93,"t":90.71},{"op":"insert","before":110,"t":104.54},{"op":"insert","before":122,"t":112.19},{"op":"insert","before":122,"t":112.91},{"op":"insert","before":123,"t":114.31},{"op":"insert","before":124,"t":114.79},{"op":"insert","before":139,"t":127.95},{"op":"insert","before":142,"t":131.5},{"op":"insert","before":142,"t":132.5},{"op":"insert","before":167,"t":155.61},{"op":"insert","before":199,"t":178.42},{"op":"insert","before":200,"t":179.52},{"op":"insert","before":200,"t":180.07},{"op":"insert","before":206,"t":186.97},{"op":"insert","before":218,"t":194.35},{"op":"insert","before":221,"t":196.23},{"op":"insert","before":221,"t":196.61},{"op":"insert","before":222,"t":197.58},{"op":"insert","before":230,"t":204.52},{"op":"insert","before":241,"t":212.68},{"op":"insert","before":257,"t":232.9},{"op":"insert","before":257,"t":233.04},{"op":"insert","before":258,"t":234.46},{"op":"insert","before":272,"t":246.28},{"op":"insert","before":283,"t":255.43},{"op":"insert","before":283,"t":256.15},{"op":"insert","before":287,"t":261.19},{"op":"insert","before":306,"t":278.72},{"op":"insert","before":316,"t":288.11},{"op":"insert","before":317,"t":288.87},{"op":"insert","before":321,"t":293.93},{"op":"insert","before":321,"t":295.61},{"op":"insert","before":321,"t":296.43},{"op":"insert","before":321,"t":297.19}],"evidence":{"by":"alignment","moved":271,"gain":193.46,"score":0.25,"breath":{"gained":8,"lost":1}}}
+      ]
+    },
+    "Vayera-4.mp3": {
+      "repairs": [
+        {"verses":["20:9","20:12"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":31,"gain":4.28,"score":0.32,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":421},{"op":"insert","before":391,"t":340.53}]}
+      ]
+    },
+    "Toldot-6.mp3": {
+      "note": "The published recording is 324.9 s long and its marks run to 334.7 s: it stops as Genesis 28:4 begins.",
+      "missing": ["28:4"],
+      "repairs": [
+        {"verses":["27:41","27:41"],"heard":false,"edits":[],"why":"two marks 70 ms apart: two words sung as one, or a double mark; the marks are kept","evidence":{"by":"check","kind":"short","gap":0.07}}
+      ]
+    },
+    "Vayetzei-3.mp3": {
+      "repairs": [
+        {"verses":["29:29","29:29"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":3,"gain":2.33,"score":0.13,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":136},{"op":"insert","before":134,"t":182.03}]}
+      ]
+    },
+    "Vayetzei-4.mp3": {
+      "repairs": [
+        {"verses":["30:14","30:14"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":7,"gain":4.31,"score":0.12,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":6},{"op":"delete","at":7},{"op":"insert","before":1,"t":0.56},{"op":"insert","before":1,"t":2.32}]}
+      ]
+    },
+    "Vayetzei-5.mp3": {
+      "repairs": [
+        {"verses":["30:39","30:39"],"why":"the marks and the alignment disagree here; the marks are kept","heard":false,"edits":[],"evidence":{"by":"doubt","run":2,"median":0.4,"score":0.26}},
+        {"verses":["30:40","30:40"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":3,"gain":2.19,"score":0.06,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":187},{"op":"insert","before":185,"t":300.82}]},
+        {"verses":["31:5","31:5"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":3,"gain":2.03,"score":0.18,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":283},{"op":"insert","before":286,"t":458.97}]},
+        {"verses":["31:13","31:14"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":5,"gain":2.18,"score":0.09,"breath":{"gained":0,"lost":1}},"maybe":[{"op":"delete","at":415},{"op":"insert","before":411,"t":640.93}]},
+        {"verses":["31:16","31:16"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":3,"gain":2.16,"score":0.2,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":443},{"op":"insert","before":446,"t":688.94}]}
+      ]
+    },
+    "Vayetzei-7.mp3": {
+      "repairs": [
+        {"verses":["31:43","31:43"],"why":"the marks and the alignment disagree here; the marks are kept","heard":false,"edits":[],"evidence":{"by":"doubt","run":4,"median":0.25,"score":0.15}}
+      ]
+    },
+    "Vayishlach-5.mp3": {
+      "repairs": [
+        {"verses":["34:3","34:4"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":6,"gain":2.45,"score":0.08,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":34},{"op":"insert","before":29,"t":41.7}]},
+        {"verses":["34:6","34:6"],"why":"the marks and the alignment disagree here; the marks are kept","heard":false,"edits":[],"evidence":{"by":"doubt","run":3,"median":0.46,"score":0.1}},
+        {"verses":["34:31","34:31"],"why":"the marks and the alignment disagree here; the marks are kept","heard":false,"edits":[],"evidence":{"by":"doubt","run":2,"median":0.71,"score":0.14}},
+        {"verses":["35:1","35:1"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":4,"gain":2,"score":0.11,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":426},{"op":"insert","before":423,"t":530.54}]},
+        {"verses":["35:5","35:5"],"why":"the marks and the alignment disagree here; the marks are kept","heard":false,"edits":[],"evidence":{"by":"doubt","run":4,"median":0.29,"score":0.13}},
+        {"verses":["35:6","35:6"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":4,"gain":2.55,"score":0.21,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":517},{"op":"insert","before":514,"t":649.92}]}
+      ]
+    },
+    "Vayishlach-6.mp3": {
+      "repairs": [
+        {"verses":["35:17","35:17"],"why":"the marks and the alignment disagree here; the marks are kept","heard":false,"edits":[],"evidence":{"by":"doubt","run":2,"median":0.4,"score":0.12}},
+        {"verses":["36:6","36:6"],"why":"the marks and the alignment disagree here; the marks are kept","heard":false,"edits":[],"evidence":{"by":"doubt","run":4,"median":0.26,"score":0.17}}
+      ]
+    },
+    "Vayeshev-3.mp3": {
+      "repairs": [
+        {"verses":["37:36","37:36"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":3,"gain":2.08,"score":0.25,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":185},{"op":"insert","before":188,"t":233.89}]}
+      ]
+    },
+    "Vayeshev-6.mp3": {
+      "repairs": [
+        {"verses":["39:7","39:7"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":4,"gain":2.25,"score":0.09,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":8},{"op":"insert","before":5,"t":8.67}]},
+        {"verses":["39:8","39:8"],"heard":false,"edits":[],"why":"two marks 9.25 s apart: a long note, or a mark missing; the marks are kept","evidence":{"by":"check","kind":"long","gap":9.25}},
+        {"verses":["39:23","39:23"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":4,"gain":2.02,"score":0.14,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":236},{"op":"insert","before":233,"t":290.82}]}
+      ]
+    },
+    "Miketz-2.mp3": {
+      "repairs": [
+        {"verses":["41:21","41:21"],"why":"a double or misplaced mark, and a word nearby with none","heard":false,"edits":[{"op":"delete","at":80},{"op":"insert","before":79,"t":97.28}],"evidence":{"by":"doubtful mark","moved":2,"gain":0.38,"score":0.12,"breath":{"gained":0,"lost":0}}}
+      ]
+    },
+    "Miketz-5.mp3": {
+      "repairs": [
+        {"verses":["42:25","42:25"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":4,"gain":2.85,"score":0.21,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":98},{"op":"insert","before":95,"t":123.65}]},
+        {"verses":["42:38","42:38"],"why":"a double or misplaced mark, and a word nearby with none","heard":false,"edits":[{"op":"delete","at":303},{"op":"insert","before":302,"t":363.06}],"evidence":{"by":"doubtful mark","moved":2,"gain":1.04,"score":0.28,"breath":{"gained":0,"lost":0}}}
+      ]
+    },
+    "Vayigash-3.mp3": {
+      "repairs": [
+        {"verses":["45:14","45:18"],"why":"marks standing one word out","heard":false,"edits":[{"op":"delete","at":96},{"op":"delete","at":105},{"op":"insert","before":111,"t":119.89},{"op":"insert","before":158,"t":166.7}],"evidence":{"by":"alignment","moved":62,"gain":35.38,"score":0.15,"breath":{"gained":1,"lost":0}}}
+      ]
+    },
+    "Vayigash-4.mp3": {
+      "repairs": [
+        {"verses":["45:19","45:19"],"heard":false,"edits":[],"why":"two marks 60 ms apart: two words sung as one, or a double mark; the marks are kept","evidence":{"by":"check","kind":"short","gap":0.06}}
+      ]
+    },
+    "Shemot-1.mp3": {
+      "repairs": [
+        {"verses":null,"why":"a first mark at 0:00 that is no word","edits":[{"op":"delete","at":0}],"evidence":{"by":"count","moved":0,"gain":0,"score":0.36,"breath":{"gained":0,"lost":0}}}
+      ]
+    },
+    "Shemot-5.mp3": {
+      "repairs": [
+        {"verses":["3:18","3:18"],"why":"a double or misplaced mark, and a word nearby with none","heard":false,"edits":[{"op":"delete","at":54},{"op":"insert","before":55,"t":67.81}],"evidence":{"by":"doubtful mark","moved":1,"gain":0.69,"score":0.1,"breath":{"gained":0,"lost":0}}},
+        {"verses":["3:18","3:20"],"why":"marks standing one word out","heard":false,"edits":[{"op":"delete","at":56},{"op":"insert","before":93,"t":111.47}],"evidence":{"by":"alignment","moved":37,"gain":25.93,"score":0.12,"breath":{"gained":0,"lost":0}}},
+        {"verses":["4:1","4:2"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":7,"gain":3.4,"score":0.13,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":138},{"op":"insert","before":145,"t":165.8}]},
+        {"verses":["4:5","4:5"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":4,"gain":2.88,"score":0.11,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":182},{"op":"insert","before":179,"t":200.8}]},
+        {"verses":["4:14","4:15"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":4,"gain":2.28,"score":0.09,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":340},{"op":"insert","before":337,"t":374.74}]}
+      ]
+    },
+    "Shemot-7.mp3": {
+      "repairs": [
+        {"verses":["5:1","5:1"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":5,"gain":2.91,"score":0.13,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":6},{"op":"insert","before":11,"t":12.16}]},
+        {"verses":["5:14","5:14"],"why":"a double or misplaced mark, and a word nearby with none","heard":false,"edits":[{"op":"delete","at":189},{"op":"insert","before":190,"t":191.76}],"evidence":{"by":"doubtful mark","moved":1,"gain":0.69,"score":0.12,"breath":{"gained":0,"lost":0}}},
+        {"verses":["5:14","5:14"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":4,"gain":2.94,"score":0.12,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":192},{"op":"insert","before":196,"t":200.68}]},
+        {"verses":["5:15","5:15"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":4,"gain":2.56,"score":0.08,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":209},{"op":"insert","before":213,"t":217.73}]},
+        {"verses":["5:22","5:22"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":4,"gain":2.05,"score":0.05,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":293},{"op":"insert","before":297,"t":310.52}]},
+        {"verses":["5:23","6:1"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":4,"gain":2.11,"score":0.09,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":321},{"op":"insert","before":318,"t":328.95}]}
+      ]
+    },
+    "Vaera-2.mp3": {
+      "repairs": [
+        {"verses":["6:16","6:20"],"why":"marks standing one word out","heard":false,"edits":[{"op":"delete","at":31},{"op":"insert","before":76,"t":90.91}],"evidence":{"by":"alignment","moved":45,"gain":37.09,"score":0.26,"breath":{"gained":2,"lost":0}}},
+        {"verses":["6:22","6:26"],"why":"marks standing one word out","heard":false,"edits":[{"op":"delete","at":98},{"op":"insert","before":147,"t":166.03}],"evidence":{"by":"alignment","moved":49,"gain":32.51,"score":0.17,"breath":{"gained":3,"lost":0}}}
+      ]
+    },
+    "Vaera-5.mp3": {
+      "repairs": [
+        {"verses":["8:9","8:11"],"why":"marks standing one word out","heard":false,"edits":[{"op":"delete","at":27},{"op":"insert","before":48,"t":53.04}],"evidence":{"by":"alignment","moved":21,"gain":14.37,"score":0.19,"breath":{"gained":0,"lost":0}}},
+        {"verses":["8:11","8:11"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":5,"gain":3.84,"score":0.12,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":50},{"op":"insert","before":55,"t":60.82}]},
+        {"verses":["8:12","8:12"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":7,"gain":4.28,"score":0.07,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":59},{"op":"insert","before":66,"t":73.01}]},
+        {"verses":["8:12","8:13"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":5,"gain":3.56,"score":0.05,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":70},{"op":"insert","before":75,"t":80.67}]}
+      ]
+    },
+    "Mishpatim-7.mp3": {
+      "repairs": [
+        {"verses":["24:12","24:14"],"why":"marks standing one word out","heard":false,"edits":[{"op":"delete","at":266},{"op":"insert","before":300,"t":336.86}],"evidence":{"by":"alignment","moved":34,"gain":24.11,"score":0.19,"breath":{"gained":2,"lost":0}}}
+      ]
+    },
+    "Tetzaveh-1.mp3": {
+      "repairs": [
+        {"verses":["28:4","28:12"],"why":"a double or misplaced mark, and a word nearby with none","heard":false,"edits":[{"op":"delete","at":203},{"op":"insert","before":95,"t":96.68}],"evidence":{"by":"doubtful mark","moved":109,"gain":76.52,"score":0.25,"breath":{"gained":3,"lost":0}}}
+      ]
+    },
+    "Tetzaveh-3.mp3": {
+      "repairs": [
+        {"verses":["28:43","28:43"],"why":"a word with no mark","heard":false,"edits":[{"op":"insert","before":168,"t":213.12}],"evidence":{"by":"count","moved":1,"gain":1,"score":0.13,"breath":{"gained":0,"lost":0}}}
+      ]
+    },
+    "Shmini-6.mp3": {
+      "repairs": [
+        {"verses":["11:7","11:8"],"why":"a mark that is no word","heard":false,"edits":[{"op":"delete","at":94}],"evidence":{"by":"count","moved":0,"gain":0,"score":0.21,"breath":{"gained":0,"lost":0}}}
+      ]
+    },
+    "Bamidbar-3.mp3": {
+      "repairs": [
+        {"verses":["2:12","2:13"],"why":"a mark that is no word","heard":false,"edits":[{"op":"delete","at":116}],"evidence":{"by":"count","moved":0,"gain":0,"score":0.21,"breath":{"gained":0,"lost":0}}}
+      ]
+    },
+    "Bamidbar-4.mp3": {
+      "repairs": [
+        {"verses":["3:8","3:8"],"why":"a double or misplaced mark, and a word nearby with none","heard":false,"edits":[{"op":"delete","at":91},{"op":"insert","before":90,"t":95.71}],"evidence":{"by":"doubtful mark","moved":2,"gain":1.03,"score":0.3,"breath":{"gained":0,"lost":0}}}
+      ]
+    },
+    "Nasso-4.mp3": {
+      "repairs": [
+        {"verses":["5:11","5:11"],"why":"the marks and the alignment disagree here; the marks are kept","heard":false,"edits":[],"evidence":{"by":"doubt","run":2,"median":0.65,"score":0.2}},
+        {"verses":["5:30","5:30"],"why":"marks standing one word out","heard":false,"edits":[{"op":"delete","at":320},{"op":"insert","before":313,"t":339.1}],"evidence":{"by":"alignment","moved":8,"gain":3.88,"score":0.1,"breath":{"gained":0,"lost":0}}},
+        {"verses":["6:2","6:3"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":8,"gain":3.94,"score":0.15,"breath":{"gained":0,"lost":1}},"maybe":[{"op":"delete","at":345},{"op":"insert","before":353,"t":375.18}]},
+        {"verses":["6:17","6:17"],"why":"a double or misplaced mark, and a word nearby with none","heard":false,"edits":[{"op":"delete","at":557},{"op":"insert","before":558,"t":583.85}],"evidence":{"by":"doubtful mark","moved":1,"gain":0.95,"score":0.02,"breath":{"gained":0,"lost":0}}},
+        {"verses":["6:19","6:19"],"why":"the marks and the alignment disagree here; the marks are kept","heard":false,"edits":[],"evidence":{"by":"doubt","run":4,"median":0.14,"score":0.15}},
+        {"verses":["6:22","6:22"],"why":"the marks and the alignment disagree here; the marks are kept","heard":false,"edits":[],"evidence":{"by":"doubt","run":2,"median":0.45,"score":0.09}}
+      ]
+    },
+    "Nasso-5.mp3": {
+      "repairs": [
+        {"verses":["7:11","7:17"],"why":"marks standing one word out","heard":false,"edits":[{"op":"delete","at":143},{"op":"insert","before":206,"t":205.01}],"evidence":{"by":"alignment","moved":63,"gain":40.18,"score":0.15,"breath":{"gained":6,"lost":0}}},
+        {"verses":["7:18","7:18"],"heard":false,"edits":[],"why":"two marks 40 ms apart: two words sung as one, or a double mark; the marks are kept","evidence":{"by":"check","kind":"short","gap":0.04}}
+      ]
+    },
+    "Nasso-6.mp3": {
+      "repairs": [
+        {"verses":["7:54","7:55"],"why":"a mark that is no word","heard":false,"edits":[{"op":"delete","at":140}],"evidence":{"by":"count","moved":0,"gain":0,"score":0.05,"breath":{"gained":0,"lost":0}}},
+        {"verses":["7:59","7:60"],"why":"a mark that is no word","heard":false,"edits":[{"op":"delete","at":199}],"evidence":{"by":"count","moved":0,"gain":0,"score":0.22,"breath":{"gained":0,"lost":0}}}
+      ]
+    },
+    "Behaalotcha-5.mp3": {
+      "repairs": [
+        {"verses":["10:19","10:20"],"why":"a mark that is no word","heard":false,"edits":[{"op":"delete","at":84}],"evidence":{"by":"count","moved":0,"gain":0,"score":0.28,"breath":{"gained":0,"lost":0}}},
+        {"verses":["10:23","10:24"],"why":"a mark that is no word","heard":false,"edits":[{"op":"delete","at":121}],"evidence":{"by":"count","moved":0,"gain":0,"score":0.14,"breath":{"gained":0,"lost":0}}}
+      ]
+    },
+    "Shlach-4.mp3": {
+      "repairs": [
+        {"verses":["14:30","14:30"],"heard":false,"edits":[],"why":"two marks 60 ms apart: two words sung as one, or a double mark; the marks are kept","evidence":{"by":"check","kind":"short","gap":0.06}}
+      ]
+    },
+    "Korach-6.mp3": {
+      "repairs": [
+        {"verses":["17:28","18:1"],"why":"a double or misplaced mark, and a word nearby with none","heard":false,"edits":[{"op":"delete","at":51},{"op":"insert","before":48,"t":47.58}],"evidence":{"by":"doubtful mark","moved":4,"gain":2.14,"score":0.16,"breath":{"gained":0,"lost":0}}},
+        {"verses":["18:19","18:19"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":4,"gain":2.61,"score":0.19,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":366},{"op":"insert","before":363,"t":365.83}]}
+      ]
+    },
+    "Matot-6.mp3": {
+      "repairs": [
+        {"verses":["32:7","32:7"],"heard":false,"edits":[],"why":"two marks 70 ms apart: two words sung as one, or a double mark; the marks are kept","evidence":{"by":"check","kind":"short","gap":0.07}},
+        {"verses":["32:14","32:14"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":5,"gain":2.59,"score":0.05,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":190},{"op":"insert","before":195,"t":178.89}]}
+      ]
+    },
+    "Eikev-3.mp3": {
+      "repairs": [
+        {"verses":["9:6","9:6"],"why":"a double or misplaced mark, and a word nearby with none","heard":false,"edits":[{"op":"delete","at":66},{"op":"insert","before":67,"t":104.2}],"evidence":{"by":"doubtful mark","moved":1,"gain":1,"score":0.24,"breath":{"gained":0,"lost":0}}}
+      ]
+    },
+    "Vayeilech-7.mp3": {
+      "repairs": [
+        {"verses":["31:27","31:27"],"heard":false,"edits":[],"why":"two marks 60 ms apart: two words sung as one, or a double mark; the marks are kept","evidence":{"by":"check","kind":"short","gap":0.06}},
+        {"verses":["31:28","31:28"],"why":"the alignment hears these marks one word out; the marks are kept","heard":false,"edits":[],"evidence":{"by":"maybe","moved":4,"gain":2.75,"score":0.13,"breath":{"gained":0,"lost":0}},"maybe":[{"op":"delete","at":60},{"op":"insert","before":57,"t":76.02}]}
+      ]
+    }
+  }
+}
