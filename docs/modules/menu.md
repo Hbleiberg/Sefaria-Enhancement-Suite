@@ -55,7 +55,9 @@ or the focus moving to Sefaria's page closes it. Escape puts the focus back on t
   packaged file that is not web-accessible, and nothing in SES is, so the first time a list
   opens the module sends `ses:ui-css` and the background answers with the file's text, which
   goes into the shadow root as a `<style>`. `ui.css` sets its tokens on `:root, :host`, and its
-  popup rules are under `.popup`, so one sheet serves both places.
+  popup rules are under `.popup`, so one sheet serves both places. Under `.popup` a row of
+  choices stretches to fill its row and its dividers are 1 px gaps with the control's background
+  showing through, so a row that wraps has a line between its rows and none at its edge.
 - Light, and dark while SES's dark mode is on for the page (`.ui-dark`, from `ctx.isDark()`
   and the `theme` event). It does not follow the device by itself: the page it sits on does
   not either.

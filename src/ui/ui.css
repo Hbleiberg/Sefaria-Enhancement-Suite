@@ -149,7 +149,11 @@ input[type="range"] { accent-color: var(--ui-accent); }
 .popup .field > .row:has(.switch) { flex-wrap: nowrap; justify-content: space-between; }
 .popup .small, .popup .note { font-size: .82em; }
 .popup .note:empty { min-block-size: 0; }
-.popup .seg label { flex: 1 1 auto; padding-inline: 10px; text-align: center; }
+/* Here the choices stretch to fill each row, so the dividers are the gaps between them, across
+   and down, with the control's own background showing through: a row that wraps has no line
+   at its edge and one between its rows. */
+.popup .seg { gap: 1px; background: var(--ui-border); }
+.popup .seg label { flex: 1 1 auto; padding-inline: 10px; text-align: center; border-inline-end: 0; }
 .popup input[type="range"] { flex: 1 1 120px; min-inline-size: 0; }
 .popup .btn { padding-block: 5px; padding-inline: 12px; }
 .popup .ngrid { grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -214,6 +218,7 @@ body.options { padding-block-end: 48px; }
   .switch .track { border: 1px solid CanvasText; }
   .switch input:checked + .track { background: Highlight; }
   .seg label:has(input:checked) { background: Highlight; color: HighlightText; }
+  .popup .seg { background: CanvasText; }
   .popup .tab[aria-selected="true"] { border-block-end-color: Highlight; }
   .popup .tab .dot { background: CanvasText; }
 }

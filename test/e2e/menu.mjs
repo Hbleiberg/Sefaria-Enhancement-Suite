@@ -489,6 +489,36 @@ async function settingsInTabs(s, t, page) {
   const extra = await page.evaluate(() => !!document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-chant-shortcut]'));
   t.check('Listen: how the word is shown, the pause, the speed, "Keep going" and "Follow along"; the shortcut line stays on the options page',
     !!v.drop && listen.every(k => v.drop.seen.includes(k)) && !extra, { seen: v.drop && v.drop.seen, extra });
+  /* A row of choices that wraps: its dividers are between the choices, never at the control's edge. */
+  const segs = await page.evaluate(() => {
+    const root = document.querySelector('div[data-ses="menu"]').shadowRoot;
+    return [...root.querySelectorAll('.tabpanel:not([hidden]) .seg')].map(seg => {
+      const cs = getComputedStyle(seg), box = seg.getBoundingClientRect();
+      const inner = { l: box.left + parseFloat(cs.borderLeftWidth), r: box.right - parseFloat(cs.borderRightWidth), t: box.top + parseFloat(cs.borderTopWidth), b: box.bottom - parseFloat(cs.borderBottomWidth) };
+      const rows = [];
+      for (const label of seg.querySelectorAll('label')) {
+        const r = label.getBoundingClientRect(), ls = getComputedStyle(label);
+        const own = ['Left', 'Right', 'Top', 'Bottom'].reduce((n, side) => n + parseFloat(ls['border' + side + 'Width']), 0);
+        let row = rows.find(x => Math.abs(x.t - r.top) < 1);
+        if (!row) rows.push(row = { t: r.top, b: r.bottom, boxes: [] });
+        row.boxes.push({ l: r.left, r: r.right, own });
+      }
+      rows.sort((a, b) => a.t - b.t);
+      const near = (a, b) => Math.abs(a - b) <= 0.6;
+      let ok = near(rows[0].t, inner.t) && near(rows[rows.length - 1].b, inner.b);
+      rows.forEach((row, i) => {
+        row.boxes.sort((a, b) => a.l - b.l);
+        if (!near(row.boxes[0].l, inner.l) || !near(row.boxes[row.boxes.length - 1].r, inner.r)) ok = false;
+        row.boxes.forEach((b, j) => { if (b.own !== 0 || (j && !near(b.l - row.boxes[j - 1].r, 1))) ok = false; });
+        if (i && !near(row.t - rows[i - 1].b, 1)) ok = false;
+      });
+      const first = seg.querySelector('input');
+      return { key: first && first.getAttribute('data-key'), rows: rows.map(x => x.boxes.length), ok };
+    });
+  });
+  const pause = segs.find(x => /loopPause/.test(x.key || ''));
+  t.check('a row of choices that wraps has a line between its choices and its rows, and none at the control\'s edge',
+    segs.length >= 2 && segs.every(x => x.ok) && !!pause && pause.rows.length >= 2, segs);
   const slider = await page.evaluate(() => { const r = document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-key="opt.chant.speed"]').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
   await page.mouse.click(slider.x + slider.w * 0.85, slider.y + slider.h / 2);
   await sleep(400);
