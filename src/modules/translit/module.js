@@ -18,6 +18,7 @@
   var timer = 0;
   var unsubscribe = null;
   var last = '';           // style and name the attributes were made with
+  var lastSize = '';       // the size the style rule was written with
 
   function css(opts) {
     var size = SIZES[opts.size] || SIZES.medium;
@@ -45,12 +46,18 @@
     if (!marked.has(el)) return;
     marked.delete(el);
     el.removeAttribute(ATTR);
+    SES.sefariaLayout.changed();
   }
 
   function put(el, value) {
     if (!value) { clear(el); return; }
     marked.add(el);
-    if (el.getAttribute(ATTR) !== value) el.setAttribute(ATTR, value);
+    /* A line that is new or reads differently changes how tall its verse is. Writing the
+       same line again does not, and must not ask Sefaria to measure (layout.js). */
+    if (el.getAttribute(ATTR) !== value) {
+      el.setAttribute(ATTR, value);
+      SES.sefariaLayout.changed();
+    }
   }
 
   /* One step of one block: read it, or transliterate its next piece, or write the result. */
@@ -114,6 +121,7 @@
       marked = new Set();
       jobs = new Map();
       last = ctx.opts.style + '|' + ctx.opts.name;
+      lastSize = ctx.opts.size;
       ctx.styles.set(STYLE_ID, css(ctx.opts));
       unsubscribe = ctx.adapter.subscribe(ctx.guard(function (event) {
         var el = event.block.el;
@@ -131,6 +139,10 @@
     /* The size only changes the style rule; the style or the name means every line again. */
     update: function (opts, ctx) {
       ctx.styles.set(STYLE_ID, css(opts));
+      if (opts.size !== lastSize) {
+        lastSize = opts.size;
+        if (marked.size) SES.sefariaLayout.changed();
+      }
       var now = opts.style + '|' + opts.name;
       if (now === last) return;
       last = now;
@@ -142,7 +154,10 @@
       unsubscribe = null;
       if (timer) g.clearTimeout(timer);
       timer = 0;
-      if (marked) marked.forEach(function (el) { el.removeAttribute(ATTR); });
+      if (marked && marked.size) {
+        marked.forEach(function (el) { el.removeAttribute(ATTR); });
+        SES.sefariaLayout.changed();
+      }
       known = marked = jobs = null;
       engine = null;
       SES.styles.remove(STYLE_ID);

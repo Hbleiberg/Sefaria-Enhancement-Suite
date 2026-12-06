@@ -19,7 +19,7 @@ to Sefaria. Each tool is a module that is off until someone switches it on.
 | Touching… | Read first |
 |---|---|
 | The namespace, load order, registry, settings, messages, the build | `docs/architecture.md` |
-| Any selector, the MutationObserver, text blocks, what Sefaria re-renders | `docs/sefaria-adapter.md` |
+| Any selector, the MutationObserver, text blocks, what Sefaria re-renders, anything that changes how tall Sefaria's text is (`src/sefaria/layout.js`) | `docs/sefaria-adapter.md` |
 | A module (`src/modules/<id>/`) | `docs/modules/<id>.md` |
 | The chant timing table (`data/pockettorah/`, `scripts/build-chant-data.mjs`, `scripts/chant-sources/`), its repairs and the audit (`scripts/audit/`) | `docs/modules/chant.md` → *The timing table*, *The audit* |
 | A build flag or the flagged recording source (`flags/`, `scripts/lib/flag-traces.mjs`, `test/e2e/chant-flagged.mjs`) | `flags/totaltorah/README.md`, `docs/architecture.md` → *The build* → *Flags* |
@@ -34,7 +34,7 @@ to Sefaria. Each tool is a module that is off until someone switches it on.
 1. **With every module off, the page is exactly what Sefaria rendered** — no element, attribute, style, listener or observer of ours (the `core` end-to-end suite asserts it; an extension that costs something while off gets uninstalled).
 2. **SES never swallows Sefaria's click, selection, copy or keyboard handling** — no `preventDefault`, `stopPropagation` or capture-phase listener on the page's events; an SES control lives in SES's own layer, never inside Sefaria's markup.
 3. **SES never writes to Sefaria's cookies, `localStorage` or `sessionStorage`, and never reads them to decide anything** — settings live in the extension's own storage; what the page shows is read from the DOM.
-4. **Sefaria's DOM is read, not rewritten** — decoration is CSS and Custom Highlight ranges; where a feature must mark an element it sets one `data-ses-*` attribute and removes it on teardown (React replaces what it does not recognize, and a wrapped text node breaks its next render).
+4. **Sefaria's DOM is read, not rewritten** — decoration is CSS and Custom Highlight ranges; where a feature must mark an element it sets one `data-ses-*` attribute and removes it on teardown (React replaces what it does not recognize, and a wrapped text node breaks its next render). **The only thing SES ever sends the page is one `resize` event from `src/sefaria/layout.js`, after SES itself changed how tall the text is** (Sefaria places its verse numbers by script and measures again only then).
 
 ### Nothing is collected
 5. **No analytics, no accounts, no remote logging, no AI provider** — `SES.warn` writes to the console only.

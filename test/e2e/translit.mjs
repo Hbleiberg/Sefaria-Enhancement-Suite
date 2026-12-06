@@ -31,6 +31,18 @@ const state = page => page.evaluate(([attr, he]) => {
 }, [ATTR, HE]);
 const settled = async page => { await sleep(200); let a = '', b = JSON.stringify((await state(page)).byRef) + (await state(page)).count; while (a !== b) { await sleep(200); a = b; const st = await state(page); b = JSON.stringify(st.byRef) + st.count; } };
 
+/* Where each verse number sits against its verse (0 is beside it), and how many times the page
+   was told that the window had changed size. Sefaria, and the fixture like it, places the
+   numbers by script and measures again only then (src/sefaria/layout.js). */
+const numbersOf = page => page.evaluate(() => ({
+  off: [...document.querySelectorAll('.readerPanelBox:not(.sidebar) .basetext .segment')].map(seg =>
+    Math.round(seg.querySelector('.segmentNumber').getBoundingClientRect().top - seg.getBoundingClientRect().top)),
+  told: window.fixture ? window.fixture.resizes : -1
+}));
+const beside = (n, slack = 1) => n.off.length > 0 && n.off.every(d => Math.abs(d) <= slack);
+/* Longer than layout.js waits before it tells the page. */
+const TOLD = 450;
+
 export default async function translit(s, t, { live }) {
   const page = await s.page('reader.html');
   await until(page, () => document.querySelectorAll('.segment').length >= 5);
@@ -38,6 +50,9 @@ export default async function translit(s, t, { live }) {
   const height0 = await page.evaluate(() => document.querySelector('.basetext .segment').getBoundingClientRect().height);
   let st = await state(page);
   t.check('starts with no line and no pseudo-element', st.count === 0 && (st.content === 'none' || st.content === 'normal'), st);
+  await sleep(TOLD);
+  let nb = await numbersOf(page);
+  t.check('while it is off the page is told nothing', nb.told === 0 && beside(nb), nb);
 
   /* On. */
   await s.setModule('translit', { on: true, style: 'modernIsraeli', size: 'medium', name: 'adonai' });
@@ -50,6 +65,11 @@ export default async function translit(s, t, { live }) {
   t.check('it is drawn as its own left-to-right line, smaller than the Hebrew', st.display === 'block' && st.direction === 'ltr' && /bereshit/.test(st.content) && st.fontSize < st.heSize && st.fontSize > st.heSize * 0.5, st);
   const height1 = await page.evaluate(() => document.querySelector('.basetext .segment').getBoundingClientRect().height);
   t.check('the line takes room under the verse', height1 > height0 + 10, { height0, height1 });
+  await sleep(TOLD);
+  nb = await numbersOf(page);
+  t.check('the verses moved down, and each verse number is beside its verse again', nb.told >= 1 && beside(nb), nb);
+  await sleep(700);
+  t.check('the page is told when the lines go in, and not again while nothing changes', (await numbersOf(page)).told === nb.told, { then: nb.told, now: (await numbersOf(page)).told });
   const kids = await page.evaluate(he => [...document.querySelectorAll(he)].every(el => !el.querySelector('[data-ses], [class^="ses-"]')) && document.querySelectorAll('.segment').length, HE);
   t.check('no element was added to the text', kids === 5, kids);
   await s.shot(page, 'translit-reader');
@@ -76,6 +96,10 @@ export default async function translit(s, t, { live }) {
   await s.setModule('translit', { size: 'small' });
   await until(page, he => parseFloat(getComputedStyle(document.querySelector(he), '::after').fontSize) < parseFloat(getComputedStyle(document.querySelector(he)).fontSize) * 0.6, HE);
   const small = await state(page);
+  const toldSmall = (await numbersOf(page)).told;
+  await sleep(TOLD);
+  nb = await numbersOf(page);
+  t.check('a change of size is a change of height: the numbers follow', nb.told >= toldSmall && nb.told > 1 && beside(nb), nb);
   t.check('the size changes the line and not the reading', large.fontSize > small.fontSize && large.first === small.first && small.first === 'bereshit bara elohim et hashamayim veet haarets', { large: large.fontSize, small: small.fontSize });
   await s.setModule('translit', { size: 'medium' });
 
@@ -215,6 +239,12 @@ export default async function translit(s, t, { live }) {
   await s.setModule('translit', { on: false });
   await until(page, a => document.querySelectorAll('[' + a + ']').length === 0 && !document.querySelector('style[data-ses="translit"]'), ATTR);
   t.check('switching off leaves nothing behind', (await leftovers(page)).length === 0, await leftovers(page));
+  const toldOn = (await numbersOf(page)).told;
+  await sleep(TOLD);
+  nb = await numbersOf(page);
+  t.check('switched off, the verses move back up and the numbers with them', beside(nb) && nb.told >= toldOn, nb);
+  await sleep(700);
+  t.check('and after that the page is told nothing more', (await numbersOf(page)).told === nb.told, { then: nb.told, now: (await numbersOf(page)).told });
   await page.evaluate(() => { window.fixture.state.panels = 1; window.fixture.state.sidebar = false; window.fixture.state.lang = 'bilingual'; window.fixture.state.loaded = 5; window.fixture.render(); });
   const after = (await page.evaluate(() => document.documentElement.outerHTML)).replace(/ style=""/g, '');
   let at = 0;
@@ -227,6 +257,10 @@ export default async function translit(s, t, { live }) {
   const again = await s.page('reader.html');
   await until(again, a => document.querySelectorAll('[' + a + ']').length >= 5, ATTR);
   t.check('a page opened later gets its lines', true);
+  await settled(again);
+  await sleep(TOLD);
+  nb = await numbersOf(again);
+  t.check('on a page opened with it on, the numbers are beside their verses', beside(nb) && nb.told >= 1, nb);
   await again.close();
   await s.setModule('translit', { on: false });
   await page.close();
@@ -241,6 +275,11 @@ export default async function translit(s, t, { live }) {
       const ls = await state(lp);
       t.check(`live ${name}: the Hebrew has its lines and no English block does`, ls.count >= min && ls.onEnglish === 0 && ls.display === 'block', { count: ls.count, first: ls.first });
       if (name === 'reader') t.check('live reader: Genesis 1:1 reads as in the Trainer', ls.byRef['Genesis 1:1'] === 'bereshit bara elohim et hashamayim veet haarets', ls.byRef['Genesis 1:1']);
+      if (name === 'reader') {
+        await sleep(1200);
+        const ln = await numbersOf(lp);
+        t.check('live reader: Sefaria\'s verse numbers are beside their verses', ln.off.length >= 20 && beside(ln, 12), ln.off.slice(0, 8));
+      }
       await s.shot(lp, 'translit-live-' + name);
       await lp.close();
     }

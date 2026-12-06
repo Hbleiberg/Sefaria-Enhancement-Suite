@@ -48,7 +48,10 @@ node test/e2e/run.mjs firefox --live           # also the real site (needs netwo
   `https://voices.sefaria.org/ses-fixture/…`, so the package under test is the shipped one with
   its real host list. `fixture.js` builds Sefaria's element tree and re-renders the way React
   does (`fixture.setVowels`, `setLanguage`, `setLayout`, `setFlow`, `loadMore`, `addPanel`,
-  `openSidebar`) and logs the events Sefaria handles (`fixture.log`).
+  `openSidebar`) and logs the events Sefaria handles (`fixture.log`). Like the live site it
+  places each verse number by script, when it draws and on `resize` only, and counts the
+  `resize` events it was sent (`fixture.resizes`), so a suite can measure that a number is
+  beside its verse and that the page was not told more often than needed.
 - **Sound.** `test/e2e/stand-in.mjs` answers `raw.githubusercontent.com` with a generated tone
   as long as the real recording (lengths come from the shipped table), supports range requests,
   and records what it was sent, so the chant suite can prove that nothing is requested before a

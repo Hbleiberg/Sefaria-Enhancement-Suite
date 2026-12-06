@@ -8,7 +8,7 @@ How SES is put together. The binding rules are in `CLAUDE.md`; this file explain
 manifest/        base.json + one overlay per browser (chrome.json, edge.json, firefox.json)
 src/core/        ns, flags, safe-json, defs, settings, caps, styles, layer, registry, i18n
 src/lib/         pure helpers (no DOM, no extension API), unit-tested in Node
-src/sefaria/     the adapter: every selector, the only MutationObserver
+src/sefaria/     the adapter: every selector, the only MutationObserver, and the one signal SES sends the page (layout.js)
 src/vendor/      third-party libraries, each built into one plain file by scripts/build-vendor.mjs
 src/modules/<id> def.js, module.js, and options.js / background.js where needed
 src/content/     main.js, the content script's entry
@@ -42,7 +42,9 @@ comes after `core/registry.js`.
 
 `core/flags.js` comes right after `core/ns.js` in every list: it holds the build flags
 (`SES.flags`), all off in a default build. The content list also carries `core/layer.js` and
-`core/i18n.js`, for a module that draws controls on the page (chant-along).
+`core/i18n.js`, for a module that draws controls on the page (chant-along), and
+`sefaria/layout.js`, before any `module.js`, for a module that changes how tall the text is
+(`docs/sefaria-adapter.md` → *Verse numbers*).
 
 A vendor file is in none of the five lists: it is large, so the module that needs it asks the
 background to put it into the page (`docs/modules/translit.md`), and the options page names it

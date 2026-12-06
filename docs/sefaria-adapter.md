@@ -72,6 +72,10 @@ body.interface-english[data-active-module="library"]
   margins. The number is on the right in bilingual and Hebrew views and on the left in an
   English-only view; in a narrow column (a phone, or two panels: `narrowColumn`) the margins
   are tighter but the boxes are still there.
+- Both are placed by script, not by the stylesheet: Sefaria measures where the segment is and
+  writes it as an inline `top` (with `display: block`) on each of the two boxes. It does this
+  when it renders and when the window changes size, and at no other time. See *Verse numbers*
+  below.
 
 - The child combinator in the selector matters: in Hebrew-only mode the verse number is a
   `span.contentSpan.he` too.
@@ -139,3 +143,26 @@ The four-letter name is printed in full with its vowels (`יְהֹוָה`; after
 
 The fixtures in `test/fixtures/` reproduce this tree and these handlers by hand and log each
 event, so the suites can prove SES swallowed none.
+
+## Verse numbers
+
+Because Sefaria writes each verse number's place once (above), anything that makes the text
+taller or shorter after that leaves the numbers and the connection dots where the verses used
+to be. A transliteration line under every verse does it on every page, a page loaded with the
+module already on included; a font switched on while the page is open does it wherever its
+lines wrap differently.
+
+`src/sefaria/layout.js` is the remedy. A module that has changed the height of the text calls
+`SES.sefariaLayout.changed()`, and Sefaria is told the one way it listens: a `resize` event on
+the window, at most one in 150 ms and always one after the last change. Sefaria's own code then
+puts the numbers back. A `resize` event sent from an extension's script is handled like a real
+one in both engines.
+
+- It is the only thing SES sends the page (`CLAUDE.md`, *Sefaria keeps working*, rule 4).
+- A module calls it only when a height really changed. Sefaria may redraw verses when it
+  measures; the adapter then reports them `changed`, and a module that answered every redraw
+  with another signal would never stop.
+- Modules that only color or light the text (dark mode, vowel colors, chant-along) never call
+  it.
+- The chant-along verse button listens for `resize` to find its place again, so it follows
+  too.

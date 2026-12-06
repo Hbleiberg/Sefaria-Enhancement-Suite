@@ -79,6 +79,10 @@ One rule in `<style data-ses="translit">`:
   chosen. The academic styles use letters that font may lack; the browser falls back for those.
 - In a side-by-side layout the line sits in the Hebrew column; in a continuous layout each
   verse's line follows the verse, which breaks the paragraph at that point.
+- The line makes its verse taller, and Sefaria does not measure again by itself, so the module
+  calls `SES.sefariaLayout.changed()` whenever a line is written, reads differently or is
+  removed, when the size changes, and when it is switched off (`docs/sefaria-adapter.md` →
+  *Verse numbers*). Writing the same line again does not call it.
 
 ## The library
 

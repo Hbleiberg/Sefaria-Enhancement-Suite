@@ -27,7 +27,9 @@ body { margin: 0; background: var(--lightest-grey); color: var(--theme-text); fo
 .readerPanel.light { background-color: white; }
 .readerPanelBox.sidebar .readerPanel { background-color: var(--lightest-grey); }
 .textColumn { height: 620px; overflow-y: auto; padding: 0 40px; }
-.segment { position: relative; padding: 4px 28px; cursor: pointer; }
+/* A verse number is placed against the text range by the fixture's script, as on the live site. */
+.textRange { position: relative; }
+.segment { padding: 4px 28px; cursor: pointer; }
 .segment:focus-visible { outline: 2px solid var(--sefaria-blue); }
 .segment.highlight { background-color: #F0F7FF; }
 .segmentNumber { position: absolute; inset-inline-start: 0; color: var(--dark-grey); font: 11px system-ui, sans-serif; }

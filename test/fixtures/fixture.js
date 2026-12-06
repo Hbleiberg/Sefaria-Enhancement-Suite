@@ -2,7 +2,9 @@
    element tree and class names the live site uses and re-renders the way React does there:
    the vowels switch replaces a span's children, a language change replaces the spans, scrolling
    appends sections. It also keeps a log of the events Sefaria handles (verse click, copy,
-   Enter, Escape) so a test can prove SES swallowed none of them. */
+   Enter, Escape) so a test can prove SES swallowed none of them. And like the live site it
+   puts each verse number beside its verse by script, when it draws the text and when the window
+   changes size, and at no other time. */
 (function () {
   'use strict';
   var V = window.FIXTURE_VERSES;
@@ -74,16 +76,29 @@
     return box;
   }
 
+  /* Where each verse is, written as its number's `top`. */
+  function placeNumbers() {
+    document.querySelectorAll('.basetext .segment').forEach(function (seg) {
+      var num = seg.querySelector('.segmentNumber');
+      if (!num) return;
+      num.style.top = Math.round(seg.offsetTop) + 'px';
+      num.style.display = 'block';
+    });
+  }
+
   function render() {
     var wrap = document.getElementById('panelWrapBox');
     wrap.textContent = '';
     for (var i = 0; i < state.panels; i++) wrap.appendChild(panel(i));
     if (state.sidebar) wrap.appendChild(sidebar());
+    placeNumbers();
   }
 
   var api = window.fixture = {
     state: state,
     log: log,
+    /* How many times the window was said to have changed size. */
+    resizes: 0,
     render: render,
     /* Like Sefaria's vowels switch: same spans, new children. */
     setVowels: function (mode) {
@@ -93,6 +108,7 @@
         var he = seg.querySelector('p.segmentText > .contentSpan.he');
         if (he && v) he.innerHTML = heHtml(v);
       });
+      placeNumbers();
     },
     /* Like a language change: the spans themselves are replaced. */
     setLanguage: function (lang) {
@@ -104,18 +120,21 @@
           seg.replaceWith(segment(v, V.indexOf(v)));
         });
       });
+      placeNumbers();
     },
     setLayout: function (layout) {
       document.querySelectorAll('.readerPanel').forEach(function (rp) {
         rp.classList.remove('stacked', 'heLeft', 'heRight'); rp.classList.add(layout);
       });
       state.layout = layout;
+      placeNumbers();
     },
     setFlow: function (flow) {
       document.querySelectorAll('.readerPanel').forEach(function (rp) {
         rp.classList.remove('segmented', 'continuous'); rp.classList.add(flow);
       });
       state.flow = flow;
+      placeNumbers();
     },
     setColor: function (color) {
       document.querySelectorAll('.readerPanel').forEach(function (rp) {
@@ -131,6 +150,7 @@
       document.querySelectorAll('.basetext .rangeSpan').forEach(function (span) {
         V.slice(from).forEach(function (v, i) { span.appendChild(segment(v, from + i)); });
       });
+      placeNumbers();
       return true;
     },
     addPanel: function () { state.panels = 2; render(); },
@@ -162,6 +182,8 @@
     var text = String(window.getSelection());
     if (text) log.push('select:' + text.length);
   });
+
+  window.addEventListener('resize', function () { api.resizes++; placeNumbers(); });
 
   render();
 })();

@@ -75,6 +75,7 @@
         "src/sefaria/sheets.js",
         "src/sefaria/fonts.js",
         "src/sefaria/spoken.js",
+        "src/sefaria/layout.js",
         "src/sefaria/adapter.js",
         "src/core/registry.js",
         "src/modules/dark/module.js",
