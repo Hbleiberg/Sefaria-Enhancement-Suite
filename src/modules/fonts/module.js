@@ -15,15 +15,21 @@
   var family = '';
   var onLoaded = null;    // repaint once the page's stylesheets are in
 
+  /* Another font wraps the lines elsewhere, so the verses change height: Sefaria is asked to
+     measure again each time the font on the page changes (src/sefaria/layout.js). */
   function clear() {
+    var had = !!family;
     SES.styles.remove(STYLE_ID);
     if (face) doc.fonts.delete(face);
     face = null;
     family = '';
+    if (had) SES.sefariaLayout.changed();
   }
 
   function paint() {
-    if (family) SES.styles.set(STYLE_ID, SES.sefariaFont.rule(family));
+    if (!family) return;
+    SES.styles.set(STYLE_ID, SES.sefariaFont.rule(family));
+    SES.sefariaLayout.changed();
   }
 
   function ask(id) {

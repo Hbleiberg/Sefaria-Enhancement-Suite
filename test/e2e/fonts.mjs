@@ -2,7 +2,7 @@
    off without a reload, and that only Hebrew text changes. */
 import fs from 'node:fs';
 import path from 'node:path';
-import { until, leftovers, sleep, ROOT } from './lib.mjs';
+import { until, leftovers, sleep, ROOT, verseNumbers, beside, TOLD_MS } from './lib.mjs';
 
 const HE = 'p.segmentText > .contentSpan.he, .sheetItem .he .sourceContentText';
 
@@ -38,6 +38,9 @@ export default async function fonts(s, t, { live }) {
   const before = await page.evaluate(() => document.documentElement.outerHTML);
   const base = await look(page);
   t.check('starts in the page\'s own font', !/SES /.test(base.heFamily) && base.faces.length === 0 && base.rule === '', base);
+  await sleep(TOLD_MS);
+  let nb = await verseNumbers(page);
+  t.check('while it is off the page is told nothing', nb.told === 0 && beside(nb), nb);
 
   /* On, in a tab that was already open (the default font). */
   await s.setModule('fonts', { on: true, font: 'ezra-sil' });
@@ -49,6 +52,27 @@ export default async function fonts(s, t, { live }) {
   t.check('the font is limited to Hebrew characters', /U\+590-5FF/i.test(l.faces[0].range), l.faces[0].range);
   t.check("Sefaria's own font list stays behind the chosen font", /"SES ezra-sil", "Taamey Frank", "Times New Roman", serif/.test(l.rule), l.rule);
   await s.shot(page, 'fonts-ezra');
+
+  /* In a narrow window a wide font wraps the verses onto more lines, so they sit lower. Sefaria
+     places its verse numbers once; it has to be told to measure again. */
+  await s.setViewport(page, 620, 800);
+  await sleep(TOLD_MS);
+  const wide = await verseNumbers(page);
+  await s.setModule('fonts', { on: false });
+  await waitNone(page);
+  await sleep(TOLD_MS);
+  const plain = await verseNumbers(page);
+  t.check('switched off, the verses move back up and each number is beside its verse', plain.tops.join() !== wide.tops.join() && plain.told > wide.told && beside(plain), { before: wide.tops, after: plain.tops, off: plain.off });
+  await s.setModule('fonts', { on: true, font: 'shlomo-stam' });
+  await waitFor(page, 'SES shlomo-stam');
+  await sleep(TOLD_MS);
+  nb = await verseNumbers(page);
+  t.check('a font that wraps the lines elsewhere moves the verses, and each number is beside its verse', nb.tops.join() !== plain.tops.join() && nb.told > plain.told && beside(nb), { before: plain.tops, after: nb.tops, off: nb.off });
+  await sleep(700);
+  t.check('the page is told when the font goes in, and not again while nothing changes', (await verseNumbers(page)).told === nb.told, { then: nb.told, now: (await verseNumbers(page)).told });
+  await s.setViewport(page, 1280, 800);
+  await s.setModule('fonts', { font: 'ezra-sil' });
+  await waitFor(page, 'SES ezra-sil');
 
   /* A variable font replaces it: one face only, with its weight range. */
   await s.setModule('fonts', { font: 'noto-sans-hebrew' });
@@ -220,6 +244,11 @@ export default async function fonts(s, t, { live }) {
       t.check(`live ${name}: the Hebrew text changes to the chosen font, English does not`,
         shows(ll, 'SES shlomo-stam') && (ll.width !== lb.width || ll.height !== lb.height) && ll.enFamily === lb.enFamily, { before: lb, after: ll });
       t.check(`live ${name}: Sefaria's own list was read from the page`, /Taamey Frank/.test(ll.rule) && !/SES .*SES /.test(ll.rule), ll.rule);
+      if (name === 'reader') {
+        await sleep(1200);
+        const ln = await verseNumbers(lp);
+        t.check('live reader: with the font switched on in an open page, Sefaria\'s verse numbers are beside their verses', ln.off.length >= 20 && beside(ln, 12), ln.off.slice(0, 8));
+      }
       await s.shot(lp, 'fonts-live-' + name);
       await lp.close();
     }

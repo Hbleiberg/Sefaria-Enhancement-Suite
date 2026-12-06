@@ -47,6 +47,11 @@ the rule is written again at `DOMContentLoaded` and `load`.
 Everything the font cannot draw falls through to Sefaria's list, exactly as before: Latin
 letters, digits, punctuation, and any Hebrew character the font lacks.
 
+Another font wraps the lines elsewhere, so verses change height, and Sefaria does not measure
+again by itself: each time the font on the page changes (it is applied, the rule is written
+again, or it is removed) the module calls `SES.sefariaLayout.changed()`
+(`docs/sefaria-adapter.md` → *Verse numbers*).
+
 ## Cantillation marks
 
 Six of the bundled fonts have vowels but no cantillation marks (`marks: 'vowels'` in the list;

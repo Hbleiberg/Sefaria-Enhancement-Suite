@@ -1,6 +1,6 @@
 /* Transliteration: the line under each vowelled Hebrew block, its styles, sizes and the name,
    that it follows Sefaria's re-renders, and that it leaves nothing behind. */
-import { until, leftovers, sleep } from './lib.mjs';
+import { until, leftovers, sleep, verseNumbers as numbersOf, beside, TOLD_MS as TOLD } from './lib.mjs';
 
 const ATTR = 'data-ses-translit';
 const HE = 'p.segmentText > .contentSpan.he, .sheetItem .he .sourceContentText';
@@ -30,18 +30,6 @@ const state = page => page.evaluate(([attr, he]) => {
   };
 }, [ATTR, HE]);
 const settled = async page => { await sleep(200); let a = '', b = JSON.stringify((await state(page)).byRef) + (await state(page)).count; while (a !== b) { await sleep(200); a = b; const st = await state(page); b = JSON.stringify(st.byRef) + st.count; } };
-
-/* Where each verse number sits against its verse (0 is beside it), and how many times the page
-   was told that the window had changed size. Sefaria, and the fixture like it, places the
-   numbers by script and measures again only then (src/sefaria/layout.js). */
-const numbersOf = page => page.evaluate(() => ({
-  off: [...document.querySelectorAll('.readerPanelBox:not(.sidebar) .basetext .segment')].map(seg =>
-    Math.round(seg.querySelector('.segmentNumber').getBoundingClientRect().top - seg.getBoundingClientRect().top)),
-  told: window.fixture ? window.fixture.resizes : -1
-}));
-const beside = (n, slack = 1) => n.off.length > 0 && n.off.every(d => Math.abs(d) <= slack);
-/* Longer than layout.js waits before it tells the page. */
-const TOLD = 450;
 
 export default async function translit(s, t, { live }) {
   const page = await s.page('reader.html');

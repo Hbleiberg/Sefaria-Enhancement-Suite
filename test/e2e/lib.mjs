@@ -335,3 +335,19 @@ export function reporter(label) {
     done() { console.log(`${label}: ${passed} passed, ${failed} failed`); return failed; }
   };
 }
+
+/* Where each verse number sits against its verse (0 is beside it), where the verses are, and
+   how many times the fixture was told that the window had changed size. Sefaria, and the
+   fixture like it, places the numbers by script and measures again only on a resize
+   (src/sefaria/layout.js). */
+export const verseNumbers = page => page.evaluate(() => {
+  const segs = [...document.querySelectorAll('.readerPanelBox:not(.sidebar) .basetext .segment')];
+  return {
+    off: segs.map(seg => Math.round(seg.querySelector('.segmentNumber').getBoundingClientRect().top - seg.getBoundingClientRect().top)),
+    tops: segs.map(seg => Math.round(seg.getBoundingClientRect().top)),
+    told: window.fixture ? window.fixture.resizes : -1
+  };
+});
+export const beside = (n, slack = 1) => n.off.length > 0 && n.off.every(d => Math.abs(d) <= slack);
+/* Longer than layout.js waits before it tells the page. */
+export const TOLD_MS = 450;
