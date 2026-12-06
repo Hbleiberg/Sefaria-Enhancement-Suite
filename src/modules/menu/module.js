@@ -164,14 +164,32 @@
     drop.classList.toggle('ui-dark', ctx.isDark());
   }
 
-  function draw(settings) {
-    return SES.quickPanel.render(rows, settings, {
+  /* Another tab, or a folded part opened, is another height: keep the list inside the window. */
+  function refit() {
+    if (layer && openAt && openAt.box && drop && !drop.hidden) placeUnder(drop, openAt.box, null, true);
+  }
+
+  /* Where the settings controls are being drawn (src/ui/ui-common.js). On the page a file
+     window and a color window can open in place. */
+  function panelEnv() {
+    return {
       root: layer.root,
       state: tabState,
+      full: false,
+      dialogs: true,
+      dark: function () { return !!(ctx && ctx.isDark()); },
+      redraw: function () {
+        if (!layer || !openAt || sheet !== true) return Promise.resolve();
+        return SES.settings.load().then(ctx.guard(draw));
+      },
       openOptions: ctx.guard(function () { ask('ses:open-options'); close(false); }),
-      /* Another tab is another height: keep the list inside the window. */
-      changed: ctx.guard(function () { if (openAt && openAt.box && !drop.hidden) placeUnder(drop, openAt.box, null, true); })
-    });
+      changed: ctx.guard(refit)
+    };
+  }
+
+  function draw(settings) {
+    if (!layer) return Promise.resolve();
+    return SES.quickPanel.render(rows, settings, panelEnv()).then(ctx.guard(refit));
   }
 
   /* The popup's stylesheet comes from the background the first time the drop-down opens. */

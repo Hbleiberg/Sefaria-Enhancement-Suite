@@ -62,19 +62,39 @@
     env.redraw();
   }
 
+  /* In Sefaria's page, in one engine, a file and a FontFace belong to the page, and so do
+     the promises they hand back: a callback given to one must return nothing of ours, or the
+     page is refused the look it needs at it. So each is waited for through a promise of our
+     own, and the bytes are copied into an array of our own. */
+  function bytesOf(file) {
+    return new Promise(function (resolve, reject) {
+      file.arrayBuffer().then(function (buf) { resolve(new Uint8Array(new Uint8Array(buf))); }, function () { reject(new Error('unreadable')); });
+    });
+  }
+
+  /* The signature can be right and the font still broken: ask the browser to load it. */
+  function usable(u8) {
+    return new Promise(function (resolve) {
+      try {
+        new g.FontFace('SES trial', u8.buffer.slice(0)).load().then(function () { resolve(true); }, function () { resolve(false); });
+      } catch (e) { resolve(false); }
+    });
+  }
+
   function upload(file, save, env) {
     if (!file) return;
     if (file.size > lib.MAX_BYTES) { note(t('fontsErrBig'), 'error', env); return; }
-    file.arrayBuffer().then(function (buf) {
-      var u8 = new Uint8Array(buf);
+    var name = String(file.name);
+    bytesOf(file).then(function (u8) {
       if (!lib.kind(u8)) throw Object.assign(new Error('bad'), { code: 'bad' });
-      /* The signature is right; make sure the browser can really use it. */
-      return new g.FontFace('SES trial', buf.slice(0)).load().then(function () {
-        return SES.fontStore.add(file.name, u8);
-      }, function () { throw Object.assign(new Error('bad'), { code: 'bad' }); });
+      return usable(u8).then(function (ok) {
+        if (!ok) throw Object.assign(new Error('bad'), { code: 'bad' });
+        return SES.fontStore.add(name, u8);
+      });
     }).then(function (entry) {
       message = { text: t('fontsAdded', [entry.name]), kind: 'ok' };
-      return save({ font: 'user:' + entry.id });
+      /* In a tab, as with the list above it there, choosing a font also switches it on. */
+      return save(env.full ? { font: 'user:' + entry.id } : { on: true, font: 'user:' + entry.id });
     }).then(function () { return refresh(env); }).catch(function (e) {
       var key = { big: 'fontsErrBig', full: 'fontsErrFull', space: 'fontsErrSpace' }[e && e.code] || 'fontsErrBad';
       note(t(key), 'error', env);

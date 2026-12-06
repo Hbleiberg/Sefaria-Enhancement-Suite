@@ -1,20 +1,31 @@
 /* The quick panel: a row of tabs (Look, Read, Listen, More), and under each the modules whose
    def.js names that section: one switch per module (or, for a module that declares `quick`, a
-   row of choices that includes Off; for one that declares `pick`, a list under its switch).
-   More also holds "All options" and the brand line. The toolbar popup draws it, and so does
-   the settings button on Sefaria's page.
+   row of choices that includes Off; for one that declares `pick`, a list under its switch),
+   then the module's short settings, drawn by the same code as the options page
+   (SES.ui.moduleBody). More also holds "Back up settings", "All options" and the brand line.
+   The toolbar popup draws it, and so does the settings button on Sefaria's page.
 
      SES.quickPanel.render(main, settings, env)
-       env.root            the document or shadow root the controls live in
+       env is what ui-common.js describes (root, redraw, full: false, dialogs, dark,
+       openOptions), and also:
        env.state           { tab }: the host keeps it, so the open tab outlives a redraw
-       env.openOptions()   opens the options page
        env.changed()       optional: called when another tab was opened (its height differs) */
 (function (g) {
   'use strict';
   var SES = g.SES;
   var ui = SES.ui, t = SES.i18n.t;
 
-  function renderModule(def, opts, picks) {
+  function renderModule(def, opts, picks, env) {
+    var parts = head(def, opts, picks);
+    /* The option the row above already offers is not drawn a second time. */
+    var body = ui.moduleBody(def, opts, function (patch) { return SES.settings.setModule(def.id, patch); }, env,
+      [def.quick, def.pick].filter(Boolean));
+    if (!body.hidden) parts.push(body);
+    return parts.length === 1 ? parts[0] : ui.el('div', { class: 'mod stack' }, parts);
+  }
+
+  /* The module's own row: [row], [name, choices] or [row, list]. */
+  function head(def, opts, picks) {
     var nameId = ui.nextId('mod-name');
     var text = ui.el('div', {}, [
       ui.el('div', { class: 'name', id: nameId, text: t(def.name) }),
@@ -37,7 +48,7 @@
         if (value !== '') patch[optName] = value;
         SES.settings.setModule(def.id, patch);
       }, 'quick.' + def.id);
-      return ui.el('div', { class: 'mod stack' }, [text, seg]);
+      return [text, seg];
     }
     var sw = ui.makeSwitch(nameId, opts.on, function (on) { SES.settings.setModule(def.id, { on: on }); }, 'on.' + def.id);
     var row = ui.el('div', { class: 'mod' }, [text, sw]);
@@ -48,9 +59,9 @@
         patch[def.pick] = value;
         SES.settings.setModule(def.id, patch);
       }, 'pick.' + def.id);
-      return ui.el('div', { class: 'mod stack' }, [row, select]);
+      return [row, select];
     }
-    return row;
+    return [row];
   }
 
   /* The lists some modules offer (a font list includes fonts stored on this device; a plain
@@ -130,7 +141,7 @@
       list.appendChild(tab);
 
       var panel = ui.el('div', { class: 'tabpanel', role: 'tabpanel', id: 'ses-panel-' + s, 'aria-labelledby': 'ses-tab-' + s });
-      inSection(s).forEach(function (def) { panel.appendChild(renderModule(def, settings[def.id], picks)); });
+      inSection(s).forEach(function (def) { panel.appendChild(renderModule(def, settings[def.id], picks, env)); });
       if (s === 'more') more(panel, sections.length === 1, env);
       panels[s] = panel;
     });
@@ -142,6 +153,12 @@
   /* What More holds besides its modules. */
   function more(panel, alone, env) {
     if (alone) panel.insertBefore(ui.el('p', { class: 'muted small', text: t('uiNoModules') }), panel.firstChild);
+    var backup = ui.el('div', { class: 'body' });
+    SES.backup.draw(backup, env);
+    panel.appendChild(ui.el('div', { class: 'mod stack' }, [
+      ui.el('div', {}, [ui.el('div', { class: 'name', text: t('uiBackupTitle') }), ui.el('div', { class: 'desc', text: t('uiBackupDesc') })]),
+      backup
+    ]));
     var all = ui.el('button', { type: 'button', class: 'btn', text: t('uiMoreOptions'), 'data-key': 'more.options' });
     ui.on(all, 'click', function () { env.openOptions(); });
     panel.appendChild(ui.el('div', { class: 'actions' }, [all]));

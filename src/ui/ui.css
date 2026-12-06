@@ -140,6 +140,23 @@ input[type="range"] { accent-color: var(--ui-accent); }
 .popup .mod.stack { flex-direction: column; align-items: stretch; gap: 6px; }
 .popup .mod.stack > .mod { padding-block: 0; border-block-end: 0; }
 .popup .access { margin: 10px 14px 0; padding: 10px; border: 1px solid var(--ui-danger); border-radius: 8px; display: grid; gap: 8px; }
+/* A module's short settings under its row: the same controls as on the options page. */
+.popup .mod .body { display: grid; gap: 10px; min-inline-size: 0; }
+.popup .mod > .body { margin-block-start: 4px; }
+.popup .field { display: grid; gap: 4px; min-inline-size: 0; }
+.popup .field > .label, .popup .field > .row > .label { font-weight: 600; font-size: .87em; }
+.popup .row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.popup .field > .row:has(.switch) { flex-wrap: nowrap; justify-content: space-between; }
+.popup .small, .popup .note { font-size: .82em; }
+.popup .note:empty { min-block-size: 0; }
+.popup .seg label { flex: 1 1 auto; padding-inline: 10px; text-align: center; }
+.popup input[type="range"] { flex: 1 1 120px; min-inline-size: 0; }
+.popup .btn { padding-block: 5px; padding-inline: 12px; }
+.popup .ngrid { grid-template-columns: 1fr 1fr; gap: 6px; }
+.popup .nitem { gap: 6px; padding-block: 4px; padding-inline: 6px; min-inline-size: 0; }
+.popup .nitem input[type="color"] { inline-size: 28px; block-size: 24px; }
+.popup .nitem .nglyph { font-size: 1.3em; inline-size: 1.2em; }
+.popup .nitem .nname { font-size: .82em; min-inline-size: 0; overflow-wrap: anywhere; }
 .popup .tabpanel > .mod:has(+ .actions) { border-block-end: 1px solid var(--ui-border); }
 .popup .actions { padding-block: 12px; }
 .popup .foot { padding-block: 10px 6px; border-block-start: 1px solid var(--ui-border); }

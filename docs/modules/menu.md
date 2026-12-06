@@ -71,10 +71,23 @@ or the focus moving to Sefaria's page closes it. Escape puts the focus back on t
 
 | Tab | Holds |
 |---|---|
-| Look | dark mode, the Hebrew font |
-| Read | vowel colors, transliteration |
-| Listen | chant-along |
-| More | the "Settings button" switch, "All options", the brand line |
+| Look | Dark mode (Off, On, Follow my device). Hebrew font: its switch, the font list, "Upload your own font". |
+| Read | Vowel colors: Off or one of the three looks, the color scheme, "Change colors" (folded: a color for each vowel, and Reset). Transliteration: its switch, the style list, the size, Adonai or Hashem. |
+| Listen | Chant-along: its switch, how the sung word is shown, the pause between repeats, the speed, "Keep going", "Follow along". |
+| More | The "Settings button" switch, "Back up settings" (Export, Import), "All options", the brand line. |
+
+Under a module's row come its short settings, drawn by `SES.ui.moduleBody` with
+`full: false`: the same code and the same controls as the options page
+(`docs/architecture.md` → the `env` table), less the option the row itself offers. What stays
+on the options page alone: the font list with a sample of each font, removing an uploaded
+font, the sample lines, the longer notes, the shortcut line, the version and the license.
+
+**The one difference between the two places.** In some browsers a toolbar popup closes the
+moment a file window or a color window opens, and what was chosen is lost. So the popup passes
+`dialogs: false`, and there "Upload your own font", "Change colors" and "Import settings" are
+buttons that open the options page at that card (`options.html#mod-fonts`, `#mod-nikud`,
+`#backup`; the page scrolls there and puts the focus on the card's heading). In the list on
+the page (`dialogs: true`) they work in place. "Export settings" works in both.
 
 - A module is listed under the tab its `def.js` names (`section`). A tab with no module this
   browser can run is left out; More is always there.
@@ -108,6 +121,21 @@ focus is in the note ends it, and `intro: false` is stored, so it does not come 
 browser or on any other the settings sync to. It is a `role="status"` box, never a wall: it
 takes no focus, covers nothing of the bar, and hides whenever the button does.
 
+## Settings drawn on Sefaria's page
+
+- **Only a person's action counts.** The list is in an open shadow root, which the page's own
+  scripts can reach. Every control listens through `SES.ui.on`, which there ignores an event a
+  script made: a page cannot switch a tool, change a color, or hand SES a file to load as a
+  font or as settings.
+- **No click is made by script.** A file control is a real `<label>` around the real file
+  input, so the browser opens the file window itself. Export saves through a link that is
+  never attached to the page.
+- **Nothing runs for a reader who never opens the list.** The settings code is loaded with the
+  content script but does nothing until it is asked to draw; no sample font is loaded in the
+  page and no packaged URL is used there.
+- A loaded settings file that says the button is off takes the button and its list off the
+  page: that is what the file says.
+
 ## What it must never do
 
 - Take a press, a key or a selection from Sefaria: every listener is passive and on the
@@ -123,6 +151,16 @@ takes no focus, covers nothing of the bar, and hides whenever the button does.
 `test/e2e/menu.mjs`, on the fixture: a new install shows the button beside the "A" and the
 note; one panel and two; 1280, 924 and 390 px; the Hebrew interface; open and close by mouse
 and by keyboard; the four tabs by mouse and by arrow keys, the dot, the tab remembered for one
-page; a switch pressed in the list changes the page; "All options" opens the options page; light and dark; Sefaria's pop-up arriving and going; more text loading; the side
+page, every tab inside the window at 924 and 390 px; each tab's short settings (a font
+uploaded from the list becomes the page's font; the scheme repaints the page; "Change colors"
+folds and opens, Reset asks; the size changes the lines; the speed by mouse and by key; Export
+saves a file and Import loads it, refuses a wrong one, and can switch the button off); a file
+or a color a script of the page pretends was picked is ignored; a switch pressed in the list
+changes the page; "All options" opens the options page; light and dark; Sefaria's pop-up arriving and going; more text loading; the side
 column; and switched off without a reload, nothing left. With `--live` the same placement
-checks run on sefaria.org, after waiting for Sefaria's pop-up.
+checks run on sefaria.org, after waiting for Sefaria's pop-up. The popup's side (its tabs, its
+three buttons that open the options page at a card, its Export) is in `test/e2e/core.mjs`.
+
+The file window and the color window themselves cannot be opened by a test: the suites hand
+the control a file the way the browser does after a person picks one, and check the color
+grid without the window. Opening them by hand is on the checklist in `docs/release.md`.

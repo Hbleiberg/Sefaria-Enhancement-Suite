@@ -23,7 +23,9 @@
     var titleId = 'title-' + def.id;
     var head = ui.el('div', { class: 'head' }, [
       ui.el('div', {}, [
-        ui.el('h2', { id: titleId, text: t(def.name) }),
+        /* A card opened by its address takes the focus on its heading, and a redraw (which
+           replaces the card) must hand it back: the key is what keepFocus looks for. */
+        ui.el('h2', { id: titleId, text: t(def.name), tabindex: '-1', 'data-key': 'head.' + def.id }),
         ui.el('p', { class: 'muted small', text: t(def.description) })
       ]),
       ui.makeSwitch(titleId, opts.on, function (on) { save({ on: on }); }, 'on.' + def.id)

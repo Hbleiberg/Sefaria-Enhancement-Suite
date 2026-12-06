@@ -11,7 +11,7 @@ chooses: one of seventeen bundled fonts, Sefaria's own, or a font they uploaded.
 | `module.js` | Sefaria's pages | loads the chosen font and writes one style rule |
 | `background.js` | background | answers `ses:font` with a bundled file as base64 |
 | `store.js` | pages, popup, options | uploaded fonts in `storage.local`; `SES.pickers.fonts` |
-| `options.js` | options page | the font list with samples, upload, removal |
+| `options.js` | options page, the Look tab | on the options page the font list with samples, upload, removal; in the tab, under the popup's own font list, the upload alone (from the settings button's list a file window; in the toolbar popup a button to the options page). An upload from a tab also switches the font on, as choosing from the list there does |
 | `src/sefaria/fonts.js` | Sefaria's pages | where Sefaria's Hebrew font comes from (the only selector) |
 | `src/lib/font-lib.js`, `src/lib/bytes.js` | everywhere | pure helpers, unit-tested |
 

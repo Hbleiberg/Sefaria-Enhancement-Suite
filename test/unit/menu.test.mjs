@@ -73,7 +73,9 @@ test('every module names the tab it is listed under, and the settings button is 
 });
 
 test('the settings button never stops, cancels or captures an event of the page', () => {
-  for (const f of ['src/modules/menu/module.js', 'src/sefaria/bars.js', 'src/ui/quick-panel.js', 'src/lib/logo.js']) {
+  const drawn = ['src/modules/menu/module.js', 'src/sefaria/bars.js', 'src/ui/quick-panel.js', 'src/lib/logo.js',
+    'src/ui/ui-common.js', 'src/ui/backup.js', 'src/modules/fonts/options.js', 'src/modules/nikud/options.js', 'src/modules/chant/options.js'];
+  for (const f of drawn) {
     const src = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
     assert.ok(!/preventDefault|stopPropagation|stopImmediatePropagation|returnValue/.test(src), f);
     assert.ok(!/capture\s*:|addEventListener\([^)]*,\s*true\s*\)/.test(src), f);
@@ -87,6 +89,42 @@ test('the settings button never stops, cancels or captures an event of the page'
   /* The bar is measured, never changed: bars.js writes to nothing. */
   const bars = read('src/sefaria/bars.js').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(!/setAttribute|classList|\.style\b|appendChild|\.remove\(|\.before\(|\.after\(|MutationObserver/.test(bars));
+});
+
+test('the settings code that loads on Sefaria\'s page listens only through the trusted gate and does nothing at load', () => {
+  const content = JSON.parse(read('manifest/base.json')).content_scripts[0].js;
+  const popup = read('src/ui/popup.html');
+  for (const f of ['src/ui/backup.js', 'src/modules/fonts/options.js', 'src/modules/nikud/options.js', 'src/modules/chant/options.js']) {
+    assert.ok(content.includes(f), f + ' is not in the content list');
+    assert.ok(popup.includes(f.replace('src/ui/', '').replace('src/modules/', '../modules/')), f + ' is not in popup.html');
+    assert.ok(content.indexOf(f) > content.indexOf('src/ui/ui-common.js') && content.indexOf(f) < content.indexOf('src/ui/quick-panel.js'), f + ' is out of order');
+    const src = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
+    /* Every listener goes through SES.ui.on, which ignores an event a script made. */
+    assert.ok(!/addEventListener\(/.test(src), f + ' adds a listener of its own');
+    /* Nothing of the page or the package is touched when the file loads. */
+    assert.ok(!/DOMContentLoaded/.test(src), f);
+  }
+  /* Transliteration's options code only draws a sample: it stays on the options page. */
+  assert.ok(!content.includes('src/modules/translit/options.js'));
+  assert.ok(!popup.includes('translit/options.js'));
+  /* In the page a font sample would need a packaged URL or document.fonts: both stay behind `full`. */
+  const fonts = read('src/modules/fonts/options.js');
+  assert.ok(fonts.indexOf('if (!env.full) {') !== -1 && fonts.indexOf('if (!env.full) {') < fonts.indexOf('sampleFamily(f.id'));
+  /* The shared helpers have the one listener, behind the gate, and never click an element of a page. */
+  const common = read('src/ui/ui-common.js');
+  assert.equal((common.match(/addEventListener\(/g) || []).length, 1);
+  assert.match(common, /if \(strict && !e\.isTrusted\) return;/);
+});
+
+test('the texts name the four tabs', () => {
+  for (const f of ['store/chrome.md', 'store/edge.md', 'store/firefox.md']) {
+    const text = oneLine(read(f));
+    assert.ok(/four tabs: Look \(dark mode, Hebrew font\), Read \(vowel colors, transliteration\), Listen \(chant-along\) and More/.test(text), f);
+    assert.ok(!/Five tools are listed|showing the five tools|"All options" in the popup opens/.test(text), f);
+    assert.ok(/a toolbar popup can close when a file or color window opens/.test(text), f);
+  }
+  assert.ok(/four tabs, Look, Read, Listen and More/.test(oneLine(read('README.md'))));
+  assert.ok(/No test opens a real file window or a real color window/.test(oneLine(read('docs/release.md'))));
 });
 
 test('the package still exposes nothing to the page', () => {

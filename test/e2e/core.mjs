@@ -136,7 +136,7 @@ export default async function core(s, t) {
   await popup.evaluate(() => { document.documentElement.dir = 'ltr'; });
   await pickTab(popup, 'listen');
   k = await tabs();
-  t.check('a press opens a tab too', k.open[0].startsWith('ses-panel-listen') && k.seen.includes('on.chant') && k.seen.length === 1, k);
+  t.check('a press opens a tab too', k.open[0].startsWith('ses-panel-listen') && k.seen.includes('on.chant') && k.seen.includes('opt.chant.speed') && k.seen.every(x => /chant/.test(x)), k);
   await s.setModule('translit', { on: true });
   await until(popup, () => !!document.querySelector('[data-key="tab.read"] .dot'));
   k = await tabs();
@@ -144,6 +144,58 @@ export default async function core(s, t) {
     k.tabs.map(x => x.dot).join() === 'false,true,false,false' && /Read/.test(k.tabs[1].label || '') && k.tabs[1].label !== k.tabs[1].name &&
     k.tabs[0].label === null && k.open[0].startsWith('ses-panel-listen'), k);
   await s.setModule('translit', { on: false });
+
+  /* A toolbar popup can close when a file or color window opens, so here those three controls
+     are buttons that open the options page at the right card. */
+  const kinds = await popup.evaluate(() => ({
+    pickers: document.querySelectorAll('input[type="file"], input[type="color"]').length,
+    buttons: ['font.upload', 'nikud.colors', 'backup.import'].map(key => {
+      const b = document.querySelector('[data-key="' + key + '"]');
+      return !!b && b.tagName === 'BUTTON' && b.textContent.trim().length > 0 && (b.getAttribute('title') || '').length > 0;
+    }),
+    short: ['opt.nikud.scheme:classroom', 'opt.translit.size:large', 'opt.translit.name:hashem', 'opt.chant.speed', 'opt.chant.cont', 'backup.export']
+      .filter(key => !document.querySelector('[data-key="' + key + '"]'))
+  }));
+  t.check('the popup holds each tool\'s short settings, and no file or color control of its own',
+    kinds.pickers === 0 && kinds.buttons.every(Boolean) && kinds.short.length === 0, kinds);
+  const went = [];
+  for (const [key, tab, anchor] of [['font.upload', 'look', 'mod-fonts'], ['nikud.colors', 'read', 'mod-nikud'], ['backup.import', 'more', 'backup']]) {
+    await pickTab(popup, tab);
+    await popup.click('[data-key="' + key + '"]');
+    let hit = null;
+    for (let i = 0; i < 40 && !hit; i++) {
+      hit = (await s.tabs()).find(x => x.url.endsWith('options.html#' + anchor));
+      if (!hit) await sleep(100);
+    }
+    went.push(!!hit);
+    if (hit) await s.ext(id => new Promise(done => globalThis.chrome.tabs.remove(id, () => done(true))), hit.id);
+    await popup.bringToFront().catch(() => {});   // one driver cannot raise a page of the extension's own
+  }
+  t.check('"Upload your own font", "Change colors" and "Import settings" in the popup each open the options page at their card', went.every(Boolean), went);
+  for (const anchor of ['mod-nikud', 'backup']) {
+    const at = await s.extPage('src/ui/options.html#' + anchor);
+    await until(at, a => { const h = document.querySelector('#' + a + ' h2'); return !!h && document.activeElement === h; }, anchor).catch(() => {});
+    const seen = await at.evaluate(a => {
+      const card = document.getElementById(a), r = card.getBoundingClientRect();
+      const el = document.activeElement;
+      return { focus: el === card.querySelector('h2'), on: el ? el.tagName + ' ' + (el.getAttribute('data-key') || el.id || '') : '', top: Math.round(r.top), inView: r.top >= -2 && r.top < innerHeight };
+    }, anchor);
+    t.check(`the options page opened at #${anchor} shows that card and puts the focus on its heading`, seen.focus && seen.inView, seen);
+    await at.close();
+  }
+  await popup.bringToFront().catch(() => {});   // one driver cannot raise a page of the extension's own
+  await pickTab(popup, 'read');
+  await popup.click('[data-key="opt.translit.size:large"]');
+  await until(popup, () => document.querySelector('[data-key="opt.translit.size:large"]').checked);
+  await sleep(200);
+  const sized = await s.ext(() => globalThis.SES.settings.load().then(x => x.translit));
+  t.check('a short setting changed in the popup is stored, and does not switch the tool on', sized.size === 'large' && sized.on === false, sized);
+  await pickTab(popup, 'more');
+  const saved = await s.savedFile(popup, () => popup.click('[data-key="backup.export"]'));
+  let savedOk = false;
+  try { savedOk = JSON.parse(saved).settings.translit.size === 'large'; } catch { /* reported below */ }
+  t.check('Export settings works in the popup itself', savedOk, saved && saved.slice(0, 120));
+  await s.setModule('translit', { size: 'medium' });
   await pickTab(popup, 'more');
   await popup.click('[data-key="more.options"]');
   let shown = [];

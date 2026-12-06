@@ -145,13 +145,26 @@ function checkModuleLists() {
     need(options, rel('def.js'), 'src/ui/options.html');
     if (has('module.js')) need(content, rel('module.js'), 'manifest/base.json content_scripts');
     if (has('background.js')) need(background, rel('background.js'), 'src/background/sw.js');
-    if (has('options.js')) need(options, rel('options.js'), 'src/ui/options.html');
+    if (has('options.js')) {
+      need(options, rel('options.js'), 'src/ui/options.html');
+      /* The popup and the settings button's list on the page draw the same tabs: a module's
+         settings code is loaded for both, or for neither (it then shows only on the options page). */
+      if (popup.includes(rel('options.js')) !== content.includes(rel('options.js'))) {
+        fail(`${rel('options.js')} must be in both src/ui/popup.html and manifest/base.json content_scripts, or in neither`);
+      }
+    }
     if (has('store.js')) {
       need(content, rel('store.js'), 'manifest/base.json content_scripts');
       need(popup, rel('store.js'), 'src/ui/popup.html');
       need(options, rel('store.js'), 'src/ui/options.html');
     }
   }
+  /* What the tabs are drawn with, wherever they are drawn. */
+  for (const f of ['src/ui/ui-common.js', 'src/ui/backup.js', 'src/ui/quick-panel.js']) {
+    need(content, f, 'manifest/base.json content_scripts');
+    need(popup, f, 'src/ui/popup.html');
+  }
+  for (const f of ['src/ui/ui-common.js', 'src/ui/backup.js']) need(options, f, 'src/ui/options.html');
 }
 
 /* A flag's strings: the same keys in every language, no browser named, and every key its

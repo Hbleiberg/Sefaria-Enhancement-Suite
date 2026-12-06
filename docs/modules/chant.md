@@ -17,7 +17,7 @@ Scope: the reader's main panels, Genesis to Deuteronomy. Not haftarot, sheets or
 | `ui.js` | Sefaria's pages | the player bar and the verse button, inside SES's layer |
 | `provider-pockettorah.js` | Sefaria's pages | finds the recording and timings for a verse |
 | `background.js` | background | reads a timing file out of the package; passes the shortcut on to the tab |
-| `options.js` | options page | speed, the two switches, the shortcut line |
+| `options.js` | options page, the Listen tab | speed and the two switches; on the options page also the shortcut line and the note |
 | `src/lib/chant.js` | everywhere | pure: reference parsing, decoding the table, word-at-time search, the style rules |
 | `src/core/layer.js` | Sefaria's pages | SES's own layer on the page (below) |
 | `data/pockettorah/` | package | the timing table and its license |

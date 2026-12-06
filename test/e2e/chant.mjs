@@ -486,7 +486,8 @@ async function fixtureChecks(s, t, host) {
   const o = await opt.evaluate(() => {
     const card = document.querySelector('[data-mod="chant"]');
     return {
-      keys: [...card.querySelectorAll('[data-key]')].map(e => e.getAttribute('data-key')).filter(k => !/:/.test(k)),
+      /* The controls: the heading carries a key too, so a redraw can hand the focus back to it. */
+      keys: [...card.querySelectorAll('[data-key]')].map(e => e.getAttribute('data-key')).filter(k => !/:/.test(k) && !/^head\./.test(k)),
       segs: [...card.querySelectorAll('legend')].map(l => l.textContent),
       shortcut: card.querySelector('[data-chant-shortcut]').textContent,
       text: card.textContent,

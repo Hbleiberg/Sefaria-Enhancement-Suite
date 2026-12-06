@@ -9,7 +9,7 @@ Ported from the color coding in IvritSuite's Torah Trainer.
 |---|---|---|
 | `def.js` | everywhere | the declaration: `look`, `scheme`, `colors` |
 | `module.js` | Sefaria's pages | turns each vowel-bearing letter into a range in a named highlight |
-| `options.js` | options page | the scheme, the thirteen color pickers, reset, the sample line |
+| `options.js` | options page, the Read tab | the scheme, the thirteen color pickers and reset; on the options page also the sample line. In the tab the colors are folded under "Change colors" (in the toolbar popup that button opens the options page instead) |
 | `src/lib/nikud.js` | everywhere | keying, palettes and the style rules; pure, unit-tested |
 
 ## Keys

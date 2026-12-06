@@ -1,6 +1,11 @@
 /* The settings button: the logo after Sefaria's "A" in each text panel's bar, the list it drops
    down, and the note shown once. docs/modules/menu.md. */
-import { pickTab, until, sleep, leftovers } from './lib.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { pickTab, until, sleep, leftovers, ROOT } from './lib.mjs';
+
+const HE = 'p.segmentText > .contentSpan.he';
 
 /* What the module has drawn, read through its open shadow root, and where Sefaria's bars are. */
 export function view(page) {
@@ -29,6 +34,7 @@ export function view(page) {
         })),
         tab: [...drop.querySelectorAll('[role="tabpanel"]')].filter(e => !e.hidden).map(e => e.id.replace('ses-panel-', '')).join(),
         dark: drop.classList.contains('ui-dark'),
+        spill: drop.scrollWidth - drop.clientWidth,
         bg: getComputedStyle(drop).backgroundColor,
         row: drop.querySelector('.mod') ? getComputedStyle(drop.querySelector('.mod')).display : '',
         brand: [...drop.querySelectorAll('.brandline a')].map(a => a.getAttribute('href')),
@@ -89,6 +95,27 @@ async function openTab(page, name) {
   if (v.drop && v.drop.tab !== name) await pressKey(page, 'tab.' + name);
   return settle(page, x => !!x.drop && x.drop.tab === name);
 }
+/* Hand a file to a file control of the list, the way the browser does when a person picks
+   one in its file window (which no machine can open): the control gets a real change. */
+async function giveFile(page, mark, file) {
+  if (page.setInputFiles) { await page.locator('div[data-ses="menu"] [' + mark + ']').setInputFiles(file); return; }
+  const h = await page.evaluateHandle(m => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[' + m + ']'), mark);
+  await h.asElement().uploadFile(file);
+}
+/* A script of the page's own pretending that a file was picked: SES must not act on it. */
+const fakeFile = (page, mark, name, text) => page.evaluate(([m, n, body]) => {
+  const input = document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[' + m + ']');
+  const dt = new DataTransfer();
+  dt.items.add(new File([body], n));
+  input.files = dt.files;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}, [mark, name, text]);
+const noteOf = (page, mark) => page.evaluate(m => {
+  const n = document.querySelector('div[data-ses="menu"]');
+  const el = n && n.shadowRoot.querySelector('[' + m + ']');
+  return el ? { text: el.textContent, kind: el.className } : null;
+}, mark);
 const log = page => page.evaluate(() => window.fixture.log.slice());
 const inside = (b, v) => b.x >= 0 && b.r <= v.vw + 0.5 && b.y >= 0 && b.b <= v.vh + 0.5;
 
@@ -175,15 +202,18 @@ export default async function menu(s, t, { live } = {}) {
   v = await settle(page, x => !!x.drop && x.drop.tabs[1] && !x.drop.tabs[1].dot);
   t.check('switched off again, the dot goes', !!v.drop && v.drop.tabs.every(x => !x.dot), v.drop && v.drop.tabs);
   v = await openTab(page, 'listen');
-  t.check('Listen holds chant-along', !!v.drop && v.drop.seen.join() === 'on.chant', v.drop && v.drop.seen);
+  t.check('Listen holds chant-along', !!v.drop && v.drop.seen[0] === 'on.chant' && v.drop.seen.every(k => /chant/.test(k)), v.drop && v.drop.seen);
   v = await openTab(page, 'more');
-  t.check('More holds the button\'s own switch, "All options" and the brand line',
-    !!v.drop && v.drop.seen.includes('on.menu') && v.drop.seen.includes('more.options') && !v.drop.seen.includes('on.chant'), v.drop && v.drop.seen);
+  t.check('More holds the button\'s own switch, the backup, "All options" and the brand line',
+    !!v.drop && ['on.menu', 'backup.export', 'backup.import', 'more.options'].every(k => v.drop.seen.includes(k)) && !v.drop.seen.includes('on.chant'), v.drop && v.drop.seen);
   await clickBox(page, v.logos[0]);
   await settle(page, x => !x.drop);
   await clickBox(page, v.logos[0]);
   v = await settle(page, x => !!x.drop);
   t.check('closed and opened again on the same page, the list is on the tab that was open', !!v.drop && v.drop.tab === 'more', v.drop && v.drop.tab);
+  v = await openTab(page, 'look');
+
+  await settingsInTabs(s, t, page);
   v = await openTab(page, 'look');
 
   /* ---- keyboard ---- */
@@ -266,6 +296,12 @@ export default async function menu(s, t, { live } = {}) {
     v = await settle(page, x => !!x.drop);
     t.check(`at ${width} px the button is after the "A" and the list fits the screen`,
       beside(closed) && !!v.drop && v.drop.x >= 0 && v.drop.r <= v.vw + 0.5 && v.drop.b <= v.vh + 0.5, { logos: closed.logos, bars: closed.bars, drop: v.drop });
+    const fits = [];
+    for (const tab of ['read', 'listen', 'more', 'look']) {
+      v = await openTab(page, tab);
+      fits.push({ tab, ok: !!v.drop && v.drop.tab === tab && v.drop.x >= 0 && v.drop.r <= v.vw + 0.5 && v.drop.b <= v.vh + 0.5 && v.drop.spill <= 1, box: v.drop && [v.drop.x, v.drop.r, v.drop.b, v.drop.spill] });
+    }
+    t.check(`at ${width} px every tab fits the screen, with nothing cut off at the side`, fits.every(f => f.ok), fits);
     await page.keyboard.press('Escape');
     await settle(page, x => !x.drop);
   }
@@ -330,6 +366,183 @@ export default async function menu(s, t, { live } = {}) {
   await page.close();
 
   if (live) await liveChecks(s, t);
+}
+
+/* Each tool's short settings, drawn in its tab by the options page's own code. The list is
+   open on Look when this starts. Everything is pressed with the mouse or typed: a control on
+   Sefaria's page acts only on what the browser did for a person. */
+async function settingsInTabs(s, t, page) {
+  const stored = id => s.ext(i => globalThis.SES.settings.load().then(x => x[i]), id);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ses-menu-'));
+  let v = await view(page);
+
+  /* -- Look: upload your own font -- */
+  const lookTab = await page.evaluate(() => {
+    const root = document.querySelector('div[data-ses="menu"]').shadowRoot;
+    const up = root.querySelector('[data-font-file]');
+    return {
+      file: !!up && up.type === 'file' && up.tabIndex === 0 && !!up.closest('label') && up.closest('label').textContent.trim().length > 0,
+      samples: root.querySelectorAll('.fitem, .fsample, .nsample').length,
+      faces: [...document.fonts].filter(f => /SES (sample|trial)/.test(f.family)).length
+    };
+  });
+  t.check('Look: under the font list is "Upload your own font", a named file control; no sample is drawn and no sample font is loaded in the page',
+    lookTab.file && lookTab.samples === 0 && lookTab.faces === 0 && v.drop.seen.includes('pick.fonts') && v.drop.seen.includes('font.upload'), { lookTab, seen: v.drop.seen });
+  const font = path.join(tmp, 'My Class Font.ttf');
+  fs.copyFileSync(path.join(ROOT, 'fonts', 'Solitreo-Regular.ttf'), font);
+  await giveFile(page, 'data-font-file', font);
+  await until(page, () => /My Class Font/.test(document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-font-note]').textContent));
+  await until(page, he => /^["']?SES /.test(getComputedStyle(document.querySelector(he)).fontFamily), HE);
+  let f = await stored('fonts');
+  const picked = await page.evaluate(() => {
+    const sel = document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-key="pick.fonts"]');
+    return { value: sel.value, text: sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : '' };
+  });
+  v = await view(page);
+  t.check('a font uploaded from the list is stored, chosen, switched on, listed by its name, and becomes the page\'s Hebrew font',
+    f.on === true && /^user:[a-z0-9]{8}$/.test(f.font) && picked.value === f.font && picked.text === 'My Class Font' && !!v.drop && v.drop.tab === 'look' && v.drop.tabs[0].dot, { f, picked });
+  const noteBefore = await noteOf(page, 'data-font-note');
+  await fakeFile(page, 'data-font-file', 'evil.ttf', 'not a font');
+  await sleep(500);
+  const count = await s.ext(() => globalThis.SES.fontStore.list().then(l => l.length));
+  const noteAfter = await noteOf(page, 'data-font-note');
+  t.check('a file a script of the page pretends was picked is not taken', count === 1 && noteAfter.text === noteBefore.text && !/error/.test(noteAfter.kind), { count, noteAfter });
+  await s.ext(() => globalThis.SES.settings.setModule('fonts', { on: false, font: globalThis.SES.defs.byId.fonts.SEFARIA })
+    .then(() => globalThis.SES.fontStore.list()).then(l => Promise.all(l.map(e => globalThis.SES.fontStore.remove(e.id)))));
+  await until(page, he => !/^["']?SES /.test(getComputedStyle(document.querySelector(he)).fontFamily), HE);
+
+  /* -- Read: the color scheme, a color for each vowel, the transliteration's size and name -- */
+  v = await openTab(page, 'read');
+  const want = ['opt.nikud.scheme:default', 'opt.nikud.scheme:classroom', 'nikud.colors', 'on.translit', 'pick.translit',
+    'opt.translit.size:small', 'opt.translit.size:large', 'opt.translit.name:adonai', 'opt.translit.name:hashem'];
+  t.check('Read: the color scheme, "Change colors", and the transliteration\'s list, size and name; nothing is offered twice',
+    !!v.drop && want.every(k => v.drop.seen.includes(k)) && !v.drop.seen.some(k => /^opt\.nikud\.(look|color)|^opt\.translit\.style/.test(k)) &&
+    new Set(v.drop.keys).size === v.drop.keys.length, v.drop && v.drop.seen);
+  await pressKey(page, 'quick.nikud:letter');
+  await until(page, () => !!document.querySelector('style[data-ses="nikud"]'));
+  await pressKey(page, 'opt.nikud.scheme:classroom');
+  await until(page, () => /ses-nik-tzere\) \{ color: #c08a00; \}/.test(document.querySelector('style[data-ses="nikud"]').textContent));
+  t.check('the color scheme chosen in the tab repaints the page', (await stored('nikud')).scheme === 'classroom', await stored('nikud'));
+  const grid = () => page.evaluate(() => {
+    const root = document.querySelector('div[data-ses="menu"]').shadowRoot;
+    const fold = root.querySelector('[data-key="nikud.colors"]');
+    const inputs = [...root.querySelectorAll('input[type="color"]')];
+    const reset = root.querySelector('[data-key="nikud.reset"]');
+    return {
+      expanded: fold.getAttribute('aria-expanded'), n: inputs.length, named: inputs.every(i => (i.getAttribute('aria-label') || '').length > 3),
+      keys: inputs.map(i => i.getAttribute('data-key').split(':')[1]), values: inputs.map(i => i.value),
+      resetOff: reset ? reset.getAttribute('aria-disabled') : null, focus: root.activeElement ? root.activeElement.getAttribute('data-key') : null
+    };
+  });
+  let gr = await grid();
+  t.check('the colors start folded away', gr.expanded === 'false' && gr.n === 0, gr);
+  await pressKey(page, 'nikud.colors');
+  await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelectorAll('input[type="color"]').length === 13);
+  gr = await grid();
+  v = await view(page);
+  t.check('"Change colors" opens thirteen named colors, the list stays inside the window, and the focus stays on the button',
+    gr.expanded === 'true' && gr.n === 13 && gr.named && gr.resetOff === 'true' && gr.focus === 'nikud.colors' && !!v.drop && inside(v.drop, v) && v.drop.spill <= 1, { gr, drop: v.drop && [v.drop.y, v.drop.b] });
+  await page.evaluate(() => {
+    const input = document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('input[type="color"]');
+    input.value = '#010203';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await sleep(400);
+  t.check('a color a script of the page sets is not taken', Object.keys((await stored('nikud')).colors).length === 0, (await stored('nikud')).colors);
+  const key = gr.keys[0];
+  await s.setModule('nikud', { colors: { [key]: '#123456' } });
+  await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('input[type="color"]').value === '#123456');
+  gr = await grid();
+  t.check('a color changed elsewhere shows in the open list, and Reset wakes up', gr.values[0] === '#123456' && gr.resetOff !== 'true' && gr.n === 13, gr);
+  await pressKey(page, 'nikud.reset');
+  await until(page, () => !!document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-key="nikud.reset.yes"]'));
+  const asked = { colors: (await stored('nikud')).colors, focus: (await grid()).focus };
+  await pressKey(page, 'nikud.reset.yes');
+  await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('input[type="color"]').value !== '#123456');
+  t.check('Reset asks first, in the list, and then puts the scheme\'s own colors back',
+    asked.colors[key] === '#123456' && asked.focus === 'nikud.reset.yes' && Object.keys((await stored('nikud')).colors).length === 0, asked);
+  await pressKey(page, 'nikud.colors');
+  await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelectorAll('input[type="color"]').length === 0);
+  t.check('and "Change colors" folds them away again', (await grid()).expanded === 'false', await grid());
+  await s.setModule('nikud', { on: false, scheme: 'default', colors: {} });
+
+  await pressKey(page, 'on.translit');
+  await until(page, () => !!document.querySelector('[data-ses-translit]'));
+  const lineSize = () => page.evaluate(he => parseFloat(getComputedStyle(document.querySelector(he), '::after').fontSize), HE);
+  await pressKey(page, 'opt.translit.size:large');
+  await until(page, he => parseFloat(getComputedStyle(document.querySelector(he), '::after').fontSize) > parseFloat(getComputedStyle(document.querySelector(he)).fontSize) * 0.7, HE);
+  const large = await lineSize();
+  await pressKey(page, 'opt.translit.size:small');
+  await until(page, ([he, was]) => parseFloat(getComputedStyle(document.querySelector(he), '::after').fontSize) < was, [HE, large]);
+  const small = await lineSize();
+  await pressKey(page, 'opt.translit.name:hashem');
+  await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-key="opt.translit.name:hashem"]').checked);
+  await sleep(300);
+  const tr = await stored('translit');
+  t.check('the transliteration\'s size and the name chosen in the tab change the page\'s lines', large > small && tr.size === 'small' && tr.name === 'hashem', { large, small, tr });
+  await s.setModule('translit', { on: false, size: 'medium', name: 'adonai' });
+
+  /* -- Listen: how the word is shown, the pause, the speed, the two switches -- */
+  v = await openTab(page, 'listen');
+  const listen = ['on.chant', 'opt.chant.look:highlight', 'opt.chant.loopPause:none', 'opt.chant.loopPause:one', 'opt.chant.speed', 'opt.chant.cont', 'opt.chant.follow'];
+  const extra = await page.evaluate(() => !!document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-chant-shortcut]'));
+  t.check('Listen: how the word is shown, the pause, the speed, "Keep going" and "Follow along"; the shortcut line stays on the options page',
+    !!v.drop && listen.every(k => v.drop.seen.includes(k)) && !extra, { seen: v.drop && v.drop.seen, extra });
+  const slider = await page.evaluate(() => { const r = document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-key="opt.chant.speed"]').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+  await page.mouse.click(slider.x + slider.w * 0.85, slider.y + slider.h / 2);
+  await sleep(400);
+  const fast = (await stored('chant')).speed;
+  await page.keyboard.press('ArrowLeft');
+  await sleep(400);
+  const slower = (await stored('chant')).speed;
+  await pressKey(page, 'opt.chant.cont');
+  await pressKey(page, 'opt.chant.loopPause:one');
+  await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-key="opt.chant.loopPause:one"]').checked);
+  await sleep(300);
+  const ch = await stored('chant');
+  t.check('the speed by mouse and by arrow key, "Keep going" and the pause are stored as they are set',
+    fast > 1 && slower < fast && Math.abs(fast - slower - 0.05) < 0.001 && ch.cont === false && ch.loopPause === 'one' && ch.on === false, { fast, slower, ch });
+  await s.setModule('chant', { speed: 1, cont: true, loopPause: 'none' });
+
+  /* -- More: back up settings -- */
+  v = await openTab(page, 'more');
+  await s.setModule('translit', { size: 'large' });
+  const file = await s.savedFile(page, () => pressKey(page, 'backup.export'));
+  let parsed = null;
+  try { parsed = JSON.parse(file); } catch { /* reported below */ }
+  await until(page, () => /ok/.test(document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-backup-note]').className)).catch(() => {});
+  t.check('More: Export saves the settings to a file from the page, and says so',
+    !!parsed && !!parsed.settings && parsed.settings.translit.size === 'large' && /ok/.test((await noteOf(page, 'data-backup-note')).kind), file && file.slice(0, 160));
+  await s.setModule('translit', { size: 'small' });
+  const other = path.join(tmp, 'other.json');
+  fs.writeFileSync(other, '{"app":"something else","settings":{}}');
+  await giveFile(page, 'data-backup-file', other);
+  await until(page, () => /error/.test(document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-backup-note]').className));
+  t.check('a file that is not a settings file is refused there too', (await stored('translit')).size === 'small', await stored('translit'));
+  await fakeFile(page, 'data-backup-file', 'ses-settings.json', file || '');
+  await sleep(500);
+  t.check('a settings file a script of the page pretends was picked is not loaded',
+    (await stored('translit')).size === 'small' && /error/.test((await noteOf(page, 'data-backup-note')).kind), await stored('translit'));
+  const good = path.join(tmp, 'ses-settings.json');
+  fs.writeFileSync(good, file || '');
+  await giveFile(page, 'data-backup-file', good);
+  await until(page, () => /ok/.test(document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-backup-note]').className));
+  v = await view(page);
+  t.check('Import loads the saved file back, and the list stays open on More',
+    (await stored('translit')).size === 'large' && !!v.drop && v.drop.tab === 'more', { size: (await stored('translit')).size, tab: v.drop && v.drop.tab });
+  /* A file that says the button is off takes the button, and its list, off the page. */
+  if (parsed) { parsed.settings.menu.on = false; parsed.settings.translit.size = 'medium'; }
+  const off = path.join(tmp, 'off.json');
+  fs.writeFileSync(off, JSON.stringify(parsed || {}));
+  await giveFile(page, 'data-backup-file', off);
+  await until(page, () => !document.querySelector('div[data-ses="menu"]'));
+  t.check('a loaded file that switches the button off removes it, and nothing is left', (await leftovers(page)).length === 0, await leftovers(page));
+  await s.setModule('menu', { on: true });
+  v = await settle(page, x => x.logos.length === 1);
+  await clickBox(page, v.logos[0]);
+  await settle(page, x => !!x.drop);
+  fs.rmSync(tmp, { recursive: true, force: true });
 }
 
 /* On the real site: Sefaria's own pop-up first, then the button's place at three widths. */

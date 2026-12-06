@@ -20,8 +20,9 @@ License, version 3.
 | **Transliteration** | See how the Hebrew is read, in Latin letters, under each verse that has vowels. Five styles (Modern Israeli, Ashkenazi, two academic ones, and syllables with the stress marked), three sizes, and Adonai or Hashem for the four-letter name. |
 | **Chant-along** | On a page of the Torah, press play on a verse and hear it chanted while each Hebrew word lights as it is sung. Repeat a verse, change the speed, read on. The recordings are [PocketTorah](https://github.com/rneiss/PocketTorah)'s (© Russel Neiss & Rabbi Charlie Schwartz, CC BY-SA 4.0, Reform melody). |
 
-Every reading tool is off when you install. Use the toolbar button to switch one on, and
-**All options** for its settings. The tools can also be switched from a small button beside
+Every reading tool is off when you install. Use the toolbar button to switch one on: its list
+has four tabs, **Look**, **Read**, **Listen** and **More**, with each tool's short settings, and
+**All options** under More opens the rest. The tools can also be switched from a small button beside
 Sefaria's text settings (the extension's logo, after the "A"), and that button can itself be
 switched off: it is the **Settings button** switch in the same list. Settings sync with your browser account if you use one;
 nothing is sent to anyone else. The one thing the extension fetches is a recording, after you
@@ -60,7 +61,8 @@ After loading, these should all be true:
 3. Switching it off puts the page back.
 4. Clicking a verse still opens Sefaria's sidebar; copying text still adds Sefaria's source line;
    Escape still closes a panel.
-5. Tab reaches every control in the popup and options page, and each shows a focus ring.
+5. Tab reaches every control in the popup and options page, and each shows a focus ring; in
+   the popup, Left and Right move between its four tabs.
 6. With your browser set to Hebrew, the popup and options page are in Hebrew.
 7. Hebrew font: pick a font in the popup and the Hebrew changes while the English does not.
 8. Vowel colors: each letter takes its vowel's color; switch vowels off in Sefaria's own text
@@ -89,4 +91,4 @@ The build copies source files as they are; nothing is minified. The one bundled 
 
 ## Feedback
 
-Use **Send feedback** in the popup, or write to Harrison@IvritSuite.com.
+Use **Send feedback** under More in the popup, or write to Harrison@IvritSuite.com.

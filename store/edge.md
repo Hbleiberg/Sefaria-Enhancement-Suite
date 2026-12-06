@@ -137,7 +137,7 @@ page, so its header is in the picture; do not add Sefaria's logo to any promotio
 2. Dark mode with vowel colors.
 3. Transliteration under each verse (Modern Israeli).
 4. A Torah-scroll font (Shlomo Stam) on a Hebrew-only page.
-5. The popup open over the page, showing the five tools.
+5. The popup open over the page, showing its four tabs.
 6. The options page: the font list or the color pickers.
 7. Chant-along playing a verse of Genesis 1, a word lit and the player bar showing.
 
@@ -159,16 +159,16 @@ Permissions:
 How to test:
 1. No account, sign-in or payment is needed, on Sefaria or in the extension.
 2. Open https://www.sefaria.org/Genesis.1?lang=bi . With the extension just installed every tool is off. The one thing added to the page is a small settings button (the extension's logo) after Sefaria's "A" button at the top of the text, with a note that says what it is; pressing it opens the same list as the toolbar button.
-3. Click the extension's toolbar button. Five tools are listed, and a sixth switch, "Settings button", which takes that button off the page.
-4. Dark mode: choose "On". The open page turns dark at once. Reload: it is dark from the first paint. Choose "Off": the page is as before.
-5. Hebrew font: switch it on and pick a font from the list (for example "Shlomo Stam"). The Hebrew text changes font; the English does not.
-6. Vowel colors: choose "Letter". Each Hebrew letter takes the color of its vowel. "Highlight" and "Underline" show the same colors another way.
-7. Transliteration: switch it on. A line of Latin letters appears under each Hebrew verse. Pick another style in the list and the lines change.
-8. Chant-along: switch it on. A small player bar appears at the bottom of the page. Point at a verse and press the small play button under its number (or press Play in the bar): the verse is chanted and each Hebrew word lights as it is sung. The sound is an MP3 from PocketTorah's public repository on GitHub; nothing is requested before Play is pressed. Alt+Shift+P plays and pauses.
+3. Click the extension's toolbar button. Its list has four tabs: Look (dark mode, Hebrew font), Read (vowel colors, transliteration), Listen (chant-along) and More. A dot on a tab marks a tool that is on. Under More is a switch, "Settings button", which takes that button off the page.
+4. Under Look, Dark mode: choose "On". The open page turns dark at once. Reload: it is dark from the first paint. Choose "Off": the page is as before.
+5. Under Look, Hebrew font: switch it on and pick a font from the list (for example "Shlomo Stam"). The Hebrew text changes font; the English does not.
+6. Under Read, Vowel colors: choose "Letter". Each Hebrew letter takes the color of its vowel. "Highlight" and "Underline" show the same colors another way.
+7. Under Read, Transliteration: switch it on. A line of Latin letters appears under each Hebrew verse. Pick another style in the list and the lines change.
+8. Under Listen, Chant-along: switch it on. A small player bar appears at the bottom of the page. Point at a verse and press the small play button under its number (or press Play in the bar): the verse is chanted and each Hebrew word lights as it is sung. The sound is an MP3 from PocketTorah's public repository on GitHub; nothing is requested before Play is pressed. Alt+Shift+P plays and pauses.
 9. Open Sefaria's own text settings (the "A" button at the top of the text) and switch vowels off: the colors and the transliteration go, because there are no vowels to read. Switch them back on and both return.
 10. Click a verse: Sefaria's sidebar opens as usual. Press Escape: it closes.
 11. Open https://voices.sefaria.org/sheets/333332 : dark mode, fonts, vowel colors and transliteration work on a source sheet too.
-12. "All options" in the popup opens the settings page: the font list with samples and "Upload your own font", a color for each vowel, the transliteration sample, the chant-along speed, and "Back up settings" (export and import a JSON file).
+12. Each tab also holds its tools' short settings: "Upload your own font" under Look; the color scheme, "Change colors" (a color for each vowel) and the transliteration's size under Read; the chant-along speed under Listen; "Back up settings" (export and import a JSON file) under More. From the settings button on the page these work in place. In the toolbar popup, "Upload your own font", "Change colors" and "Import settings" open the settings page instead, because a toolbar popup can close when a file or color window opens. "All options", under More, opens the settings page, which has all of this and the font list with samples, removing an uploaded font and the sample lines.
 13. Switch every tool and "Settings button" off: the page is exactly as it was.
 
 The extension's own pages (the popup and the settings page) are in English and Hebrew and follow

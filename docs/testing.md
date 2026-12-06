@@ -81,7 +81,12 @@ node test/e2e/run.mjs firefox --live           # also the real site (needs netwo
 - **A saved file** is read with `s.savedFile(page, act)`: the text of the file the browser
   saves while `act()` runs. Chromium reports the download; Firefox's driver does not, so that
   browser saves into a folder of the run's own and the folder is watched. The `core` suite uses
-  it for Export, then loads the same file back through Import.
+  it for Export, then loads the same file back through Import; the `menu` suite does the same
+  from the list on the page.
+- **A file window and a color window** cannot be opened by a test. A file is handed to the
+  list's control through the driver (`setInputFiles` in one, `uploadFile` in the other), which
+  gives the control the same change the browser makes after a person picks a file; the color
+  grid is checked without its window. The hand checks for both are in `docs/release.md`.
 - **A suite** is `test/e2e/<name>.mjs` exporting `async function (s, t, { live })`. `run.mjs`
   opens a fresh browser per suite, resets settings, and fails the suite on any page error.
   Screenshots go to `test/e2e/out/` (git-ignored). With `--live`, an error thrown by Sefaria's

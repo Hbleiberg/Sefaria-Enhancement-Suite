@@ -1,5 +1,7 @@
 /* The toolbar popup: the quick panel (src/ui/quick-panel.js), which opens on its first tab,
-   and a prompt to grant site access when it is missing. */
+   and a prompt to grant site access when it is missing. In some browsers a toolbar popup
+   closes the moment a file or color window opens, and what was chosen is lost, so here those
+   controls are buttons that open the options page at the right card (dialogs: false). */
 (function (g) {
   'use strict';
   var SES = g.SES, chrome = g.chrome, doc = g.document;
@@ -8,7 +10,15 @@
   var env = {
     root: doc,
     state: { tab: null },
-    openOptions: function () { chrome.runtime.openOptionsPage(); }
+    full: false,
+    dialogs: false,
+    dark: function () { return !!(g.matchMedia && g.matchMedia('(prefers-color-scheme: dark)').matches); },
+    redraw: function () { return SES.settings.load().then(render); },
+    /* runtime.openOptionsPage takes no place on the page, so a card is opened as a tab. */
+    openOptions: function (anchor) {
+      if (anchor) chrome.tabs.create({ url: chrome.runtime.getURL('src/ui/options.html') + '#' + anchor });
+      else chrome.runtime.openOptionsPage();
+    }
   };
 
   function render(settings) { return SES.quickPanel.render(doc.getElementById('modules'), settings, env); }

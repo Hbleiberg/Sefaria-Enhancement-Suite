@@ -31,10 +31,10 @@ Order is kept by hand in five lists, and the build checks them:
 
 | List | Used by | Holds |
 |---|---|---|
-| `manifest/base.json` → `content_scripts[0].js` | every Sefaria page | core, lib, adapter, each module's `def.js`, then its `store.js` and `module.js`, `content/main.js` last |
+| `manifest/base.json` → `content_scripts[0].js` | every Sefaria page | core, lib, each module's `def.js`, the tabs' code (`ui-common.js`, `backup.js`, the `options.js` of the modules whose settings the tabs show, `quick-panel.js`), adapter, then each module's `store.js` and `module.js`, `content/main.js` last |
 | `src/background/sw.js` → `importScripts(...)` | Chrome, Edge | core, each module's `def.js` and `background.js`, `start.js` last |
 | `manifest/firefox.json` → `background.scripts` | Firefox | the same files as `sw.js`, as paths from the package root |
-| `src/ui/popup.html` | popup | core, each `def.js`, `ui-common.js`, each `store.js`, `quick-panel.js` (the tabs, and under each a switch, a row of choices or a list per module), `popup.js` |
+| `src/ui/popup.html` | popup | core, each `def.js`, `ui-common.js`, each `store.js`, `backup.js`, the same `options.js` files as the content list, `quick-panel.js` (the tabs, and under each a switch, a row of choices or a list per module, then its short settings), `popup.js` |
 | `src/ui/options.html` | options page | core, each `def.js`, `ui-common.js`, `backup.js`, `options.js`, then each module's `store.js` and `options.js` |
 
 A `def.js` comes after `core/defs.js` and before anything that reads settings. A `module.js`
@@ -111,6 +111,21 @@ focus returns to the same control after a redraw (`SES.ui.keepFocus`).
 | `dialogs` | `false` where a file or color window would close the surface it was opened from; the control is then a button that calls `openOptions` |
 | `dark()` | whether the surface is drawn dark right now |
 | `openOptions(anchor)` | opens the options page at `mod-<id>` or `backup` (each card carries that `id`, and the page scrolls to the one in its address) |
+
+Three places draw settings with this one code. The options page passes `full: true`. The
+popup's tabs and the settings button's list pass `full: false` and get the short form: a
+module's `options.js` then leaves out its samples, long notes and lists, and may fold a long
+part away (vowel colors folds its thirteen colors under "Change colors"). The popup also
+passes `dialogs: false`.
+
+An `options.js` is in the popup's list and the content list together, or in neither (the
+build checks it): fonts, vowel colors and chant-along are in both; transliteration's only
+draws a sample, so it stays on the options page. Because the file loads on every Sefaria
+page, it must do nothing when it loads and reach the page only through `env`: no sample font
+(`document.fonts`), no packaged URL, no store listener outside `full`. In Sefaria's page, in
+one engine, a `File` and a `FontFace` belong to the page and so do the promises they return:
+a callback given to one of those promises returns nothing of ours (the font upload waits for
+them through promises of its own).
 
 A control listens through `SES.ui.on(node, type, fn)`, which ignores an event a script made
 whenever the code is running on a page that is not the extension's own. A file control is

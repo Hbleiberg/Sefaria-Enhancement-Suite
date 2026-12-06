@@ -205,14 +205,20 @@ async function openFirefox(opts) {
     /* The driver reports no saved file, so the folder is watched instead. */
     async savedFile(page, act, ms = 8000) {
       const before = new Set(fs.readdirSync(saved));
+      let seenLast = '';
       await act();
       const end = Date.now() + ms;
       for (;;) {
+        /* The browser writes under a name of its own first and renames the file when it is
+           whole: take a file only once it has been seen twice under the same name. */
         const fresh = fs.readdirSync(saved).filter(f => !before.has(f) && !f.endsWith('.part'));
-        if (fresh.length) {
-          const text = fs.readFileSync(path.join(saved, fresh[0]), 'utf8');
-          if (text.length) return text;
+        if (fresh.length && fresh[0] === seenLast) {
+          try {
+            const text = fs.readFileSync(path.join(saved, fresh[0]), 'utf8');
+            if (text.length) return text;
+          } catch { /* renamed meanwhile: look again */ }
         }
+        seenLast = fresh[0] || '';
         if (Date.now() > end) return null;
         await sleep(100);
       }
