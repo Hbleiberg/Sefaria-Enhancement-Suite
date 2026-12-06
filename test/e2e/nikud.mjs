@@ -75,10 +75,10 @@ export default async function nikud(s, t, { live }) {
   t.check('underline: a colored line under each vowel', /ses-nik-a\) \{ text-decoration-line: underline; text-decoration-color: #0099bb;/.test(st.rule) && ul > 100, { ul });
   await s.shot(page, 'nikud-underline');
 
-  /* TaL AM, an override, and a value that is not a color. */
-  await s.setModule('nikud', { look: 'letter', scheme: 'talam' });
+  /* The second scheme, an override, and a value that is not a color. */
+  await s.setModule('nikud', { look: 'letter', scheme: 'classroom' });
   await until(page, () => /#d12a1f/.test(document.querySelector('style[data-ses="nikud"]').textContent));
-  t.check('TaL AM: its own palette', /ses-nik-tzere\) \{ color: #c08a00; \}/.test((await state(page)).rule));
+  t.check('the second scheme: its own palette', /ses-nik-tzere\) \{ color: #c08a00; \}/.test((await state(page)).rule));
   await s.setModule('nikud', { colors: { a: '#123456', e: 'red; } body { display: none', nope: '#ffffff' } });
   await until(page, () => /#123456/.test(document.querySelector('style[data-ses="nikud"]').textContent));
   st = await state(page);
@@ -208,11 +208,11 @@ export default async function nikud(s, t, { live }) {
   t.check('confirming puts the colors back', (await s.ext(() => globalThis.SES.settings.load().then(x => Object.keys(x.nikud.colors).length))) === 0);
   await s.setModule('nikud', { colors: { u: '#00ff00' } });
   await until(opt, () => document.querySelector('[data-key="opt.nikud.color:u"]').value === '#00ff00');
-  await opt.click('[data-key="opt.nikud.scheme:talam"]');
+  await opt.click('[data-key="opt.nikud.scheme:classroom"]');
   await until(page, () => /#d12a1f/.test(document.querySelector('style[data-ses="nikud"]').textContent));
   const sw = await s.ext(() => globalThis.SES.settings.load().then(x => ({ scheme: x.nikud.scheme, n: Object.keys(x.nikud.colors).length })));
   const order = await opt.evaluate(() => [...document.querySelectorAll('[data-mod="nikud"] input[type=color]')].map(i => i.getAttribute('data-key').split(':')[1]).join(','));
-  t.check('changing the scheme shows its own palette and order', sw.scheme === 'talam' && sw.n === 0 && order.startsWith('a,patah,hpatah,hkamatz,tzere,e,'), { sw, order });
+  t.check('changing the scheme shows its own palette and order', sw.scheme === 'classroom' && sw.n === 0 && order.startsWith('a,patah,hpatah,hkamatz,tzere,e,'), { sw, order });
 
   /* Off, without a reload: nothing left. */
   await s.setModule('nikud', { on: false });

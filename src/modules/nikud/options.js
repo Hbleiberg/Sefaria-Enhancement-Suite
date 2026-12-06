@@ -37,7 +37,7 @@
 
     /* Scheme. Changing it shows that scheme's own palette, so the overrides are cleared. */
     var schemeLabel = t('opt_nikud_scheme');
-    var scheme = ui.makeSegmented(schemeLabel, ['default', 'talam'].map(function (v) {
+    var scheme = ui.makeSegmented(schemeLabel, ['default', 'classroom'].map(function (v) {
       return { value: v, label: t('opt_nikud_scheme_' + v) };
     }), opts.scheme, function (value) {
       confirming = false;

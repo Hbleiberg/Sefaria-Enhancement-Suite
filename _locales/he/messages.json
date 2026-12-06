@@ -56,7 +56,7 @@
   "opt_nikud_look_underline": {"message": "קו תחתון"},
   "opt_nikud_scheme": {"message": "ערכת צבעים"},
   "opt_nikud_scheme_default": {"message": "ברירת מחדל"},
-  "opt_nikud_scheme_talam": {"message": "תל-עם"},
+  "opt_nikud_scheme_classroom": {"message": "כיתה"},
   "nikudColorsLabel": {"message": "צבעים"},
   "nikudColorFor": {"message": "צבע עבור $NAME$", "placeholders": {"name": {"content": "$1"}}},
   "nikudReset": {"message": "איפוס הצבעים"},

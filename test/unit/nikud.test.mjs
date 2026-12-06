@@ -82,23 +82,23 @@ test('the four palettes are the Trainer\'s', () => {
   assert.equal(p.default.light.a, '#0099bb');
   assert.equal(p.default.light.sh, '#8833bb');
   assert.equal(p.default.dark.e, '#ee5555');
-  assert.equal(p.talam.light.tzere, '#c08a00');
-  assert.equal(p.talam.dark.sh, '#9aa0ac');
-  for (const scheme of ['default', 'talam']) {
+  assert.equal(p.classroom.light.tzere, '#c08a00');
+  assert.equal(p.classroom.dark.sh, '#9aa0ac');
+  for (const scheme of ['default', 'classroom']) {
     for (const theme of ['light', 'dark']) {
       assert.deepEqual(Object.keys(p[scheme][theme]).sort(), [...N.KEYS].sort(), scheme + ' ' + theme);
       for (const k of N.KEYS) assert.ok(SES.color.isHex6(p[scheme][theme][k]));
     }
     assert.deepEqual([...N.ORDER[scheme]].sort(), [...N.KEYS].sort());
   }
-  assert.equal(N.ORDER.talam.join(','), 'a,patah,hpatah,hkamatz,tzere,e,hsegol,i,vcholam,o,shuruk,u,sh');
+  assert.equal(N.ORDER.classroom.join(','), 'a,patah,hpatah,hkamatz,tzere,e,hsegol,i,vcholam,o,shuruk,u,sh');
 });
 
 test('colors: the scheme for the theme, with valid overrides on top', () => {
   assert.equal(N.colors('default', false, {}).i, '#228833');
   assert.equal(N.colors('default', true, {}).i, '#44cc66');
-  assert.equal(N.colors('talam', false, { i: '#ABCDEF' }).i, '#abcdef');
-  assert.equal(N.colors('talam', true, { i: '#abc' }).i, '#46cc52', 'three digits are not accepted');
+  assert.equal(N.colors('classroom', false, { i: '#ABCDEF' }).i, '#abcdef');
+  assert.equal(N.colors('classroom', true, { i: '#abc' }).i, '#46cc52', 'three digits are not accepted');
   assert.equal(N.colors('nope', false, null).a, '#0099bb');
 });
 
@@ -108,7 +108,7 @@ test('css: one rule per key for the look, and the light palette on paper', () =>
   assert.match(css, /@media screen \{\n::highlight\(ses-nik-a\) \{ color: #33ccee; \}/);
   assert.match(css.slice(css.indexOf('@media print')), /::highlight\(ses-nik-a\) \{ color: #0099bb; \}/);
   assert.match(N.css({ look: 'highlight', scheme: 'default', colors: {} }, false), /ses-nik-e\) \{ background-color: #cc333350; \}/);
-  assert.match(N.css({ look: 'underline', scheme: 'talam', colors: {} }, false),
+  assert.match(N.css({ look: 'underline', scheme: 'classroom', colors: {} }, false),
     /ses-nik-i\) \{ text-decoration-line: underline; text-decoration-color: #2e9c34; text-decoration-thickness: 2px; text-underline-offset: 0\.4em; \}/);
   assert.match(N.css({ look: 'nonsense', scheme: 'default', colors: {} }, false), /\{ color: #0099bb; \}/);
 });

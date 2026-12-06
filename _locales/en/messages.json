@@ -56,7 +56,7 @@
   "opt_nikud_look_underline": {"message": "Underline"},
   "opt_nikud_scheme": {"message": "Color scheme"},
   "opt_nikud_scheme_default": {"message": "Default"},
-  "opt_nikud_scheme_talam": {"message": "TaL AM"},
+  "opt_nikud_scheme_classroom": {"message": "Classroom"},
   "nikudColorsLabel": {"message": "Colors"},
   "nikudColorFor": {"message": "Color for $NAME$", "placeholders": {"name": {"content": "$1"}}},
   "nikudReset": {"message": "Reset colors"},

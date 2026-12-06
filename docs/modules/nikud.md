@@ -69,7 +69,7 @@ Changing the look, the scheme or a color rewrites the style rules only; the rang
 
 ## Palettes
 
-Two schemes, `default` (the Trainer's) and `talam` (the TaL AM vowel poster), each with a light
+Two schemes, `default` (the Trainer's) and `classroom` (a second palette), each with a light
 and a dark set. `colors` holds the reader's overrides by key; an override applies in both
 themes and both schemes, so choosing another scheme clears the overrides (the options code
 saves `{ scheme, colors: {} }`), and Reset asks first.

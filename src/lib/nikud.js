@@ -24,8 +24,8 @@
       dark: { a: '#33ccee', patah: '#33ccee', hpatah: '#33ccee', hkamatz: '#33ccee', e: '#ee5555', hsegol: '#ee5555',
         tzere: '#aaaadd', i: '#44cc66', o: '#ddaa00', vcholam: '#ddaa00', u: '#6688ff', shuruk: '#6688ff', sh: '#bb66ee' }
     },
-    /* The TaL AM curriculum's vowel poster. */
-    talam: {
+    /* A second palette, in colors familiar from classroom vowel charts. */
+    classroom: {
       light: { a: '#d12a1f', patah: '#d12a1f', hpatah: '#d12a1f', hkamatz: '#d12a1f', tzere: '#c08a00', e: '#c08a00',
         hsegol: '#c08a00', i: '#2e9c34', vcholam: '#1f3f8f', o: '#1f3f8f', shuruk: '#d9791b', u: '#d9791b', sh: '#6b6b6b' },
       dark: { a: '#f0625a', patah: '#f0625a', hpatah: '#f0625a', hkamatz: '#f0625a', tzere: '#e6c24c', e: '#e6c24c',
@@ -36,7 +36,7 @@
   /* The order the color pickers are listed in. */
   var ORDER = {
     'default': ['a', 'patah', 'hpatah', 'hkamatz', 'e', 'hsegol', 'tzere', 'i', 'o', 'vcholam', 'u', 'shuruk', 'sh'],
-    talam: ['a', 'patah', 'hpatah', 'hkamatz', 'tzere', 'e', 'hsegol', 'i', 'vcholam', 'o', 'shuruk', 'u', 'sh']
+    classroom: ['a', 'patah', 'hpatah', 'hkamatz', 'tzere', 'e', 'hsegol', 'i', 'vcholam', 'o', 'shuruk', 'u', 'sh']
   };
 
   var EXAMPLE = {
