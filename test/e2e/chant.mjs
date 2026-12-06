@@ -489,12 +489,16 @@ async function fixtureChecks(s, t, host) {
       keys: [...card.querySelectorAll('[data-key]')].map(e => e.getAttribute('data-key')).filter(k => !/:/.test(k)),
       segs: [...card.querySelectorAll('legend')].map(l => l.textContent),
       shortcut: card.querySelector('[data-chant-shortcut]').textContent,
-      text: card.textContent
+      text: card.textContent,
+      accent: getComputedStyle(card.querySelector('[data-key="opt.chant.speed"]')).accentColor,
+      dark: matchMedia('(prefers-color-scheme: dark)').matches
     };
   });
   t.check('options: look, pause, speed and the two switches; no choice of recording in a default build',
     o.keys.join() === 'on.chant,opt.chant.speed,opt.chant.cont,opt.chant.follow' && o.segs.length === 2 && !/Recording\b(?! ©)/.test(o.segs.join()), o);
   t.check('options: the shortcut line and the note on where recordings come from', /shortcut/i.test(o.shortcut) && /GitHub/.test(o.text) && /PocketTorah/.test(o.text), o.shortcut);
+  t.check('options: the speed slider is drawn in the page\'s accent color, not the browser\'s own',
+    o.accent === (o.dark ? 'rgb(224, 168, 50)' : 'rgb(26, 39, 68)'), o.accent);
 }
 
 /* One verse from the real host, on the real site. */

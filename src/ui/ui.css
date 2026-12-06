@@ -72,6 +72,9 @@ button, input, select { font: inherit; color: inherit; }
 .switch input:checked + .track::after { inset-inline-start: 21px; }
 .switch input:focus-visible + .track { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
 
+/* A slider takes the page's accent, like the switches, rather than the browser's own color. */
+input[type="range"] { accent-color: var(--ui-accent); }
+
 /* A row of radio buttons drawn as one segmented control. */
 .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--ui-border); border-radius: 8px; overflow: hidden; padding: 0; margin: 0; min-inline-size: 0; }
 .seg legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
