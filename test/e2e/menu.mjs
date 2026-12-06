@@ -1,6 +1,6 @@
 /* The settings button: the logo after Sefaria's "A" in each text panel's bar, the list it drops
    down, and the note shown once. docs/modules/menu.md. */
-import { until, sleep, leftovers } from './lib.mjs';
+import { pickTab, until, sleep, leftovers } from './lib.mjs';
 
 /* What the module has drawn, read through its open shadow root, and where Sefaria's bars are. */
 export function view(page) {
@@ -21,6 +21,13 @@ export function view(page) {
       drop: drop && !drop.hidden ? {
         ...box(drop),
         keys: [...drop.querySelectorAll('[data-key]')].map(e => e.getAttribute('data-key')),
+        /* The controls that can be seen: those of the open tab. */
+        seen: [...drop.querySelectorAll('[role="tabpanel"] [data-key]')].filter(e => e.getClientRects().length).map(e => e.getAttribute('data-key')),
+        tabs: [...drop.querySelectorAll('[role="tablist"] > [role="tab"]')].map(b => ({
+          key: b.getAttribute('data-key'), name: b.textContent.trim(), selected: b.getAttribute('aria-selected') === 'true',
+          dot: !!b.querySelector('.dot'), label: b.getAttribute('aria-label'), panel: !!drop.querySelector('#' + b.getAttribute('aria-controls'))
+        })),
+        tab: [...drop.querySelectorAll('[role="tabpanel"]')].filter(e => !e.hidden).map(e => e.id.replace('ses-panel-', '')).join(),
         dark: drop.classList.contains('ui-dark'),
         bg: getComputedStyle(drop).backgroundColor,
         row: drop.querySelector('.mod') ? getComputedStyle(drop.querySelector('.mod')).display : '',
@@ -68,13 +75,19 @@ const clickBox = (page, b) => page.mouse.click(...centre(b));
 async function pressKey(page, key) {
   const b = await page.evaluate(k => {
     const el = document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-key="' + k + '"]');
-    if (!el) return null;
+    if (!el || !el.getClientRects().length) return null;
     el.scrollIntoView({ block: 'nearest' });
     const r = el.getBoundingClientRect();
     return { x: r.x, y: r.y, w: r.width, h: r.height };
   }, key);
-  if (!b) throw new Error('no control ' + key);
+  if (!b) throw new Error('no control to be seen: ' + key);
   await clickBox(page, b);
+}
+/* Open one tab of the list (look, read, listen, more) with a real press, unless it is open. */
+async function openTab(page, name) {
+  let v = await settle(page, x => !!x.drop);
+  if (v.drop && v.drop.tab !== name) await pressKey(page, 'tab.' + name);
+  return settle(page, x => !!x.drop && x.drop.tab === name);
 }
 const log = page => page.evaluate(() => window.fixture.log.slice());
 const inside = (b, v) => b.x >= 0 && b.r <= v.vw + 0.5 && b.y >= 0 && b.b <= v.vh + 0.5;
@@ -122,10 +135,14 @@ export default async function menu(s, t, { live } = {}) {
   /* ---- the list ---- */
   await clickBox(page, v.logos[0]);
   v = await settle(page, x => !!x.drop);
-  const want = ['on.fonts', 'on.translit', 'on.chant', 'on.menu', 'menu.options'];
+  const want = ['on.fonts', 'on.translit', 'on.chant', 'on.menu', 'more.options'];
   t.check('a press drops the list down: every module, "All options", the brand line',
     !!v.drop && want.every(k => v.drop.keys.includes(k)) && v.drop.keys.some(k => k.startsWith('quick.dark:')) &&
     v.drop.brand[0] === 'https://ivritsuite.com' && /^mailto:Harrison@IvritSuite\.com/.test(v.drop.brand[1] || '') && v.drop.title.length > 0, v.drop);
+  t.check('it has four named tabs, Look, Read, Listen and More, and opens on Look, showing only that section',
+    !!v.drop && v.drop.tabs.map(x => x.key).join() === 'tab.look,tab.read,tab.listen,tab.more' && v.drop.tabs.every(x => x.name && x.panel) &&
+    v.drop.tab === 'look' && v.drop.tabs[0].selected && v.drop.seen.some(k => k.startsWith('quick.dark:')) && v.drop.seen.includes('on.fonts') &&
+    !v.drop.seen.includes('on.translit') && !v.drop.seen.includes('more.options'), v.drop);
   t.check('the list is drawn with the popup\'s stylesheet, under the button, on the screen',
     !!v.drop && v.drop.row === 'flex' && v.drop.y >= v.logos[0].b && inside(v.drop, v) && v.drop.w <= 340.5, v.drop);
   t.check('the button says it is open, and every control in the list has a name',
@@ -142,6 +159,33 @@ export default async function menu(s, t, { live } = {}) {
   v = await settle(page, x => !!x.drop && !x.drop.dark);
   t.check('and back', !!v.drop && !v.drop.dark && v.theme === 'light' && v.drop.bg === 'rgb(253, 251, 246)', { theme: v.theme, drop: v.drop && v.drop.bg });
 
+  /* ---- the tabs ---- */
+  v = await openTab(page, 'read');
+  t.check('a press on Read shows its section: vowel colors and transliteration, and nothing of Look',
+    !!v.drop && v.drop.tab === 'read' && v.drop.tabs[1].selected && !v.drop.tabs[0].selected && v.drop.seen.includes('on.translit') &&
+    v.drop.seen.some(k => k.startsWith('quick.nikud:')) && !v.drop.seen.includes('on.fonts'), v.drop);
+  t.check('the list is still under the button and on the screen', !!v.drop && v.drop.y >= v.logos[0].b && inside(v.drop, v), v.drop);
+  await pressKey(page, 'on.translit');
+  v = await settle(page, x => !!x.drop && x.drop.tabs[1] && x.drop.tabs[1].dot);
+  const onPage = await until(page, () => !!document.querySelector('[data-ses-translit]')).then(() => true, () => false);
+  t.check('a tool switched on under a tab works on the page, and its tab gets a dot with words for it',
+    onPage && !!v.drop && v.drop.tab === 'read' && v.drop.tabs.map(x => x.dot).join() === 'false,true,false,false' && /Read/.test(v.drop.tabs[1].label || '') &&
+    v.drop.tabs[1].label !== v.drop.tabs[1].name && v.focus === 'on.translit', { onPage, tabs: v.drop && v.drop.tabs, focus: v.focus });
+  await pressKey(page, 'on.translit');
+  v = await settle(page, x => !!x.drop && x.drop.tabs[1] && !x.drop.tabs[1].dot);
+  t.check('switched off again, the dot goes', !!v.drop && v.drop.tabs.every(x => !x.dot), v.drop && v.drop.tabs);
+  v = await openTab(page, 'listen');
+  t.check('Listen holds chant-along', !!v.drop && v.drop.seen.join() === 'on.chant', v.drop && v.drop.seen);
+  v = await openTab(page, 'more');
+  t.check('More holds the button\'s own switch, "All options" and the brand line',
+    !!v.drop && v.drop.seen.includes('on.menu') && v.drop.seen.includes('more.options') && !v.drop.seen.includes('on.chant'), v.drop && v.drop.seen);
+  await clickBox(page, v.logos[0]);
+  await settle(page, x => !x.drop);
+  await clickBox(page, v.logos[0]);
+  v = await settle(page, x => !!x.drop);
+  t.check('closed and opened again on the same page, the list is on the tab that was open', !!v.drop && v.drop.tab === 'more', v.drop && v.drop.tab);
+  v = await openTab(page, 'look');
+
   /* ---- keyboard ---- */
   const before = (await log(page)).filter(x => x === 'escape').length;
   await page.keyboard.press('Escape');
@@ -154,6 +198,22 @@ export default async function menu(s, t, { live } = {}) {
   await page.keyboard.press('Tab');
   v = await view(page);
   t.check('Tab goes from the button into the list', v.focusInList, v.focus);
+  /* One engine stops on the list itself first, because it scrolls. */
+  if (v.focus !== 'tab.look') { await page.keyboard.press('Tab'); v = await view(page); }
+  await page.keyboard.press('ArrowRight');
+  v = await settle(page, x => !!x.drop && x.drop.tab === 'read');
+  t.check('on the row of tabs the Right arrow opens the next one and the focus goes with it',
+    v.focus === 'tab.read' && !!v.drop && v.drop.tab === 'read', { focus: v.focus, tab: v.drop && v.drop.tab });
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  v = await settle(page, x => !!x.drop && x.drop.tab === 'more');
+  t.check('and the Left arrow goes back, round to the last', v.focus === 'tab.more' && !!v.drop && v.drop.tab === 'more', { focus: v.focus, tab: v.drop && v.drop.tab });
+  await page.keyboard.press('Tab');
+  v = await view(page);
+  t.check('Tab goes on from the tabs into the open section', v.focus === 'on.menu', v.focus);
+  await page.keyboard.press('ArrowRight');
+  v = await view(page);
+  t.check('an arrow key pressed anywhere else in the list changes no tab', !!v.drop && v.drop.tab === 'more', v.drop && v.drop.tab);
 
   /* ---- a press elsewhere ---- */
   const verse = await page.evaluate(() => { const r = document.querySelector('.segment[data-ref="Genesis 1:2"] .contentSpan.en').getBoundingClientRect(); return { x: r.x, y: r.y, w: 60, h: r.height }; });
@@ -166,8 +226,8 @@ export default async function menu(s, t, { live } = {}) {
   /* ---- "All options" ---- */
   const tabsBefore = await s.tabs();
   await clickBox(page, v.logos[0]);
-  await settle(page, x => !!x.drop);
-  await pressKey(page, 'menu.options');
+  await openTab(page, 'more');
+  await pressKey(page, 'more.options');
   let tabsAfter = tabsBefore;
   for (let i = 0; i < 40; i++) {
     tabsAfter = await s.tabs();
@@ -234,7 +294,7 @@ export default async function menu(s, t, { live } = {}) {
   v = await settle(page, x => x.logos.length === 1);
   t.check('switched on again: the button is back, and the note is not', beside(v) && !v.intro, { logos: v.logos, intro: v.intro });
   await clickBox(page, v.logos[0]);
-  await settle(page, x => !!x.drop);
+  await openTab(page, 'more');
   await pressKey(page, 'on.menu');
   await until(page, () => !document.querySelector('div[data-ses="menu"]'));
   t.check('switched off from its own list: the button leaves at once', (await leftovers(page)).length === 0, await leftovers(page));
@@ -247,6 +307,9 @@ export default async function menu(s, t, { live } = {}) {
   await sleep(300);
   v = await view(again);
   t.check('on the next page the button is there and the note is not', beside(v) && !v.intro, { logos: v.logos, intro: v.intro });
+  await clickBox(again, v.logos[0]);
+  v = await settle(again, x => !!x.drop);
+  t.check('and its list opens on Look: the open tab is remembered for one page only', !!v.drop && v.drop.tab === 'look', v.drop && v.drop.tab);
   await again.close();
 
   /* ---- a page with no text panel ---- */
@@ -258,7 +321,7 @@ export default async function menu(s, t, { live } = {}) {
 
   /* ---- its switch in the popup and on the options page ---- */
   const popup = await s.extPage('src/ui/popup.html');
-  await until(popup, () => !!document.querySelector('[data-key="on.menu"]'));
+  await pickTab(popup, 'more');
   const opt = await s.optionsPage();
   await until(opt, () => !!document.querySelector('[data-mod="menu"] [data-key="on.menu"]'));
   const sw = [await popup.evaluate(() => document.querySelector('[data-key="on.menu"]').checked), await opt.evaluate(() => document.querySelector('[data-key="on.menu"]').checked)];

@@ -4,6 +4,7 @@
   'use strict';
   g.SES.defs.register({
     id: 'menu',
+    section: 'more',
     name: 'modMenuName',
     description: 'modMenuDesc',
     defaultOn: true,

@@ -146,5 +146,11 @@
   "chantBookNumbers": {"message": "במדבר"},
   "chantBookDeuteronomy": {"message": "דברים"},
   "uiOpensOptions": {"message": "נפתח בדף האפשרויות."},
-  "nikudChangeColors": {"message": "שינוי צבעים"}
+  "nikudChangeColors": {"message": "שינוי צבעים"},
+  "uiTabs": {"message": "חלקים"},
+  "uiTabLook": {"message": "מראה"},
+  "uiTabRead": {"message": "קריאה"},
+  "uiTabListen": {"message": "האזנה"},
+  "uiTabMore": {"message": "עוד"},
+  "uiTabOn": {"message": "$NAME$ (כלי פועל)", "placeholders": {"name": {"content": "$1"}}}
 }

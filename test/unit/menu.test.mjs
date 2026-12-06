@@ -48,6 +48,30 @@ test('the settings button is the only module that starts on', async () => {
   assert.deepEqual(menu.requires, []);
 });
 
+test('every module names the tab it is listed under, and the settings button is under More', async () => {
+  globalThis.document = globalThis.document || {};
+  const stub = { i18n: { t: k => k }, caps: { has: () => true, hasAll: () => true } };
+  for (const k of Object.keys(stub)) SES[k] = SES[k] || stub[k];
+  SES.ui = SES.ui || {};
+  await import('../../src/ui/quick-panel.js');
+  assert.deepEqual(SES.quickPanel.SECTIONS, ['look', 'read', 'listen', 'more']);
+  const ids = fs.readdirSync(new URL('../../src/modules/', import.meta.url));
+  const where = {};
+  for (const id of ids) {
+    const m = /\n\s*section:\s*'([a-z]+)'/.exec(read('src/modules/' + id + '/def.js'));
+    assert.ok(m, id + ' names no section');
+    assert.ok(SES.quickPanel.SECTIONS.includes(m[1]), id + ' names an unknown section: ' + m[1]);
+    where[id] = m[1];
+  }
+  assert.deepEqual(where, { chant: 'listen', dark: 'look', fonts: 'look', menu: 'more', nikud: 'read', translit: 'read' });
+  /* Each tab has a name in both languages, and words for its dot. */
+  for (const lang of ['en', 'he']) {
+    const msgs = JSON.parse(read('_locales/' + lang + '/messages.json'));
+    for (const key of ['uiTabs', 'uiTabLook', 'uiTabRead', 'uiTabListen', 'uiTabMore', 'uiTabOn']) assert.ok(msgs[key] && msgs[key].message, lang + ' ' + key);
+    assert.match(msgs.uiTabOn.message, /\$NAME\$/);
+  }
+});
+
 test('the settings button never stops, cancels or captures an event of the page', () => {
   for (const f of ['src/modules/menu/module.js', 'src/sefaria/bars.js', 'src/ui/quick-panel.js', 'src/lib/logo.js']) {
     const src = read(f).replace(/\/\*[\s\S]*?\*\//g, '');

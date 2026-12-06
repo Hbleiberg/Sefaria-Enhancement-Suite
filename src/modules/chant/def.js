@@ -6,6 +6,7 @@
   var extra = ((SES.flags && SES.flags.chantProviders) || []).map(function (p) { return p.id; });
   SES.defs.register({
     id: 'chant',
+    section: 'listen',
     name: 'modChantName',
     description: 'modChantDesc',
     defaultOn: false,

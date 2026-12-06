@@ -1,6 +1,6 @@
 /* Dark mode: on, off without a reload, follow the device, first paint, sheets, print, and that
    Sefaria's own handlers still run. */
-import { until, leftovers, sleep } from './lib.mjs';
+import { pickTab, until, leftovers, sleep } from './lib.mjs';
 import { measure } from './measure.mjs';
 
 const look = page => page.evaluate(() => {
@@ -77,7 +77,7 @@ export default async function dark(s, t, { live }) {
   await s.setModule('dark', { on: false });
   await until(page, () => !document.documentElement.hasAttribute('data-ses-dark'));
   const popup = await s.extPage('src/ui/popup.html');
-  await until(popup, () => !!document.querySelector('[data-key="quick.dark:on"]'));
+  await pickTab(popup, 'look');
   const labels = await popup.evaluate(() => [...document.querySelectorAll('[data-key^="quick.dark"]')].map(i => i.closest('label').textContent.trim()));
   t.check('the popup offers Off, On and Follow my device', labels.length === 3 && labels.every(Boolean), labels);
   await popup.click('[data-key="quick.dark:on"]');

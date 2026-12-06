@@ -1,6 +1,6 @@
 /* Transliteration: the line under each vowelled Hebrew block, its styles, sizes and the name,
    that it follows Sefaria's re-renders, and that it leaves nothing behind. */
-import { until, leftovers, sleep, verseNumbers as numbersOf, beside, TOLD_MS as TOLD } from './lib.mjs';
+import { pickTab, until, leftovers, sleep, verseNumbers as numbersOf, beside, TOLD_MS as TOLD } from './lib.mjs';
 
 const ATTR = 'data-ses-translit';
 const HE = 'p.segmentText > .contentSpan.he, .sheetItem .he .sourceContentText';
@@ -190,7 +190,7 @@ export default async function translit(s, t, { live }) {
   await s.setModule('translit', { on: false });
   await until(page, a => document.querySelectorAll('[' + a + ']').length === 0, ATTR);
   const popup = await s.extPage('src/ui/popup.html');
-  await until(popup, () => !!document.querySelector('[data-key="pick.translit"]'));
+  await pickTab(popup, 'read');
   const pop = await popup.evaluate(() => {
     const sel = document.querySelector('[data-key="pick.translit"]');
     return { options: [...sel.options].map(o => o.value), labels: [...sel.options].every(o => o.textContent.trim().length > 2), named: !!sel.getAttribute('aria-labelledby'), sw: !!document.querySelector('[data-key="on.translit"]') };

@@ -1,6 +1,6 @@
 /* Vowel colors: the keys of a known verse, the three looks, both schemes, overrides, dark and
    paper palettes, and that the ranges follow Sefaria's re-renders. */
-import { until, leftovers, sleep, coloredPixels } from './lib.mjs';
+import { pickTab, until, leftovers, sleep, coloredPixels } from './lib.mjs';
 
 const KEYS = ['a', 'patah', 'hpatah', 'hkamatz', 'e', 'hsegol', 'tzere', 'i', 'o', 'vcholam', 'u', 'shuruk', 'sh'];
 /* Genesis 1:1, letter by letter, as the Torah Trainer keys it. */
@@ -166,7 +166,7 @@ export default async function nikud(s, t, { live }) {
 
   /* The popup: Off and the three looks. */
   const popup = await s.extPage('src/ui/popup.html');
-  await until(popup, () => !!document.querySelector('[data-key="quick.nikud:letter"]'));
+  await pickTab(popup, 'read');
   const labels = await popup.evaluate(() => [...document.querySelectorAll('[data-key^="quick.nikud"]')].map(i => i.closest('label').textContent.trim()));
   t.check('the popup offers Off, Letter, Highlight and Underline', labels.length === 4 && labels.every(Boolean), labels);
   await popup.click('[data-key="quick.nikud:highlight"]');

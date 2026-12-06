@@ -34,7 +34,7 @@ Order is kept by hand in five lists, and the build checks them:
 | `manifest/base.json` → `content_scripts[0].js` | every Sefaria page | core, lib, adapter, each module's `def.js`, then its `store.js` and `module.js`, `content/main.js` last |
 | `src/background/sw.js` → `importScripts(...)` | Chrome, Edge | core, each module's `def.js` and `background.js`, `start.js` last |
 | `manifest/firefox.json` → `background.scripts` | Firefox | the same files as `sw.js`, as paths from the package root |
-| `src/ui/popup.html` | popup | core, each `def.js`, `ui-common.js`, each `store.js`, `quick-panel.js` (the rows: a switch, a row of choices or a list per module), `popup.js` |
+| `src/ui/popup.html` | popup | core, each `def.js`, `ui-common.js`, each `store.js`, `quick-panel.js` (the tabs, and under each a switch, a row of choices or a list per module), `popup.js` |
 | `src/ui/options.html` | options page | core, each `def.js`, `ui-common.js`, `backup.js`, `options.js`, then each module's `store.js` and `options.js` |
 
 A `def.js` comes after `core/defs.js` and before anything that reads settings. A `module.js`
@@ -62,6 +62,7 @@ SES.defs.register({
   name: 'modDarkName',            // message keys
   description: 'modDarkDesc',
   defaultOn: false,
+  section: 'look',                // the popup's tab: 'look', 'read', 'listen' or 'more'
   requires: [],                   // names in SES.caps
   quick: 'mode',                  // optional: the popup shows Off + this option's values
   options: { mode: { type: 'enum', values: ['on', 'os'], default: 'on' } }
@@ -118,8 +119,10 @@ file window itself and no click is ever made by script. "Back up settings" is
 `SES.backup.draw(container, env)` in `src/ui/backup.js`; its Export goes through
 `SES.ui.download()`, a link that is never attached to any page.
 
-The popup draws a switch per module (`src/ui/quick-panel.js`, which the settings button calls
-too, for its list on the page). Two declarations change that:
+The popup is a row of tabs, Look, Read, Listen and More, and under each the modules whose
+`section` names it (`src/ui/quick-panel.js`, which the settings button calls too, for its list
+on the page; `docs/modules/menu.md` → *The tabs*). A module gets a switch. Two declarations
+change that:
 
 - `quick: '<option>'`: a segmented control of Off plus that enum option's values (dark mode,
   vowel colors). A value whose `valueRequires` capability is missing is left out.

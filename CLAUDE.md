@@ -22,7 +22,7 @@ button, which starts on.
 | The namespace, load order, registry, settings, messages, the build | `docs/architecture.md` |
 | Any selector, the MutationObserver, text blocks, what Sefaria re-renders, the reader bar (`src/sefaria/bars.js`), anything that changes how tall Sefaria's text is (`src/sefaria/layout.js`) | `docs/sefaria-adapter.md` |
 | A module (`src/modules/<id>/`) | `docs/modules/<id>.md` |
-| The popup's rows, its stylesheet or the logo's shapes (`src/ui/quick-panel.js`, `src/ui/ui.css`, `src/lib/logo.js`): the settings button draws all three on Sefaria's page | `docs/modules/menu.md` |
+| The popup's tabs and rows, its stylesheet or the logo's shapes (`src/ui/quick-panel.js`, `src/ui/ui.css`, `src/lib/logo.js`): the settings button draws all three on Sefaria's page | `docs/modules/menu.md` |
 | The chant timing table (`data/pockettorah/`, `scripts/build-chant-data.mjs`, `scripts/chant-sources/`), its repairs and the audit (`scripts/audit/`) | `docs/modules/chant.md` → *The timing table*, *The audit* |
 | A build flag or the flagged recording source (`flags/`, `scripts/lib/flag-traces.mjs`, `test/e2e/chant-flagged.mjs`) | `flags/totaltorah/README.md`, `docs/architecture.md` → *The build* → *Flags* |
 | A vendor file (`src/vendor/`, `scripts/build-vendor.mjs`) | `docs/architecture.md` → *The build*, `docs/modules/translit.md` → *The library* |
@@ -54,7 +54,7 @@ button, which starts on.
 13. **A font ships as its publisher released it, beside its own license file** (rename only, never subset, convert or edit: several are GPL with the font exception or carry a reserved name, and a unit test fails on a font file with no license file or no row).
 
 ### Branding
-14. **The popup footer and the options page say "Powered by IvritSuite" linked to https://ivritsuite.com, with a "Send feedback" `mailto:Harrison@IvritSuite.com` whose subject carries the SES version and the browser** (`SES.ui.brandLine()` is the one copy).
+14. **The popup and the settings button's list (under their More tab) and the options page (in its footer) say "Powered by IvritSuite" linked to https://ivritsuite.com, with a "Send feedback" `mailto:Harrison@IvritSuite.com` whose subject carries the SES version and the browser** (`SES.ui.brandLine()` is the one copy).
 15. **No Sefaria logo, and no icon that resembles it.**
 16. **The options page, the README and all three store listings carry: "Sefaria Enhancement Suite is an independent project. It is not affiliated with, endorsed by, or produced by Sefaria."**
 17. **The product name lives only in `_locales/*/messages.json` (`extName`)** — the store name may have to change, and a name typed anywhere else would survive the change.

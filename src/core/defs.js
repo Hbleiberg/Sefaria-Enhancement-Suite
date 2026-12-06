@@ -2,6 +2,9 @@
    of its name and description, its default state and its options. Declarations are plain data:
    the popup, the options page and the background script load them without the module's code.
 
+   `section` names the tab of the popup the module is listed under: 'look', 'read', 'listen'
+   or 'more' (src/ui/quick-panel.js).
+
    Option types:
      { type: 'enum',     values: [...], default: v }
      { type: 'bool',     default: false }

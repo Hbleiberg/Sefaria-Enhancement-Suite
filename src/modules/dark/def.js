@@ -4,6 +4,7 @@
   'use strict';
   g.SES.defs.register({
     id: 'dark',
+    section: 'look',
     name: 'modDarkName',
     description: 'modDarkDesc',
     defaultOn: false,

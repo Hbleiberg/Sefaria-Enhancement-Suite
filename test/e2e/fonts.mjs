@@ -2,7 +2,7 @@
    off without a reload, and that only Hebrew text changes. */
 import fs from 'node:fs';
 import path from 'node:path';
-import { until, leftovers, sleep, ROOT, verseNumbers, beside, TOLD_MS } from './lib.mjs';
+import { pickTab, until, leftovers, sleep, ROOT, verseNumbers, beside, TOLD_MS } from './lib.mjs';
 
 const HE = 'p.segmentText > .contentSpan.he, .sheetItem .he .sourceContentText';
 
@@ -185,7 +185,7 @@ export default async function fonts(s, t, { live }) {
 
   /* The popup lists it and can switch fonts. */
   const popup = await s.extPage('src/ui/popup.html');
-  await until(popup, () => !!document.querySelector('[data-key="pick.fonts"]'));
+  await pickTab(popup, 'look');
   const p = await popup.evaluate(() => {
     const sel = document.querySelector('[data-key="pick.fonts"]');
     return {

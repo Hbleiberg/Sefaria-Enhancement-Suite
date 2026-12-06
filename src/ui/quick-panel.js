@@ -1,6 +1,14 @@
-/* The quick panel: one switch per module (or, for a module that declares `quick`, a row of
-   choices that includes Off; for one that declares `pick`, a list under its switch). The
-   toolbar popup draws it, and so does the settings button on Sefaria's page. */
+/* The quick panel: a row of tabs (Look, Read, Listen, More), and under each the modules whose
+   def.js names that section: one switch per module (or, for a module that declares `quick`, a
+   row of choices that includes Off; for one that declares `pick`, a list under its switch).
+   More also holds "All options" and the brand line. The toolbar popup draws it, and so does
+   the settings button on Sefaria's page.
+
+     SES.quickPanel.render(main, settings, env)
+       env.root            the document or shadow root the controls live in
+       env.state           { tab }: the host keeps it, so the open tab outlives a redraw
+       env.openOptions()   opens the options page
+       env.changed()       optional: called when another tab was opened (its height differs) */
 (function (g) {
   'use strict';
   var SES = g.SES;
@@ -64,21 +72,81 @@
     });
   }
 
-  /* Draws the rows into `main`. root is where the controls live (the document, or a shadow
-     root), so the focus can be put back after a redraw. Returns a promise. */
-  function render(main, settings, root) {
-    return gather(settings).then(function (picks) { ui.keepFocus(function () { draw(main, settings, picks); }, root); });
+  var SECTIONS = ['look', 'read', 'listen', 'more'];
+  var TAB_NAME = { look: 'uiTabLook', read: 'uiTabRead', listen: 'uiTabListen', more: 'uiTabMore' };
+
+  /* Draws the tabs into `main`. Returns a promise. */
+  function render(main, settings, env) {
+    return gather(settings).then(function (picks) { ui.keepFocus(function () { draw(main, settings, picks, env); }, env.root); });
   }
 
-  function draw(main, settings, picks) {
+  function draw(main, settings, picks, env) {
     main.textContent = '';
     var shown = SES.defs.list.filter(function (def) { return SES.caps.hasAll(def.requires); });
-    if (!shown.length) {
-      main.appendChild(ui.el('p', { class: 'muted small', text: t('uiNoModules') }));
-      return;
+    function inSection(s) { return shown.filter(function (def) { return def.section === s; }); }
+    /* A section with nothing in it is left out; More always has something. */
+    var sections = SECTIONS.filter(function (s) { return s === 'more' || inSection(s).length; });
+    var state = env.state || {};
+    if (sections.indexOf(state.tab) === -1) state.tab = sections[0];
+    var tabs = {}, panels = {};
+
+    function choose(name, focus) {
+      var was = state.tab;
+      state.tab = name;
+      sections.forEach(function (s) {
+        var selected = s === name;
+        tabs[s].setAttribute('aria-selected', selected ? 'true' : 'false');
+        tabs[s].tabIndex = selected ? 0 : -1;
+        panels[s].hidden = !selected;
+      });
+      if (focus) tabs[name].focus();
+      if (was !== name && env.changed) env.changed();
     }
-    shown.forEach(function (def) { main.appendChild(renderModule(def, settings[def.id], picks)); });
+
+    var list = ui.el('div', { class: 'tabs', role: 'tablist', 'aria-label': t('uiTabs') });
+    sections.forEach(function (s) {
+      var name = t(TAB_NAME[s]);
+      /* The dot says a tool in this section is on. The settings button itself does not count:
+         it is always on where its own list is seen. */
+      var lit = s !== 'more' && inSection(s).some(function (def) { return settings[def.id].on; });
+      var tab = ui.el('button', {
+        type: 'button', class: 'tab', role: 'tab', id: 'ses-tab-' + s, 'aria-controls': 'ses-panel-' + s, 'data-key': 'tab.' + s
+      }, [ui.el('span', { text: name }), lit ? ui.el('span', { class: 'dot', 'aria-hidden': 'true' }) : null]);
+      if (lit) {
+        tab.setAttribute('aria-label', t('uiTabOn', [name]));
+        tab.setAttribute('title', t('uiTabOn', [name]));
+      }
+      ui.on(tab, 'click', function () { choose(s, false); });
+      /* Left and Right only: neither scrolls a page, so nothing has to be kept from it. */
+      ui.on(tab, 'keydown', function (e) {
+        var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!step || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        /* Right is the next tab where the row runs left to right, the one before where it
+           runs right to left. */
+        if (g.getComputedStyle(tab).direction === 'rtl') step = -step;
+        choose(sections[(sections.indexOf(s) + step + sections.length) % sections.length], true);
+      });
+      tabs[s] = tab;
+      list.appendChild(tab);
+
+      var panel = ui.el('div', { class: 'tabpanel', role: 'tabpanel', id: 'ses-panel-' + s, 'aria-labelledby': 'ses-tab-' + s });
+      inSection(s).forEach(function (def) { panel.appendChild(renderModule(def, settings[def.id], picks)); });
+      if (s === 'more') more(panel, sections.length === 1, env);
+      panels[s] = panel;
+    });
+    main.appendChild(list);
+    sections.forEach(function (s) { main.appendChild(panels[s]); });
+    choose(state.tab, false);
   }
 
-  SES.quickPanel = { render: render };
+  /* What More holds besides its modules. */
+  function more(panel, alone, env) {
+    if (alone) panel.insertBefore(ui.el('p', { class: 'muted small', text: t('uiNoModules') }), panel.firstChild);
+    var all = ui.el('button', { type: 'button', class: 'btn', text: t('uiMoreOptions'), 'data-key': 'more.options' });
+    ui.on(all, 'click', function () { env.openOptions(); });
+    panel.appendChild(ui.el('div', { class: 'actions' }, [all]));
+    panel.appendChild(ui.el('div', { class: 'foot' }, [ui.brandLine()]));
+  }
+
+  SES.quickPanel = { render: render, SECTIONS: SECTIONS };
 })(globalThis);

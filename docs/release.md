@@ -39,9 +39,9 @@ file) is the exception: upload the repository as the source, and say in the revi
 Load: `edge://extensions` → Developer mode → Load unpacked → `dist/edge`.
 
 - [ ] The extension loads with no error or warning on its card.
-- [ ] The toolbar popup opens; every module is listed, and all are off but "Settings button"; the footer shows "Powered by IvritSuite" and "Send feedback".
-- [ ] Tab reaches every popup control, each shows a focus ring, Space or the arrow keys change it.
-- [ ] "All options" opens the options page in a tab; the unofficial line is there.
+- [ ] The toolbar popup opens on Look, with four tabs: Look, Read, Listen, More. Every module is listed under one of them, and all are off but "Settings button" (under More); More also shows "Powered by IvritSuite" and "Send feedback".
+- [ ] Tab reaches the row of tabs and every control of the open one, each shows a focus ring, Left and Right change the tab, Space or the arrow keys change a control. A tab that holds a tool that is on carries a dot.
+- [ ] "All options", under More, opens the options page in a tab; the unofficial line is there.
 - [ ] On https://www.sefaria.org/Genesis.1 the logo sits after Sefaria's "A" at the top of the text, with a note that says what it is; pressing it drops the popup's list down, Escape closes it, and the note does not come back after "Got it".
 - [ ] With every module off, "Settings button" too, the page looks as it does without the extension.
 - [ ] Each module: switch on in the popup with the page open → it applies without a reload; switch off → the page is as before.

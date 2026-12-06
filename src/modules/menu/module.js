@@ -1,5 +1,5 @@
 /* The settings button: the extension's logo after the "A" in each text panel's bar. Pressing
-   it drops down the same rows as the toolbar popup. Everything it draws is in SES's own layer
+   it drops down the same tabs as the toolbar popup. Everything it draws is in SES's own layer
    (src/core/layer.js), outside Sefaria's markup, placed from where Sefaria's own button is on
    screen. docs/modules/menu.md. */
 (function (g) {
@@ -46,6 +46,7 @@
   var ctx = null, t = null, layer = null, wrap = null;
   var entries = [];       // [{ bar, anchor, button, box }]: one per bar that shows text settings
   var drop = null, rows = null;
+  var tabState = { tab: null };   // the tab last opened, for as long as this page lives
   var openAt = null;      // the entry whose drop-down is open
   var sheet = null;       // 'asked' while the stylesheet is on its way, then true
   var intro = null, introTip = null;
@@ -153,26 +154,24 @@
   function build() {
     var dir = t('@@bidi_dir') === 'rtl' ? 'rtl' : 'ltr';
     rows = el('div', { class: 'rows' });
-    var more = el('button', { type: 'button', class: 'btn', text: t('uiMoreOptions'), 'data-key': 'menu.options' });
-    more.addEventListener('click', ctx.guard(function (e) {
-      if (!e.isTrusted) return;
-      ask('ses:open-options');
-      close(false);
-    }));
     drop = el('div', {
       class: 'drop ui-root popup', id: 'ses-menu', role: 'dialog', 'aria-label': t('menuButton', [t('extName')]),
       dir: dir, lang: (t('@@ui_locale') || 'en').replace('_', '-'), hidden: true
     }, [
       el('div', { class: 'head' }, [SES.logo.svg(doc), el('div', { class: 'title', text: t('extName') })]),
-      rows,
-      el('div', { class: 'actions' }, [more]),
-      el('div', { class: 'foot' }, [SES.ui.brandLine()])
+      rows
     ]);
     drop.classList.toggle('ui-dark', ctx.isDark());
   }
 
   function draw(settings) {
-    return SES.quickPanel.render(rows, settings, layer.root);
+    return SES.quickPanel.render(rows, settings, {
+      root: layer.root,
+      state: tabState,
+      openOptions: ctx.guard(function () { ask('ses:open-options'); close(false); }),
+      /* Another tab is another height: keep the list inside the window. */
+      changed: ctx.guard(function () { if (openAt && openAt.box && !drop.hidden) placeUnder(drop, openAt.box, null, true); })
+    });
   }
 
   /* The popup's stylesheet comes from the background the first time the drop-down opens. */
@@ -306,6 +305,7 @@
     if (watcher) watcher.stop();
     SES.layer.unmount(LAYER);
     ctx = layer = wrap = drop = rows = openAt = intro = introTip = watcher = null;
+    tabState = { tab: null };
     entries = [];
     sheet = null;
   }

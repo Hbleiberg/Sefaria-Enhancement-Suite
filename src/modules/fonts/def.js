@@ -31,6 +31,7 @@
 
   g.SES.defs.register({
     id: 'fonts',
+    section: 'look',
     name: 'modFontsName',
     description: 'modFontsDesc',
     defaultOn: false,

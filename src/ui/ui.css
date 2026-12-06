@@ -116,13 +116,23 @@ input[type="range"] { accent-color: var(--ui-accent); }
 
 /* ── Popup, and the drop-down on Sefaria's page ── */
 /* Sizes here are in em, not rem: in Sefaria's page a rem is Sefaria's. The drop-down has no
-   header, main or footer of its own (they would be landmarks of Sefaria's page): .head, .rows
-   and .foot stand in for them. */
+   header or main of its own (they would be landmarks of Sefaria's page): .head and .rows
+   stand in for them. */
 .popup { inline-size: 340px; }
 .popup header, .popup .head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #1a2744; color: #fff; }
 .popup header img, .popup .head svg { inline-size: 28px; block-size: 28px; flex: none; }
 .popup header h1, .popup .head .title { font-size: 1em; font-weight: 600; }
-.popup main, .popup .rows { padding: 6px 14px; }
+.popup .tabs { display: flex; background: var(--ui-surface); border-block-end: 1px solid var(--ui-border); }
+.popup .tab {
+  flex: 1 1 0; min-inline-size: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding-block: 9px 6px; padding-inline: 4px; margin: 0; border: 0; border-block-end: 3px solid transparent; border-radius: 0;
+  background: none; color: var(--ui-muted); font-weight: 600; cursor: pointer;
+}
+.popup .tab:hover { color: var(--ui-text); }
+.popup .tab[aria-selected="true"] { color: var(--ui-text); border-block-end-color: var(--ui-gold); }
+.popup .tab:focus-visible { outline-offset: -3px; }
+.popup .tab .dot { inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--ui-gold); flex: none; }
+.popup .tabpanel { padding: 6px 14px; }
 .popup .mod { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; border-block-end: 1px solid var(--ui-border); }
 .popup .mod:last-child { border-block-end: 0; }
 .popup .mod .name { font-weight: 600; }
@@ -130,8 +140,9 @@ input[type="range"] { accent-color: var(--ui-accent); }
 .popup .mod.stack { flex-direction: column; align-items: stretch; gap: 6px; }
 .popup .mod.stack > .mod { padding-block: 0; border-block-end: 0; }
 .popup .access { margin: 10px 14px 0; padding: 10px; border: 1px solid var(--ui-danger); border-radius: 8px; display: grid; gap: 8px; }
-.popup .actions { padding: 6px 14px 12px; }
-.popup footer, .popup .foot { padding: 10px 14px; border-block-start: 1px solid var(--ui-border); }
+.popup .tabpanel > .mod:has(+ .actions) { border-block-end: 1px solid var(--ui-border); }
+.popup .actions { padding-block: 12px; }
+.popup .foot { padding-block: 10px 6px; border-block-start: 1px solid var(--ui-border); }
 
 /* ── Options page ── */
 body.options { padding-block-end: 48px; }
@@ -186,6 +197,8 @@ body.options { padding-block-end: 48px; }
   .switch .track { border: 1px solid CanvasText; }
   .switch input:checked + .track { background: Highlight; }
   .seg label:has(input:checked) { background: Highlight; color: HighlightText; }
+  .popup .tab[aria-selected="true"] { border-block-end-color: Highlight; }
+  .popup .tab .dot { background: CanvasText; }
 }
 
 /* Transliteration: the sample. */

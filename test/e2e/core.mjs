@@ -1,6 +1,6 @@
 /* Checks that hold with every module off: the package loads, its pages work, and a Sefaria page
    is left exactly as it was served. */
-import { until, leftovers, sleep } from './lib.mjs';
+import { pickTab, until, leftovers, sleep } from './lib.mjs';
 
 export default async function core(s, t) {
   const page = await s.page('reader.html');
@@ -85,13 +85,74 @@ export default async function core(s, t) {
   const p = await popup.evaluate(() => ({
     h1: document.querySelector('h1').textContent,
     accessHidden: document.getElementById('access').hidden && getComputedStyle(document.getElementById('access')).display === 'none',
-    brand: document.querySelectorAll('#brand a').length,
-    unlabelled: [...document.querySelectorAll('input, button')].filter(el =>
+    brand: document.querySelectorAll('#ses-panel-more .brandline a').length,
+    unlabelled: [...document.querySelectorAll('input, button, select')].filter(el =>
       !(el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.textContent.trim() || el.closest('label'))).length
   }));
   t.check('popup renders', p.h1.length > 0 && p.brand === 2, p);
   t.check('popup does not ask for access it already has', p.accessHidden === true, p);
   t.check('every popup control has an accessible name', p.unlabelled === 0, p);
-  await popup.close();
+
+  /* The popup's tabs. */
+  const tabs = () => popup.evaluate(() => {
+    const list = document.querySelector('[role="tablist"]');
+    const active = document.activeElement;
+    return {
+      list: list ? list.getAttribute('aria-label') : null,
+      tabs: [...document.querySelectorAll('[role="tablist"] > [role="tab"]')].map(b => ({
+        key: b.getAttribute('data-key'), name: b.textContent.trim(), selected: b.getAttribute('aria-selected') === 'true', stop: b.tabIndex,
+        panel: !!document.getElementById(b.getAttribute('aria-controls')), dot: !!b.querySelector('.dot'), label: b.getAttribute('aria-label')
+      })),
+      open: [...document.querySelectorAll('[role="tabpanel"]')].filter(x => !x.hidden).map(x => x.id + '<' + x.getAttribute('aria-labelledby')),
+      seen: [...document.querySelectorAll('[role="tabpanel"] [data-key]')].filter(x => x.getClientRects().length).map(x => x.getAttribute('data-key')),
+      focus: active ? active.getAttribute('data-key') : null,
+      ring: active ? getComputedStyle(active).outlineStyle + '/' + getComputedStyle(active).outlineWidth : ''
+    };
+  });
+  let k = await tabs();
+  t.check('the popup has four named tabs, Look, Read, Listen and More, each tied to its section',
+    !!k.list && k.tabs.map(x => x.key).join() === 'tab.look,tab.read,tab.listen,tab.more' && k.tabs.every(x => x.name && x.panel), k);
+  t.check('it opens on Look: one tab is selected, one section shows, and only the selected tab is a Tab stop',
+    k.tabs.map(x => x.selected).join() === 'true,false,false,false' && k.open.join() === 'ses-panel-look<ses-tab-look' &&
+    k.tabs.map(x => x.stop).join() === '0,-1,-1,-1' && k.seen.some(x => x.startsWith('quick.dark')) && k.seen.includes('on.fonts') && !k.seen.includes('on.translit'), k);
+  await popup.focus('[data-key="tab.look"]');
+  await popup.keyboard.press('ArrowRight');
+  k = await tabs();
+  t.check('the Right arrow opens the next tab and takes the focus there, with a focus ring',
+    k.focus === 'tab.read' && k.open.join() === 'ses-panel-read<ses-tab-read' && k.tabs[1].selected && !k.tabs[0].selected &&
+    k.seen.includes('on.translit') && k.seen.some(x => x.startsWith('quick.nikud')) && !k.seen.includes('on.fonts') && /solid\/3px/.test(k.ring), k);
+  await popup.keyboard.press('ArrowLeft');
+  await popup.keyboard.press('ArrowLeft');
+  k = await tabs();
+  t.check('the Left arrow goes back, and round from the first tab to the last', k.focus === 'tab.more' && k.open[0].startsWith('ses-panel-more') && k.seen.includes('on.menu') && k.seen.includes('more.options'), k);
+  await popup.evaluate(() => { document.documentElement.dir = 'rtl'; });
+  await popup.keyboard.press('ArrowRight');
+  k = await tabs();
+  const rtlBack = k.focus;
+  await popup.keyboard.press('ArrowLeft');
+  await popup.keyboard.press('ArrowLeft');
+  k = await tabs();
+  t.check('where the row runs right to left, the arrows swap', rtlBack === 'tab.listen' && k.focus === 'tab.look', { rtlBack, focus: k.focus });
+  await popup.evaluate(() => { document.documentElement.dir = 'ltr'; });
+  await pickTab(popup, 'listen');
+  k = await tabs();
+  t.check('a press opens a tab too', k.open[0].startsWith('ses-panel-listen') && k.seen.includes('on.chant') && k.seen.length === 1, k);
+  await s.setModule('translit', { on: true });
+  await until(popup, () => !!document.querySelector('[data-key="tab.read"] .dot'));
+  k = await tabs();
+  t.check('a dot, with words for it, marks the tab that holds a tool that is on, and the open tab stays open',
+    k.tabs.map(x => x.dot).join() === 'false,true,false,false' && /Read/.test(k.tabs[1].label || '') && k.tabs[1].label !== k.tabs[1].name &&
+    k.tabs[0].label === null && k.open[0].startsWith('ses-panel-listen'), k);
+  await s.setModule('translit', { on: false });
+  await pickTab(popup, 'more');
+  await popup.click('[data-key="more.options"]');
+  let shown = [];
+  for (let i = 0; i < 40; i++) {
+    shown = await s.tabs();
+    if (shown.some(x => x.active && /options\.html/.test(x.url))) break;
+    await sleep(100);
+  }
+  t.check('"All options", under More, opens the options page', shown.some(x => x.active && /options\.html/.test(x.url)), shown);
+  await popup.close().catch(() => {});
   await page.close();
 }

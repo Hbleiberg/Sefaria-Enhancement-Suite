@@ -278,6 +278,23 @@ export async function open(name, opts = {}) {
   return s;
 }
 
+/* Open one tab of the popup's panel (look, read, listen, more) on an extension page. */
+export async function pickTab(page, name) {
+  await until(page, n => !!document.querySelector('[data-key="tab.' + n + '"]'), name);
+  /* The panel is drawn again whenever a setting changes, and a press can land on a tab that
+     has just been replaced: try again. */
+  for (let i = 0; ; i++) {
+    try {
+      await page.click('[data-key="tab.' + name + '"]');
+      await until(page, n => { const p = document.getElementById('ses-panel-' + n); return !!p && !p.hidden; }, name, 1500);
+      return;
+    } catch (e) {
+      if (i >= 4) throw e;
+      await sleep(150);
+    }
+  }
+}
+
 /* Poll fn in the page until it returns something truthy. */
 export async function until(page, fn, arg, ms = 8000) {
   const end = Date.now() + ms;

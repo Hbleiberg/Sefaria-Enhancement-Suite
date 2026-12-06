@@ -73,6 +73,11 @@ node test/e2e/run.mjs firefox --live           # also the real site (needs netwo
   the settings button too (`s.resetSettings()`), so "nothing left behind" means nothing;
   `s.freshSettings()` gives what a new install has, where the button is on, for the `core` and
   `menu` suites.
+- **The popup's tabs**: a control of the popup can be pressed only while its tab is open, so a
+  suite calls `pickTab(page, 'look' | 'read' | 'listen' | 'more')` first. The settings button's
+  suite has its own, which presses the tab with the mouse: a control drawn on Sefaria's page
+  acts only on a press the browser made for a person, so that suite drives its list with real
+  mouse presses and keys throughout.
 - **A saved file** is read with `s.savedFile(page, act)`: the text of the file the browser
   saves while `act()` runs. Chromium reports the download; Firefox's driver does not, so that
   browser saves into a folder of the run's own and the folder is watched. The `core` suite uses

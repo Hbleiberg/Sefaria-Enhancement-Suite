@@ -3,6 +3,7 @@
   'use strict';
   g.SES.defs.register({
     id: 'nikud',
+    section: 'read',
     name: 'modNikudName',
     description: 'modNikudDesc',
     defaultOn: false,

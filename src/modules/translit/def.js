@@ -3,6 +3,7 @@
   'use strict';
   g.SES.defs.register({
     id: 'translit',
+    section: 'read',
     name: 'modTranslitName',
     description: 'modTranslitDesc',
     defaultOn: false,

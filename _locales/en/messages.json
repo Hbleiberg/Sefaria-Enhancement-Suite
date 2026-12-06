@@ -146,5 +146,11 @@
   "chantBookNumbers": {"message": "Numbers"},
   "chantBookDeuteronomy": {"message": "Deuteronomy"},
   "uiOpensOptions": {"message": "Opens the options page."},
-  "nikudChangeColors": {"message": "Change colors"}
+  "nikudChangeColors": {"message": "Change colors"},
+  "uiTabs": {"message": "Sections"},
+  "uiTabLook": {"message": "Look"},
+  "uiTabRead": {"message": "Read"},
+  "uiTabListen": {"message": "Listen"},
+  "uiTabMore": {"message": "More"},
+  "uiTabOn": {"message": "$NAME$ (a tool is on)", "placeholders": {"name": {"content": "$1"}}}
 }
