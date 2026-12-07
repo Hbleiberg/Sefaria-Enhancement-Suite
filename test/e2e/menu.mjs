@@ -533,7 +533,14 @@ async function settingsInTabs(s, t, page) {
   await page.keyboard.press('ArrowLeft');
   await sleep(400);
   const slower = (await stored('chant')).speed;
+  /* A change redraws the whole list. The next press waits for that: begun on a control the
+     redraw then replaces, it makes no click. */
+  const mark = k => page.evaluate(key => { document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-key="' + key + '"]').sesBefore = true; }, k);
+  const redrawn = k => until(page, key => { const el = document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-key="' + key + '"]'); return !!el && !el.sesBefore; }, k);
+  await mark('opt.chant.cont');
   await pressKey(page, 'opt.chant.cont');
+  await redrawn('opt.chant.cont');
+  await sleep(150);
   await pressKey(page, 'opt.chant.loopPause:one');
   await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-key="opt.chant.loopPause:one"]').checked);
   await sleep(300);
