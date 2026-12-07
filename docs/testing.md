@@ -51,7 +51,10 @@ node test/e2e/run.mjs firefox --live           # also the real site (needs netwo
   `openSidebar`) and logs the events Sefaria handles (`fixture.log`). Each panel has Sefaria's bar
   with its "A" (`setInterface('hebrew')` mirrors it), and `fixture.popup('add' | 'remove' |
   'show' | 'hide')` puts Sefaria's pop-up over the page the two ways Sefaria can: by adding the
-  element, or by showing one that was there. Like the live site it
+  element, or by showing one that was there. `sheets.html` has a sheet's header (the title, the
+  "A", the "⋯") in a panel that scrolls below a 60 px header, with the narrow layout under
+  700 px, `fixture.setInterface('hebrew')` and `fixture.publish(true)` (the owner's "Publish"
+  after the "A"), and logs presses on the "A" and the "⋯". Like the live site the reader fixture
   places each verse number by script, when it draws and on `resize` only, and counts the
   `resize` events it was sent (`fixture.resizes`), so a suite can measure that a number is
   beside its verse and that the page was not told more often than needed.

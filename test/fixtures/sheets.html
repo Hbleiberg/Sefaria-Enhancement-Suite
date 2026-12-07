@@ -9,21 +9,45 @@
 <div id="s2">
   <div id="readerAppWrap">
     <div class="readerApp multiPanel interface-english">
-      <div class="header" role="banner"><span class="int-en">Fixture sheet</span></div>
+      <div class="header" role="banner"><div class="headerInner"><span class="int-en">Fixture sheet</span></div></div>
       <main id="main">
-        <div class="sheetsInPanel">
-          <div class="sheetContent">
-            <div class="text"><div class="textInner" id="sheetBody"></div></div>
+        <div class="panelContainer"><div id="panelWrapBox">
+          <div class="readerPanelBox">
+            <div class="readerPanel serif bilingual stacked light" id="panel-0">
+              <div class="sheetsInPanel">
+                <div class="sidebarLayout">
+                  <div class="sheetContent">
+                    <div class="text">
+                      <div class="sheetMetaDataBox">
+                        <div class="sidebarLayout">
+                          <div class="title" role="heading">Fixture sheet: Genesis 1</div>
+                          <div class="items" id="sheetItems">
+                            <div class="readerDropdownMenu marginInlineIndent"><div class="dropdownLinks-button">
+                              <div class="readerOptionsTooltip tooltip-toggle" aria-label="Text display options" role="button" tabindex="0">
+                                <span class="readerOptions" tabindex="-1"><span class="int-en">A</span></span></div></div></div>
+                            <div class="headerDropdownMenu marginInlineIndent"><div class="dropdownLinks-button">
+                              <span class="sheetOptions" role="button" tabindex="0" aria-label="Options">&bull;&bull;&bull;</span></div></div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="textInner" id="sheetBody"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
+        </div></div>
       </main>
     </div>
   </div>
 </div>
 <script src="verses.js"></script>
 <script>
-/* A source sheet as voices.sefaria.org renders one: a quoted source, a comment, a two-language
-   note, and (as the sheet's owner sees it) an editable block that SES must leave alone. */
+/* A source sheet as voices.sefaria.org renders one: its header (the title, Sefaria's "A" and the
+   sheet's menu), a quoted source, a comment, a two-language note, and (as the sheet's owner sees
+   it) an editable block that SES must leave alone. Below Sefaria's header the sheet scrolls in
+   its own panel, and its header scrolls with it. */
 (function () {
   var V = window.FIXTURE_VERSES;
   var body = document.getElementById('sheetBody');
@@ -44,7 +68,28 @@
     '<div class="en"><div class="sourceContentText outsideBiText">A two-language note.</div></div></div></section>' +
     '<section class="SheetSource" id="editing"><div class="sheetItem segment" data-node="5"><div class="he" contenteditable="true">' +
     '<div class="sourceContentText">' + V[1].he + '</div></div></div></section>';
-  window.fixture = { log: [] };
+  /* What Sefaria handles itself, logged so a suite can prove SES swallowed none of it. */
+  var log = [];
+  document.querySelector('.sheetMetaDataBox .readerOptions').addEventListener('click', function () { log.push('text-settings'); });
+  document.querySelector('.sheetMetaDataBox .sheetOptions').addEventListener('click', function () { log.push('sheet-options'); });
+  window.fixture = {
+    log: log,
+    /* The Hebrew interface: the page runs right to left, and so does the sheet's header. */
+    setInterface: function (name) {
+      [document.body, document.querySelector('.readerApp')].forEach(function (n) {
+        n.classList.remove('interface-english', 'interface-hebrew'); n.classList.add('interface-' + name);
+      });
+    },
+    /* The sheet's owner looking at an unlisted sheet: "Publish" comes right after the "A". */
+    publish: function (on) {
+      var items = document.getElementById('sheetItems'), btn = document.getElementById('publish');
+      if (on && !btn) {
+        btn = document.createElement('button');
+        btn.id = 'publish'; btn.type = 'button'; btn.className = 'sefaria-common-button small'; btn.textContent = 'Publish';
+        items.insertBefore(btn, items.querySelector('.headerDropdownMenu'));
+      } else if (!on && btn) btn.remove();
+    }
+  };
 })();
 </script>
 </body>

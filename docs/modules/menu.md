@@ -1,7 +1,7 @@
 # The settings button (`src/modules/menu/`)
 
-The extension's logo after Sefaria's "A" (text settings) in the bar at the top of each text
-panel. Pressing it drops down the toolbar popup's list: four tabs, Look, Read, Listen and More,
+The extension's logo after Sefaria's "A" (text settings): in the bar at the top of each text
+panel, and in a source sheet's header between the "A" and the sheet's "⋯". Pressing it drops down the toolbar popup's list: four tabs, Look, Read, Listen and More,
 with a switch for each tool, the font list, the quick choices and "All options". It is the one
 module that starts on, and its own switch, "Settings button" under More, takes it off the page.
 
@@ -12,7 +12,7 @@ module that starts on, and its own switch, "Settings button" under More, takes i
 | `def.js` | everywhere | declares the module: `defaultOn: true`, and one option, `intro` (a `bool`, on until the one-time note has been read) |
 | `module.js` | content script | draws a button per bar, the drop-down and the one-time note in SES's own layer, places them, opens and closes |
 | `background.js` | background | answers `ses:ui-css` and `ses:open-options` |
-| `src/sefaria/bars.js` | content script | the bar's selectors (`docs/sefaria-adapter.md` → *The reader bar*) |
+| `src/sefaria/bars.js` | content script | the selectors of the bar and of a sheet's header, and where the button may go in each (`docs/sefaria-adapter.md` → *The reader bar*) |
 | `src/ui/quick-panel.js` | popup and content script | the tabs and their rows, one copy for the popup and the page |
 | `src/lib/logo.js` | content script | the logo as four shapes |
 
@@ -22,21 +22,36 @@ Nothing is put inside Sefaria's bar. The button is a `<button>` in the module's 
 (`SES.layer.mount('menu', css)`: one `<div data-ses="menu">` on `<html>` with a shadow root),
 fixed over the free space beside the "A" and moved there with a `transform`.
 
-- `SES.sefariaBars.list()` gives each main panel's bar and its "A". One button per bar: two
+- `SES.sefariaBars.list()` gives each main panel's bar and each source sheet's header, its "A",
+  and the places beside the "A" where the button may go, best first. One button per bar: two
   panels, two buttons. A panel that shows no text (a table of contents) has no "A" and gets no
-  button; neither does the side column, a source sheet, the home page or a topic page. The
-  toolbar button works on all of those as before.
-- The button is 28 px and goes on the outer side of the "A": after it where the "A" is in the
-  end half of the bar, before it where Sefaria's Hebrew interface mirrors the bar. It stays at
-  most 10 px from the "A", and closer when there is less room (a phone leaves 30 px).
+  button; neither does the side column, the home page or a topic page. The toolbar button
+  works on all of those as before.
+- The button is 28 px, level with the "A", and goes in the first place with room for it, at
+  most 10 px from what it stands beside and closer when there is less room; with no room in
+  any place it is not drawn.
+  - **A text panel's bar:** on the outer side of the "A": after it where the "A" is in the end
+    half of the bar, before it where Sefaria's Hebrew interface mirrors the bar (a phone
+    leaves 30 px).
+  - **A sheet's header:** after the "A", in the gap before the control that follows it, which
+    is the sheet's "⋯" (30 px on a wide window, so the button is 1 px from each). Where that
+    gap is too narrow (a phone; the owner's unlisted sheet, where "Publish" comes right after
+    the "A"), before the first control of the row, in the space the title leaves. Under 700 px
+    the controls go under the title, the "A" first and the "⋯" last, and the button is 10 px
+    after the "A". Mirrored in the Hebrew interface, as the header is.
 - It is placed again when the window changes size, when a bar changes size (`ResizeObserver`
-  in `bars.js`), and when Sefaria adds or removes elements (`SES.adapter.watchStructure`). The
-  bar does not move when the text scrolls, so nothing listens for scrolling.
+  in `bars.js`), when Sefaria adds or removes elements (`SES.adapter.watchStructure`), and
+  when anything the bar sits in scrolls (`bars.js` listens, passive, on each element around
+  the bar that can scroll and on the window). A text panel's bar does not move when the text
+  scrolls; a sheet's header scrolls with the sheet (on a phone, with the window), and the
+  button and an open list go with it.
 - **It steps aside.** All of Sefaria's app is one stacking layer under SES's, so a control
   drawn beside Sefaria's would lie on top of anything Sefaria opens over the bar: its pop-up,
   its menus, its assistant (which covers a phone's whole window). Before the button is shown,
   `SES.layer.covered()` asks what is drawn at its spot; if the topmost thing there that is not
-  ours is outside the bar, the button, its note and its list are hidden. Sefaria adding or
+  ours is outside the bar, at the top, the middle or the bottom of the button's spot, the
+  button, its note and its list are hidden; a sheet's header scrolled partly under Sefaria's
+  own header hides it the same way, and an open list closes. Sefaria adding or
   removing an element triggers the look at once; something it only shows or hides does not, so
   the module also looks again when the person moves the pointer, presses a key or moves the
   focus, at most every 400 ms.
@@ -151,7 +166,10 @@ takes no focus, covers nothing of the bar, and hides whenever the button does.
 ## Tests
 
 `test/e2e/menu.mjs`, on the fixture: a new install shows the button beside the "A" and the
-note; one panel and two; 1280, 924 and 390 px; the Hebrew interface; open and close by mouse
+note; one panel and two; 1280, 924 and 390 px; the Hebrew interface; a sheet (between the "A"
+and the "⋯", the list, Sefaria's two presses, the header scrolled a little and under
+Sefaria's header, the list closing as it scrolls away, "Publish" after the "A", 600 px, the
+Hebrew interface, off and on); open and close by mouse
 and by keyboard; the four tabs by mouse and by arrow keys, the dot, the tab remembered for one
 page, every tab inside the window at 924 and 390 px; each tab's short settings (a font
 uploaded from the list becomes the page's font; the scheme repaints the page; "Change colors"
@@ -160,7 +178,8 @@ saves a file and Import loads it, refuses a wrong one, and can switch the button
 or a color a script of the page pretends was picked is ignored; a switch pressed in the list
 changes the page; "All options" opens the options page; light and dark; Sefaria's pop-up arriving and going; more text loading; the side
 column; and switched off without a reload, nothing left. With `--live` the same placement
-checks run on sefaria.org, after waiting for Sefaria's pop-up. The popup's side (its tabs, its
+checks run on sefaria.org, after waiting for Sefaria's pop-up, and on a sheet on
+voices.sefaria.org (its place, following a scroll, stepping aside, 600 px). The popup's side (its tabs, its
 three buttons that open the options page at a card, its Export) is in `test/e2e/core.mjs`.
 
 The file window and the color window themselves cannot be opened by a test: the suites hand

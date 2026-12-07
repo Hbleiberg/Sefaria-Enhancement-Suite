@@ -1,7 +1,7 @@
-/* The settings button: the extension's logo after the "A" in each text panel's bar. Pressing
-   it drops down the same tabs as the toolbar popup. Everything it draws is in SES's own layer
-   (src/core/layer.js), outside Sefaria's markup, placed from where Sefaria's own button is on
-   screen. docs/modules/menu.md. */
+/* The settings button: the extension's logo after the "A" in each text panel's bar and in a
+   source sheet's header. Pressing it drops down the same tabs as the toolbar popup. Everything
+   it draws is in SES's own layer (src/core/layer.js), outside Sefaria's markup, placed from
+   where Sefaria's own button is on screen. docs/modules/menu.md. */
 (function (g) {
   'use strict';
   var SES = g.SES, chrome = g.chrome, doc = g.document;
@@ -44,7 +44,7 @@
   ].join('\n');
 
   var ctx = null, t = null, layer = null, wrap = null;
-  var entries = [];       // [{ bar, anchor, button, box }]: one per bar that shows text settings
+  var entries = [];       // [{ bar, anchor, places, button, box }]: one per bar that shows text settings
   var drop = null, rows = null;
   var tabState = { tab: null };   // the tab last opened, for as long as this page lives
   var openAt = null;      // the entry whose drop-down is open
@@ -73,7 +73,7 @@
 
   function addButton(found) {
     var label = t('menuButton', [t('extName')]);
-    var entry = { bar: found.bar, anchor: found.anchor, box: null };
+    var entry = { bar: found.bar, anchor: found.anchor, places: found.places, box: null };
     entry.button = el('button', {
       type: 'button', class: 'logo', 'aria-label': label, title: label,
       'aria-haspopup': 'dialog', 'aria-expanded': 'false', hidden: true
@@ -87,20 +87,40 @@
     return entry;
   }
 
-  /* Where a bar's button goes: after Sefaria's own, on the side away from the text's name,
-     and nowhere when there is no room or something of Sefaria's lies over the spot. */
+  /* Where a bar's button goes: beside Sefaria's "A", in the first of the bar's places with
+     room (src/sefaria/bars.js), level with the "A"; nowhere when no place has room or
+     something of Sefaria's lies over any part of the spot. */
   function spot(entry) {
     var a = entry.anchor.getBoundingClientRect(), r = entry.bar.getBoundingClientRect();
     if (!a.width || !r.width) return null;
-    var after = a.left + a.width / 2 >= r.left + r.width / 2;
-    var room = after ? r.right - a.right : a.left - r.left;
-    if (room < SIZE + 2) return null;
-    var gap = Math.max(1, Math.min(GAP, (room - SIZE) / 2));
-    var x = Math.round(after ? a.right + gap : a.left - gap - SIZE);
     var y = Math.round(a.top + (a.height - SIZE) / 2);
     if (y < 0 || y + SIZE > g.innerHeight) return null;
-    if (SES.layer.covered(x + SIZE / 2, y + SIZE / 2, entry.bar)) return null;
-    return { x: x, y: y };
+    for (var i = 0; i < entry.places.length; i++) {
+      var x = across(entry.places[i], r);
+      if (x == null) continue;
+      /* The whole button must be on what it stands beside: a sheet's header scrolls under
+         Sefaria's own header at the top of the window. */
+      var mid = x + SIZE / 2;
+      if (SES.layer.covered(mid, y + 1, entry.bar) || SES.layer.covered(mid, y + SIZE / 2, entry.bar) ||
+          SES.layer.covered(mid, y + SIZE - 1, entry.bar)) return null;
+      return { x: x, y: y };
+    }
+    return null;
+  }
+
+  /* Where across the screen the button goes in one place, or null when there is no room. */
+  function across(place, r) {
+    var b = place.beside.getBoundingClientRect();
+    if (!b.width) return null;
+    var right = place.side === 'outer' ? b.left + b.width / 2 >= r.left + r.width / 2
+      : (place.side === 'after') === (g.getComputedStyle(place.beside).direction !== 'rtl');
+    /* A limit on another line of the row (a narrow window) bounds nothing. */
+    var lim = place.limit && place.limit.isConnected ? place.limit.getBoundingClientRect() : null;
+    if (lim && (!lim.width || lim.bottom <= b.top || lim.top >= b.bottom)) lim = null;
+    var room = right ? (lim ? lim.left : r.right) - b.right : b.left - (lim ? lim.right : r.left);
+    if (room < SIZE + 2) return null;
+    var gap = Math.max(1, Math.min(GAP, (room - SIZE) / 2));
+    return Math.round(right ? b.right + gap : b.left - gap - SIZE);
   }
 
   function place() {
@@ -109,7 +129,7 @@
     var found = SES.sefariaBars.list();
     entries = entries.filter(function (entry) {
       var now = found.filter(function (f) { return f.bar === entry.bar; })[0];
-      if (now) { entry.anchor = now.anchor; return true; }
+      if (now) { entry.anchor = now.anchor; entry.places = now.places; return true; }
       if (openAt === entry) close(false);
       entry.button.remove();
       return false;

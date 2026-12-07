@@ -20,7 +20,7 @@ button, which starts on.
 | Touching… | Read first |
 |---|---|
 | The namespace, load order, registry, settings, messages, the build | `docs/architecture.md` |
-| Any selector, the MutationObserver, text blocks, what Sefaria re-renders, the reader bar (`src/sefaria/bars.js`), anything that changes how tall Sefaria's text is (`src/sefaria/layout.js`) | `docs/sefaria-adapter.md` |
+| Any selector, the MutationObserver, text blocks, what Sefaria re-renders, the reader bar and a sheet's header (`src/sefaria/bars.js`), anything that changes how tall Sefaria's text is (`src/sefaria/layout.js`) | `docs/sefaria-adapter.md` |
 | A module (`src/modules/<id>/`) | `docs/modules/<id>.md` |
 | The popup's tabs and rows, its stylesheet or the logo's shapes (`src/ui/quick-panel.js`, `src/ui/ui.css`, `src/lib/logo.js`): the settings button draws all three on Sefaria's page | `docs/modules/menu.md` |
 | The chant timing table (`data/pockettorah/`, `scripts/build-chant-data.mjs`, `scripts/chant-sources/`), its repairs and the audit (`scripts/audit/`) | `docs/modules/chant.md` → *The timing table*, *The audit* |

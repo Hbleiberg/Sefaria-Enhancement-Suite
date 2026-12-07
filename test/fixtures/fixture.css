@@ -64,6 +64,28 @@ big { font-size: 130%; }
 small { font-size: 80%; }
 a { color: var(--sefaria-blue); }
 .sheetContent { max-width: 720px; margin: 0 auto; padding: 20px; background: var(--white); }
+/* A source sheet: below Sefaria's 60px header the panel scrolls, and the sheet's header (the
+   title, then the "A" and the sheet's menu, 30px apart) scrolls with it. The title takes 70% of
+   the line; under 700px the controls go under it, the "A" first and the menu last. Measured
+   from the live site; not a copy of its CSS. */
+[data-active-module="voices"] .header { height: 60px; box-sizing: border-box; }
+.sheetsInPanel { height: calc(100vh - 60px); overflow-y: scroll; position: relative; }
+.sheetsInPanel .textInner { padding-block-end: 1200px; }
+.sidebarLayout { display: flex; flex-direction: row; }
+.interface-hebrew .sidebarLayout { direction: rtl; }
+.sheetsInPanel > .sidebarLayout > .sheetContent { flex: 1; }
+.sheetMetaDataBox { margin-block-end: 40px; }
+.sheetMetaDataBox .sidebarLayout { justify-content: space-between; }
+.sheetMetaDataBox .title { width: 70%; font: 500 30px/35px system-ui, sans-serif; }
+.sheetMetaDataBox .items { display: flex; justify-content: space-between; align-items: center; }
+.marginInlineIndent { margin-inline: 15px; }
+.sheetMetaDataBox .readerOptions { display: block; width: 21px; height: 44px; line-height: 44px; font-size: 22px; }
+.sheetMetaDataBox .sheetOptions { display: block; width: 18px; height: 18px; line-height: 18px; font-size: 7px; letter-spacing: -1px; cursor: pointer; }
+.sefaria-common-button.small { height: 30px; min-width: 30px; padding: 5px 10px; font-size: 14px; }
+@media (max-width: 700px) {
+  .sidebarLayout { flex-direction: column; }
+  .sheetMetaDataBox .title { width: auto; }
+}
 section.SheetSource { margin: 14px 0; padding-inline-start: 14px; background: var(--white); }
 .sheetItem .ref a { font: 13px system-ui, sans-serif; color: var(--dark-grey); }
 .static-box { background: #fff; border: 1px solid #ccc; padding: 12px; margin: 12px 40px; }

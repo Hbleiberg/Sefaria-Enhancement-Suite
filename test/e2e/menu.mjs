@@ -1,5 +1,5 @@
-/* The settings button: the logo after Sefaria's "A" in each text panel's bar, the list it drops
-   down, and the note shown once. docs/modules/menu.md. */
+/* The settings button: the logo after Sefaria's "A" in each text panel's bar and in a source
+   sheet's header, the list it drops down, and the note shown once. docs/modules/menu.md. */
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -11,9 +11,18 @@ const HE = 'p.segmentText > .contentSpan.he';
 export function view(page) {
   return page.evaluate(() => {
     const box = e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, r: r.right, b: r.bottom }; };
-    const bars = [...document.querySelectorAll('.readerPanelBox:not(.sidebar) .readerControls')]
+    /* A sheet's header also gives the control after the "A" on the same line (the sheet's
+       menu, or "Publish"), and the title. */
+    const bars = [...document.querySelectorAll('.readerPanelBox:not(.sidebar) .readerControls, .readerPanelBox:not(.sidebar) .sheetMetaDataBox')]
       .filter(b => b.querySelector('.readerOptions'))
-      .map(b => ({ bar: box(b), a: box(b.querySelector('.readerOptions')) }));
+      .map(b => {
+        const a = box(b.querySelector('.readerOptions'));
+        const sheet = b.classList.contains('sheetMetaDataBox');
+        const next = sheet ? b.querySelector('.items > .readerDropdownMenu').nextElementSibling : null;
+        let n = next ? box(next) : null;
+        if (n && (n.b <= a.y || n.y >= a.b)) n = null;
+        return { bar: box(b), a, n, sheet, title: sheet ? box(b.querySelector('.title')) : null };
+      });
     const host = document.querySelector('div[data-ses="menu"]');
     if (!host) return { host: false, bars, logos: [], drop: null, intro: null };
     const root = host.shadowRoot;
@@ -52,13 +61,15 @@ export function view(page) {
   });
 }
 
-/* Is each button after its bar's "A", on the outer side, inside the bar and level with it? */
+/* Is each button after its bar's "A", inside the bar and level with it: on the outer side of a
+   text panel's bar, and on a sheet between the "A" and the control after it? */
 export function beside(v, slack = 2) {
   if (!v.logos.length || v.logos.length !== v.bars.length) return false;
   return v.logos.every((l, i) => {
-    const { bar, a } = v.bars[i];
-    const after = a.x + a.w / 2 >= bar.x + bar.w / 2;
-    const side = after ? l.x >= a.r - 0.5 && l.r <= bar.r + 0.5 : l.r <= a.x + 0.5 && l.x >= bar.x - 0.5;
+    const { bar, a, n } = v.bars[i];
+    const after = n ? n.x + n.w / 2 >= a.x + a.w / 2 : a.x + a.w / 2 >= bar.x + bar.w / 2;
+    const end = after ? (n ? n.x : bar.r) : (n ? n.r : bar.x);
+    const side = after ? l.x >= a.r - 0.5 && l.r <= end + 0.5 : l.r <= a.x + 0.5 && l.x >= end - 0.5;
     const near = after ? l.x - a.r <= 12 : a.x - l.r <= 12;
     return side && near && Math.abs((l.y + l.h / 2) - (a.y + a.h / 2)) <= slack && l.x >= 0 && l.r <= v.vw;
   });
@@ -348,12 +359,8 @@ export default async function menu(s, t, { live } = {}) {
   t.check('and its list opens on Look: the open tab is remembered for one page only', !!v.drop && v.drop.tab === 'look', v.drop && v.drop.tab);
   await again.close();
 
-  /* ---- a page with no text panel ---- */
-  const sheets = await s.page('sheets.html');
-  await sleep(700);
-  v = await view(sheets);
-  t.check('on a page with no text-panel bar there is no button', v.logos.length === 0 && !v.drop && !v.intro, v);
-  await sheets.close();
+  /* ---- a source sheet ---- */
+  await sheetChecks(s, t);
 
   /* ---- its switch in the popup and on the options page ---- */
   const popup = await s.extPage('src/ui/popup.html');
@@ -575,6 +582,92 @@ async function settingsInTabs(s, t, page) {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
+/* A source sheet (voices.sefaria.org): the button in the sheet's header, between Sefaria's "A"
+   and the sheet's menu; the header scrolls with the sheet, and the button with it. */
+async function sheetChecks(s, t) {
+  const page = await s.page('sheets.html');
+  const scrollTo = y => page.evaluate(top => { document.querySelector('.sheetsInPanel').scrollTop = top; }, y);
+  /* A change that adds nothing to the page (a class, a scroll the module was not told of) is
+     looked at again when the pointer next moves. */
+  const nudge = async () => { await sleep(450); await page.mouse.move(150, 500); await sleep(450); await page.mouse.move(170, 520); };
+  let v = await settle(page, x => x.logos.length === 1 && beside(x));
+  t.check('a sheet has the button, after the "A" and before the sheet\'s menu, level with the "A"',
+    beside(v) && v.bars[0].sheet && !!v.bars[0].n, { logos: v.logos, bars: v.bars });
+
+  await clickBox(page, v.logos[0]);
+  v = await settle(page, x => !!x.drop);
+  t.check('a press drops the same list down, under the button and on the screen',
+    !!v.drop && v.drop.tabs.length === 4 && v.drop.y >= v.logos[0].b && inside(v.drop, v), v.drop);
+  await page.keyboard.press('Escape');
+  v = await settle(page, x => !x.drop);
+  await clickBox(page, v.bars[0].a);
+  await clickBox(page, v.bars[0].n);
+  t.check('Sefaria\'s "A" and the sheet\'s menu still get their presses', (await log(page)).join() === 'text-settings,sheet-options', await log(page));
+
+  /* Scrolling the sheet moves its header: the button goes with it, and hides once any part of
+     it would lie over Sefaria's own header. */
+  const y0 = v.logos[0].y;
+  await scrollTo(15);
+  v = await settle(page, x => x.logos.length === 1 && Math.abs(x.logos[0].y - (y0 - 15)) < 1);
+  t.check('the sheet scrolls a little: the button moves with its header', beside(v) && Math.abs(v.logos[0].y - (y0 - 15)) < 1, { y0, logos: v.logos });
+  await scrollTo(40);
+  v = await settle(page, x => x.logos.length === 0);
+  t.check('scrolled under Sefaria\'s header, the button steps aside', v.logos.length === 0 && v.bars[0].a.b > 60, { logos: v.logos, bars: v.bars });
+  await scrollTo(0);
+  v = await settle(page, x => x.logos.length === 1 && beside(x));
+  t.check('scrolled back, it is back in its place', beside(v), v.logos);
+  await clickBox(page, v.logos[0]);
+  await settle(page, x => !!x.drop);
+  await scrollTo(500);
+  v = await settle(page, x => !x.drop && x.logos.length === 0);
+  t.check('the list closes when the sheet scrolls its button away', !v.drop && v.logos.length === 0, { drop: !!v.drop, logos: v.logos });
+  await scrollTo(0);
+  await settle(page, x => x.logos.length === 1 && beside(x));
+
+  /* The sheet's owner sees "Publish" right after the "A": no room there, so the button goes
+     before the row, in the space the title leaves. */
+  await page.evaluate(() => window.fixture.publish(true));
+  v = await settle(page, x => x.logos.length === 1 && x.logos[0].r <= x.bars[0].a.x + 0.5);
+  const l = v.logos[0], b = v.bars[0];
+  t.check('with "Publish" after the "A", the button is before the "A", clear of the title, level with it',
+    !!l && l.r <= b.a.x + 0.5 && b.a.x - l.r <= 12 && l.x >= b.title.r - 0.5 && Math.abs((l.y + l.h / 2) - (b.a.y + b.a.h / 2)) <= 2, { logos: v.logos, bars: v.bars });
+  await page.evaluate(() => window.fixture.publish(false));
+  v = await settle(page, x => x.logos.length === 1 && beside(x));
+  t.check('and back between the "A" and the menu when it goes', beside(v), v.logos);
+
+  /* A narrow window puts the controls under the title, the "A" first and the menu last. */
+  await s.setViewport(page, 600, 800);
+  v = await settle(page, x => x.vw === 600 && x.logos.length === 1 && beside(x));
+  t.check('at 600 px the button is 10 px after the "A"', beside(v) && Math.abs(v.logos[0].x - v.bars[0].a.r - 10) <= 1, { logos: v.logos, bars: v.bars });
+  await clickBox(page, v.logos[0]);
+  v = await settle(page, x => !!x.drop);
+  t.check('and its list fits the screen', !!v.drop && inside(v.drop, v), v.drop);
+  await page.keyboard.press('Escape');
+  await s.setViewport(page, 1280, 800);
+  await settle(page, x => x.vw === 1280 && beside(x));
+
+  /* Sefaria's Hebrew interface mirrors the header: the button is still between the two. */
+  await page.evaluate(() => window.fixture.setInterface('hebrew'));
+  await nudge();
+  v = await settle(page, x => x.logos.length === 1 && beside(x) && x.logos[0].r <= x.bars[0].a.x + 0.5);
+  t.check('in the Hebrew interface the button is between the "A" and the menu there too',
+    beside(v) && v.logos[0].r <= v.bars[0].a.x + 0.5, { logos: v.logos, bars: v.bars });
+  await page.evaluate(() => window.fixture.setInterface('english'));
+  await nudge();
+  await settle(page, x => x.logos.length === 1 && beside(x) && x.logos[0].x >= x.bars[0].a.r - 0.5);
+
+  await s.setModule('menu', { on: false });
+  await until(page, () => !document.querySelector('div[data-ses="menu"]'));
+  await scrollTo(30);
+  await sleep(200);
+  t.check('switched off on a sheet: nothing is left in the page', (await leftovers(page)).length === 0, await leftovers(page));
+  await s.setModule('menu', { on: true });
+  await scrollTo(0);
+  v = await settle(page, x => x.logos.length === 1 && beside(x));
+  t.check('switched on again: the button is back in the header', beside(v), v.logos);
+  await page.close();
+}
+
 /* On the real site: Sefaria's own pop-up first, then the button's place at three widths. */
 async function liveChecks(s, t) {
   await s.freshSettings();
@@ -631,4 +724,28 @@ async function liveChecks(s, t) {
   v = await settle(two, x => x.logos.length === 2 && beside(x), 8000);
   t.check('live reader: two panels, a button in each bar', v.logos.length === 2 && beside(v), { logos: v.logos, bars: v.bars });
   await two.close();
+
+  /* A sheet on voices.sefaria.org. */
+  const sheet = await s.livePage('https://voices.sefaria.org/sheets/1');
+  await until(sheet, () => !!document.querySelector('.sheetMetaDataBox .readerOptions'), null, 60000);
+  const shut = await until(sheet, () => { const x = document.querySelector('#interruptingMessageClose'); return !!x && x.getBoundingClientRect().width > 0; }, null, 8000).then(() => true, () => false);
+  if (shut) {
+    await sleep(800);
+    await clickBox(sheet, await sheet.evaluate(() => { const r = document.querySelector('#interruptingMessageClose').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }));
+  }
+  v = await settle(sheet, x => x.logos.length === 1 && beside(x), 8000);
+  t.check('live sheet: the button is between Sefaria\'s "A" and the sheet\'s menu, level with the "A"', beside(v) && !!v.bars[0].n, { logos: v.logos, bars: v.bars });
+  const top = v.logos.length ? v.logos[0].y : 0;
+  await sheet.evaluate(() => { document.querySelector('.sheetsInPanel').scrollTop = 10; });
+  v = await settle(sheet, x => x.logos.length === 1 && Math.abs(x.logos[0].y - (top - 10)) < 1, 4000);
+  t.check('live sheet: it moves with the header as the sheet scrolls', v.logos.length === 1 && Math.abs(v.logos[0].y - (top - 10)) < 1, { top, logos: v.logos });
+  await sheet.evaluate(() => { document.querySelector('.sheetsInPanel').scrollTop = 400; });
+  v = await settle(sheet, x => x.logos.length === 0, 4000);
+  t.check('live sheet: and steps aside once the header is under Sefaria\'s', v.logos.length === 0, v.logos);
+  await sheet.evaluate(() => { document.querySelector('.sheetsInPanel').scrollTop = 0; });
+  await s.setViewport(sheet, 600, 800);
+  v = await settle(sheet, x => x.vw === 600 && x.logos.length === 1 && beside(x), 8000);
+  t.check('live sheet: at 600 px, under the title, it is right after the "A"', beside(v), { logos: v.logos, bars: v.bars });
+  await s.setViewport(sheet, 1280, 800);
+  await sheet.close();
 }
