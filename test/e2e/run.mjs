@@ -17,7 +17,7 @@ if (browser !== 'chromium' && browser !== 'firefox') {
   console.error('usage: node test/e2e/run.mjs chromium|firefox [suite ...] [--live]');
   process.exit(2);
 }
-const ORDER = ['core', 'dark', 'fonts', 'nikud', 'trope', 'translit', 'chant', 'menu'];
+const ORDER = ['core', 'dark', 'fonts', 'nikud', 'trope', 'translit', 'chant', 'verses', 'menu'];
 const here = path.join(ROOT, 'test', 'e2e');
 const suites = (names.length ? names : ORDER).filter(n => fs.existsSync(path.join(here, n + '.mjs')));
 const mods = {};

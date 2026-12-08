@@ -201,6 +201,7 @@
     fileButton: fileButton,
     download: download,
     moduleBody: moduleBody,
+    enumField: enumField,
     makeSwitch: makeSwitch,
     makeSegmented: makeSegmented,
     makeSelect: makeSelect,

@@ -44,7 +44,7 @@ worth doing once in each of the three browsers before a release, not in Edge alo
 Load: `edge://extensions` → Developer mode → Load unpacked → `dist/edge`.
 
 - [ ] The extension loads with no error or warning on its card.
-- [ ] The toolbar popup opens on Look, with four tabs: Look, Read, Listen, More. Every module is listed under one of them, and all are off but "Settings button" (under More); More also shows "Powered by IvritSuite" and "Send feedback".
+- [ ] The toolbar popup opens on Look, with five tabs: Look, Read, Listen, Share, More. Every module is listed under one of them, and all are off but "Settings button" (under More); More also shows "Powered by IvritSuite" and "Send feedback".
 - [ ] Tab reaches the row of tabs and every control of the open one, each shows a focus ring, Left and Right change the tab, Space or the arrow keys change a control. A tab that holds a tool that is on carries a dot.
 - [ ] "All options", under More, opens the options page in a tab; the unofficial line is there.
 - [ ] Each tab shows its tools' short settings: "Upload your own font" under Look; the color scheme, "Change colors", the transliteration's size and the name under Read; how the word is shown, the pause, the speed, "Keep going" and "Follow along" under Listen; "Back up settings" under More.

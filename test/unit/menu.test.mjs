@@ -54,7 +54,7 @@ test('every module names the tab it is listed under, and the settings button is 
   for (const k of Object.keys(stub)) SES[k] = SES[k] || stub[k];
   SES.ui = SES.ui || {};
   await import('../../src/ui/quick-panel.js');
-  assert.deepEqual(SES.quickPanel.SECTIONS, ['look', 'read', 'listen', 'more']);
+  assert.deepEqual(SES.quickPanel.SECTIONS, ['look', 'read', 'listen', 'share', 'more']);
   const ids = fs.readdirSync(new URL('../../src/modules/', import.meta.url));
   const where = {};
   for (const id of ids) {
@@ -63,11 +63,11 @@ test('every module names the tab it is listed under, and the settings button is 
     assert.ok(SES.quickPanel.SECTIONS.includes(m[1]), id + ' names an unknown section: ' + m[1]);
     where[id] = m[1];
   }
-  assert.deepEqual(where, { chant: 'listen', dark: 'look', fonts: 'look', menu: 'more', nikud: 'read', translit: 'read', trope: 'read' });
+  assert.deepEqual(where, { chant: 'listen', dark: 'look', fonts: 'look', menu: 'more', nikud: 'read', translit: 'read', trope: 'read', verses: 'share' });
   /* Each tab has a name in both languages, and words for its dot. */
   for (const lang of ['en', 'he']) {
     const msgs = JSON.parse(read('_locales/' + lang + '/messages.json'));
-    for (const key of ['uiTabs', 'uiTabLook', 'uiTabRead', 'uiTabListen', 'uiTabMore', 'uiTabOn']) assert.ok(msgs[key] && msgs[key].message, lang + ' ' + key);
+    for (const key of ['uiTabs', 'uiTabLook', 'uiTabRead', 'uiTabListen', 'uiTabShare', 'uiTabMore', 'uiTabOn']) assert.ok(msgs[key] && msgs[key].message, lang + ' ' + key);
     assert.match(msgs.uiTabOn.message, /\$NAME\$/);
   }
 });
@@ -116,14 +116,14 @@ test('the settings code that loads on Sefaria\'s page listens only through the t
   assert.match(common, /if \(strict && !e\.isTrusted\) return;/);
 });
 
-test('the texts name the four tabs', () => {
+test('the texts name the five tabs', () => {
   for (const f of ['store/chrome.md', 'store/edge.md', 'store/firefox.md']) {
     const text = oneLine(read(f));
-    assert.ok(/four tabs: Look \(dark mode, Hebrew font\), Read \(vowel colors, trope colors, transliteration\), Listen \(chant-along\) and More/.test(text), f);
+    assert.ok(/five tabs: Look \(dark mode, Hebrew font\), Read \(vowel colors, trope colors, transliteration\), Listen \(chant-along\), Share \(copy or print verses\) and More/.test(text), f);
     assert.ok(!/Five tools are listed|showing the five tools|"All options" in the popup opens/.test(text), f);
     assert.ok(/a toolbar popup can close when a file or color window opens/.test(text), f);
   }
-  assert.ok(/four tabs, Look, Read, Listen and More/.test(oneLine(read('README.md'))));
+  assert.ok(/five tabs, Look, Read, Listen, Share and More/.test(oneLine(read('README.md'))));
   assert.ok(/No test opens a real file window or a real color window/.test(oneLine(read('docs/release.md'))));
 });
 

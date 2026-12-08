@@ -13,7 +13,7 @@ src/vendor/      third-party libraries, each built into one plain file by script
 src/modules/<id> def.js, module.js, and options.js / background.js where needed
 src/content/     main.js, the content script's entry
 src/background/  background.js (shared), sw.js (Chrome and Edge entry), start.js
-src/ui/          popup and options page; ui-common.js, quick-panel.js and ui.css also serve the settings button's list on the page
+src/ui/          popup, options page and the copy-or-print page (verses.html); ui-common.js, quick-panel.js and ui.css also serve the settings button's list on the page
 _locales/        en, he
 fonts/           font files, each beside its license file
 data/            data the extension reads from its own package (the chant timing table)
@@ -27,7 +27,7 @@ the page cannot see it. The same files load unchanged in Node for the unit tests
 
 ## Load order
 
-Order is kept by hand in five lists, and the build checks them:
+Order is kept by hand in six lists, and the build checks them:
 
 | List | Used by | Holds |
 |---|---|---|
@@ -36,6 +36,7 @@ Order is kept by hand in five lists, and the build checks them:
 | `manifest/firefox.json` → `background.scripts` | Firefox | the same files as `sw.js`, as paths from the package root |
 | `src/ui/popup.html` | popup | core, each `def.js`, `ui-common.js`, each `store.js`, `backup.js`, the same `options.js` files as the content list, `quick-panel.js` (the tabs, and under each a switch, a row of choices or a list per module, then its short settings), `popup.js` |
 | `src/ui/options.html` | options page | core, each `def.js`, `ui-common.js`, `backup.js`, `options.js`, then each module's `store.js` and `options.js` |
+| `src/ui/verses.html` | the copy-or-print page | core, the lib files, each `def.js` (it reads the fonts, colors and transliteration settings), `ui-common.js`, the fonts `store.js`, the verses `options.js`, the transliteration vendor file, `verses.js` (`docs/modules/verses.md`) |
 
 A `def.js` comes after `core/defs.js` and before anything that reads settings. A `module.js`
 comes after `core/registry.js`.
@@ -48,9 +49,9 @@ text is (`docs/sefaria-adapter.md` → *Verse numbers*), and four files for the 
 which draws the popup's rows on the page: `lib/logo.js`, `ui/ui-common.js` and
 `ui/quick-panel.js` (after `core/i18n.js`) and `sefaria/bars.js` (`docs/modules/menu.md`).
 
-A vendor file is in none of the five lists: it is large, so the module that needs it asks the
-background to put it into the page (`docs/modules/translit.md`), and the options page names it
-in its own script tag.
+A vendor file is in none of the first five lists: it is large, so the module that needs it asks the
+background to put it into the page (`docs/modules/translit.md`), and the options page and the
+copy-or-print page name it in their own script tags.
 
 ## Modules
 
@@ -62,7 +63,7 @@ SES.defs.register({
   name: 'modDarkName',            // message keys
   description: 'modDarkDesc',
   defaultOn: false,
-  section: 'look',                // the popup's tab: 'look', 'read', 'listen' or 'more'
+  section: 'look',                // the popup's tab: 'look', 'read', 'listen', 'share' or 'more'
   requires: [],                   // names in SES.caps
   quick: 'mode',                  // optional: the popup shows Off + this option's values
   options: { mode: { type: 'enum', values: ['on', 'os'], default: 'on' } }
@@ -119,7 +120,7 @@ part away (vowel colors folds its thirteen colors under "Change colors", trope c
 passes `dialogs: false`.
 
 An `options.js` is in the popup's list and the content list together, or in neither (the
-build checks it): fonts, vowel colors, trope colors and chant-along are in both; transliteration's only
+build checks it): fonts, vowel colors, trope colors, chant-along and copy or print verses are in both; transliteration's only
 draws a sample, so it stays on the options page. Because the file loads on every Sefaria
 page, it must do nothing when it loads and reach the page only through `env`: no sample font
 (`document.fonts`), no packaged URL, no store listener outside `full`. In Sefaria's page, in
@@ -134,7 +135,7 @@ file window itself and no click is ever made by script. "Back up settings" is
 `SES.backup.draw(container, env)` in `src/ui/backup.js`; its Export goes through
 `SES.ui.download()`, a link that is never attached to any page.
 
-The popup is a row of tabs, Look, Read, Listen and More, and under each the modules whose
+The popup is a row of tabs, Look, Read, Listen, Share and More, and under each the modules whose
 `section` names it (`src/ui/quick-panel.js`, which the settings button calls too, for its list
 on the page; `docs/modules/menu.md` → *The tabs*). A module gets a switch. Two declarations
 change that:
@@ -183,10 +184,13 @@ and after every settings change. Senders other than this extension are ignored.
 | `ses:chant-data` `{ book, c, v }` | the index and the parasha file that holds the verse, read from `data/pockettorah/` | chant-along |
 | `ses:ui-css` | the text of the packaged `src/ui/ui.css` | the settings button, for its list |
 | `ses:open-options` | nothing, after opening the options page | the settings button's "All options" |
+| `ses:verses-open` `{ tab }` | nothing, after opening the copy-or-print page right after the Sefaria tab (the sender's own tab when it is a Sefaria page; `tab` when it is the popup) | copy or print verses, "Choose verses…" |
 
-One message goes the other way: when the browser reports the `chant-toggle` command, the
-background sends `{ type: 'ses:chant-toggle' }` to the active tab, and the chant module there
-checks that the sender is this extension.
+Two messages go to a Sefaria tab instead: when the browser reports the `chant-toggle` command,
+the background sends `{ type: 'ses:chant-toggle' }` to the active tab, and the chant module there
+checks that the sender is this extension; and the copy-or-print page asks the tab it was opened
+for `{ type: 'ses:verses-text' }`, which the verses module answers only for that page
+(`docs/modules/verses.md` → *The flow*).
 
 ## Styles and decoration
 

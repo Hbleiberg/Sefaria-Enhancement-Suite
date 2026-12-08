@@ -110,11 +110,11 @@ export default async function core(s, t) {
     };
   });
   let k = await tabs();
-  t.check('the popup has four named tabs, Look, Read, Listen and More, each tied to its section',
-    !!k.list && k.tabs.map(x => x.key).join() === 'tab.look,tab.read,tab.listen,tab.more' && k.tabs.every(x => x.name && x.panel), k);
+  t.check('the popup has five named tabs, Look, Read, Listen, Share and More, each tied to its section',
+    !!k.list && k.tabs.map(x => x.key).join() === 'tab.look,tab.read,tab.listen,tab.share,tab.more' && k.tabs.every(x => x.name && x.panel), k);
   t.check('it opens on Look: one tab is selected, one section shows, and only the selected tab is a Tab stop',
-    k.tabs.map(x => x.selected).join() === 'true,false,false,false' && k.open.join() === 'ses-panel-look<ses-tab-look' &&
-    k.tabs.map(x => x.stop).join() === '0,-1,-1,-1' && k.seen.some(x => x.startsWith('quick.dark')) && k.seen.includes('on.fonts') && !k.seen.includes('on.translit'), k);
+    k.tabs.map(x => x.selected).join() === 'true,false,false,false,false' && k.open.join() === 'ses-panel-look<ses-tab-look' &&
+    k.tabs.map(x => x.stop).join() === '0,-1,-1,-1,-1' && k.seen.some(x => x.startsWith('quick.dark')) && k.seen.includes('on.fonts') && !k.seen.includes('on.translit'), k);
   await popup.focus('[data-key="tab.look"]');
   await popup.keyboard.press('ArrowRight');
   k = await tabs();
@@ -132,7 +132,7 @@ export default async function core(s, t) {
   await popup.keyboard.press('ArrowLeft');
   await popup.keyboard.press('ArrowLeft');
   k = await tabs();
-  t.check('where the row runs right to left, the arrows swap', rtlBack === 'tab.listen' && k.focus === 'tab.look', { rtlBack, focus: k.focus });
+  t.check('where the row runs right to left, the arrows swap', rtlBack === 'tab.share' && k.focus === 'tab.look', { rtlBack, focus: k.focus });
   await popup.evaluate(() => { document.documentElement.dir = 'ltr'; });
   await pickTab(popup, 'listen');
   k = await tabs();
@@ -141,7 +141,7 @@ export default async function core(s, t) {
   await until(popup, () => !!document.querySelector('[data-key="tab.read"] .dot'));
   k = await tabs();
   t.check('a dot, with words for it, marks the tab that holds a tool that is on, and the open tab stays open',
-    k.tabs.map(x => x.dot).join() === 'false,true,false,false' && /Read/.test(k.tabs[1].label || '') && k.tabs[1].label !== k.tabs[1].name &&
+    k.tabs.map(x => x.dot).join() === 'false,true,false,false,false' && /Read/.test(k.tabs[1].label || '') && k.tabs[1].label !== k.tabs[1].name &&
     k.tabs[0].label === null && k.open[0].startsWith('ses-panel-listen'), k);
   await s.setModule('translit', { on: false });
 

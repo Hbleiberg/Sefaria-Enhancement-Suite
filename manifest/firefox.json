@@ -24,6 +24,8 @@
       "src/modules/translit/background.js",
       "src/modules/chant/def.js",
       "src/modules/chant/background.js",
+      "src/modules/verses/def.js",
+      "src/modules/verses/background.js",
       "src/modules/menu/def.js",
       "src/modules/menu/background.js",
       "src/background/start.js"

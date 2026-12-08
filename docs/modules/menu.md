@@ -1,7 +1,7 @@
 # The settings button (`src/modules/menu/`)
 
 The extension's logo after Sefaria's "A" (text settings) in the bar at the top of each text
-panel. Pressing it drops down the toolbar popup's list: four tabs, Look, Read, Listen and More,
+panel. Pressing it drops down the toolbar popup's list: five tabs, Look, Read, Listen, Share and More,
 with a switch for each tool, the font list, the quick choices and "All options". It is the one
 module that starts on, and its own switch, "Settings button" under More, takes it off the page.
 
@@ -76,6 +76,7 @@ or the focus moving to Sefaria's page closes it. Escape puts the focus back on t
 | Look | Dark mode (Off, On, Follow my device). Hebrew font: its switch, the font list, "Upload your own font". |
 | Read | Vowel colors: Off or one of the three looks, the color scheme, "Change colors" (folded: a color for each vowel, and Reset). Trope colors: Off, Highlight or Underline, Color by (Trope phrases or Individual trope), Trope names (Ashkenazi or Sephardi), then by phrase the key of the seven phrases and "Change colors" (folded: a color for each phrase in place of the key, and Reset), by mark how many marks are colored and "Choose trope marks" (folded: the twenty-six marks under their phrases, a box and a color each, Color all, Color none and Reset; in the toolbar popup a swatch stands in for each color and "Change colors" opens the options page), and "Learn the trope names". Transliteration: its switch, the style list, the size, Adonai or Hashem. |
 | Listen | Chant-along: its switch, how the sung word is shown, the pause between repeats, the speed, "Keep going", "Follow along". |
+| Share | Copy or print verses: its switch, then while it is on "Choose verses…" (opens the copy-or-print page for this Sefaria tab; `docs/modules/verses.md`) and what a copy or a print holds. |
 | More | The "Settings button" switch, "Back up settings" (Export, Import), "All options", the brand line. |
 
 Under a module's row come its short settings, drawn by `SES.ui.moduleBody` with
@@ -152,7 +153,7 @@ takes no focus, covers nothing of the bar, and hides whenever the button does.
 
 `test/e2e/menu.mjs`, on the fixture: a new install shows the button beside the "A" and the
 note; one panel and two; 1280, 924 and 390 px; the Hebrew interface; open and close by mouse
-and by keyboard; the four tabs by mouse and by arrow keys, the dot, the tab remembered for one
+and by keyboard; the five tabs by mouse and by arrow keys, the dot, the tab remembered for one
 page, every tab inside the window at 924 and 390 px; each tab's short settings (a font
 uploaded from the list becomes the page's font; the scheme repaints the page; "Change colors"
 folds and opens, Reset asks; the size changes the lines; the speed by mouse and by key; Export

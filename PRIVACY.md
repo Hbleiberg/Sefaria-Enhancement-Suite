@@ -13,6 +13,11 @@ Sefaria Enhancement Suite collects nothing.
   off, or play never pressed, no request is made.
 - **Everything else is inside the package**: the fonts, the transliteration library and the
   word timings.
+- **Copy or print verses reads the page only when you ask.** When you press "Choose verses…",
+  the extension reads the verses shown in that Sefaria tab into a page of its own, inside your
+  browser. Copy puts the sheet on your clipboard and Print sends it to your printer, each only
+  when you press it. The verses are not sent anywhere else, and nothing is kept once the page
+  is closed.
 - **Your settings** (which modules are on, and their options) are kept in your browser's
   extension storage. If you have your browser's own sync switched on, the browser copies them
   between your devices; the extension's author never receives them.

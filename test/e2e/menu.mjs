@@ -172,8 +172,8 @@ export default async function menu(s, t, { live } = {}) {
   t.check('a press drops the list down: every module, "All options", the brand line',
     !!v.drop && want.every(k => v.drop.keys.includes(k)) && v.drop.keys.some(k => k.startsWith('quick.dark:')) &&
     v.drop.brand[0] === 'https://ivritsuite.com' && /^mailto:Harrison@IvritSuite\.com/.test(v.drop.brand[1] || '') && v.drop.title.length > 0, v.drop);
-  t.check('it has four named tabs, Look, Read, Listen and More, and opens on Look, showing only that section',
-    !!v.drop && v.drop.tabs.map(x => x.key).join() === 'tab.look,tab.read,tab.listen,tab.more' && v.drop.tabs.every(x => x.name && x.panel) &&
+  t.check('it has five named tabs, Look, Read, Listen, Share and More, and opens on Look, showing only that section',
+    !!v.drop && v.drop.tabs.map(x => x.key).join() === 'tab.look,tab.read,tab.listen,tab.share,tab.more' && v.drop.tabs.every(x => x.name && x.panel) &&
     v.drop.tab === 'look' && v.drop.tabs[0].selected && v.drop.seen.some(k => k.startsWith('quick.dark:')) && v.drop.seen.includes('on.fonts') &&
     !v.drop.seen.includes('on.translit') && !v.drop.seen.includes('more.options'), v.drop);
   t.check('the list is drawn with the popup\'s stylesheet, under the button, on the screen',
@@ -202,7 +202,7 @@ export default async function menu(s, t, { live } = {}) {
   v = await settle(page, x => !!x.drop && x.drop.tabs[1] && x.drop.tabs[1].dot);
   const onPage = await until(page, () => !!document.querySelector('[data-ses-translit]')).then(() => true, () => false);
   t.check('a tool switched on under a tab works on the page, and its tab gets a dot with words for it',
-    onPage && !!v.drop && v.drop.tab === 'read' && v.drop.tabs.map(x => x.dot).join() === 'false,true,false,false' && /Read/.test(v.drop.tabs[1].label || '') &&
+    onPage && !!v.drop && v.drop.tab === 'read' && v.drop.tabs.map(x => x.dot).join() === 'false,true,false,false,false' && /Read/.test(v.drop.tabs[1].label || '') &&
     v.drop.tabs[1].label !== v.drop.tabs[1].name && v.focus === 'on.translit', { onPage, tabs: v.drop && v.drop.tabs, focus: v.focus });
   await pressKey(page, 'on.translit');
   v = await settle(page, x => !!x.drop && x.drop.tabs[1] && !x.drop.tabs[1].dot);
@@ -303,7 +303,7 @@ export default async function menu(s, t, { live } = {}) {
     t.check(`at ${width} px the button is after the "A" and the list fits the screen`,
       beside(closed) && !!v.drop && v.drop.x >= 0 && v.drop.r <= v.vw + 0.5 && v.drop.b <= v.vh + 0.5, { logos: closed.logos, bars: closed.bars, drop: v.drop });
     const fits = [];
-    for (const tab of ['read', 'listen', 'more', 'look']) {
+    for (const tab of ['read', 'listen', 'share', 'more', 'look']) {
       v = await openTab(page, tab);
       fits.push({ tab, ok: !!v.drop && v.drop.tab === tab && v.drop.x >= 0 && v.drop.r <= v.vw + 0.5 && v.drop.b <= v.vh + 0.5 && v.drop.spill <= 1, box: v.drop && [v.drop.x, v.drop.r, v.drop.b, v.drop.spill] });
     }

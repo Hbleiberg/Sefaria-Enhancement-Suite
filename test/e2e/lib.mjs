@@ -103,6 +103,7 @@ async function openChromium(opts) {
     extUrl: p => `chrome-extension://${extId}/${p}`,
     async rawPage() { return ctx.newPage(); },
     async goto(page, url) { await page.goto(url, { waitUntil: 'load', timeout: 60000 }); },
+    async front(page) { await page.bringToFront(); },
     async emulateScheme(page, scheme) { await page.emulateMedia({ colorScheme: scheme }); },
     async emulatePrint(page, on) { await page.emulateMedia({ media: on ? 'print' : 'screen' }); },
     async setViewport(page, w, h) { await page.setViewportSize({ width: w, height: h }); },
@@ -166,6 +167,22 @@ async function openFirefox(opts) {
     }
     return chromePage.evaluate(fn, arg);
   }
+  /* A page's address. For a page of the extension's own the driver never hears that the
+     navigation finished and still says about:blank, so the page is asked. */
+  async function where(page) {
+    const u = page.url();
+    if (u && u !== 'about:blank') return u;
+    return page.evaluate(() => location.href).catch(() => u);
+  }
+  /* Put a tab in front again. The driver cannot do it for a page of the extension's own, so
+     there the browser's own window selects the tab. */
+  async function front(page) {
+    try { await page.bringToFront(); return; } catch { /* an extension page: below */ }
+    await privileged(u => {
+      const win = Services.wm.getMostRecentWindow('navigator:browser');
+      for (const tab of win.gBrowser.tabs) if (tab.linkedBrowser.currentURI.spec === u) { win.gBrowser.selectedTab = tab; return; }
+    }, await where(page));
+  }
   const session = {
     name: 'firefox',
     version: await browser.version(),
@@ -182,15 +199,17 @@ async function openFirefox(opts) {
       return page;
     },
     async goto(page, url) { await page.goto(url, { waitUntil: 'load', timeout: 60000 }); },
+    /* A press in a tab that is not in front waits for a frame the tab never draws. */
+    front,
     /* Firefox's driver has no media emulation. Both are done from a privileged page instead:
        the color scheme through the preference the browser's own settings use, print through
        the tab's medium override (what the developer tools' print simulation sets). */
     async emulateScheme(page, scheme) {
       await privileged(v => Services.prefs.setIntPref('layout.css.prefers-color-scheme.content-override', v), scheme === 'dark' ? 0 : 1);
-      await page.bringToFront();
+      await front(page);
     },
     async emulatePrint(page, on) {
-      const url = page.url();
+      const url = await where(page);
       await privileged(([u, medium]) => {
         const win = Services.wm.getMostRecentWindow('navigator:browser');
         for (const b of win.gBrowser.browsers) {
@@ -198,7 +217,7 @@ async function openFirefox(opts) {
         }
       }, [url, on ? 'print' : '']);
       /* The privileged page opened in front; a tab behind it gets no frames. */
-      await page.bringToFront();
+      await front(page);
     },
     async setViewport(page, w, h) { await page.setViewport({ width: w, height: h, deviceScaleFactor: opts.scale || 1 }); },
     async shot(page, name) { fs.mkdirSync(OUT, { recursive: true }); await page.screenshot({ path: path.join(OUT, `firefox-${name}.png`) }); },
@@ -284,7 +303,7 @@ export async function open(name, opts = {}) {
   return s;
 }
 
-/* Open one tab of the popup's panel (look, read, listen, more) on an extension page. */
+/* Open one tab of the popup's panel (look, read, listen, share, more) on an extension page. */
 export async function pickTab(page, name) {
   await until(page, n => !!document.querySelector('[data-key="tab.' + n + '"]'), name);
   /* The panel is drawn again whenever a setting changes, and a press can land on a tab that
