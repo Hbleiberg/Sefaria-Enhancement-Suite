@@ -1,5 +1,5 @@
-/* Trope (cantillation) colors: the clause family each word of a cantillated verse belongs to,
-   the palettes, and the style rules. Ported from IvritSuite's Torah Trainer. Pure: also loaded
+/* Trope (cantillation) colors: the clause family and the mark of each word of a cantillated
+   verse, the palettes, and the style rules. Ported from IvritSuite's Torah Trainer. Pure: also loaded
    by the unit tests. docs/modules/trope.md lists where SES reads a word differently. */
 (function (g) {
   'use strict';
@@ -42,6 +42,32 @@
     '֪': 'rare'      // yerach ben yomo
   };
 
+  /* "Individual trope": each mark its own color. The Trainer's twenty-six, in its order; the
+     sof pasuk has no code point of its own (see above) and is the word before a sof pasuq. */
+  var MARK_KEYS = ['mercha', 'tipcha', 'munach', 'etnachta', 'sof_pasuk', 'mahpach', 'pashta',
+    'yetiv', 'zakef_katon', 'zakef_gadol', 'zarka', 'segol', 'shalshelet', 'revia', 'darga',
+    'tevir', 'kadma', 'geresh', 'geresh_muqdam', 'gershayim', 'telisha_ketana', 'telisha_gedola',
+    'pazer', 'mercha_kefula', 'karnei_parah', 'yerach_ben_yomo'];
+  var MARK = {
+    '\u05A5': 'mercha', '\u0596': 'tipcha', '\u05A3': 'munach', '\u0591': 'etnachta',
+    '\u05A4': 'mahpach', '\u0599': 'pashta', '\u059A': 'yetiv', '\u0594': 'zakef_katon',
+    '\u0595': 'zakef_gadol', '\u0598': 'zarka', '\u05AE': 'zarka', '\u0592': 'segol',
+    '\u0593': 'shalshelet', '\u0597': 'revia', '\u05A7': 'darga', '\u059B': 'tevir',
+    '\u05A8': 'kadma', '\u059C': 'geresh', '\u059D': 'geresh_muqdam', '\u059E': 'gershayim',
+    '\u05A9': 'telisha_ketana', '\u05A0': 'telisha_gedola', '\u05A1': 'pazer',
+    '\u05A6': 'mercha_kefula', '\u059F': 'karnei_parah', '\u05AA': 'yerach_ben_yomo'
+  };
+  /* The heading each mark is listed under in the settings (the Trainer's grouping): munach,
+     which serves both halves of a verse, is listed with the etnachta it most often leads to. */
+  var MARK_GROUP = {
+    mercha: 'sofpasuk', tipcha: 'sofpasuk', munach: 'etnachta', etnachta: 'etnachta', sof_pasuk: 'sofpasuk',
+    mahpach: 'katon', pashta: 'katon', yetiv: 'katon', zakef_katon: 'katon', zakef_gadol: 'katon',
+    zarka: 'segol', segol: 'segol', shalshelet: 'segol', revia: 'revia', darga: 'revia', tevir: 'revia',
+    kadma: 'geresh', geresh: 'geresh', geresh_muqdam: 'geresh', gershayim: 'geresh',
+    telisha_ketana: 'geresh', telisha_gedola: 'geresh', pazer: 'geresh',
+    mercha_kefula: 'rare', karnei_parah: 'rare', yerach_ben_yomo: 'rare'
+  };
+
   var SOF_PASUQ = 0x05C3, MAQAF = 0x05BE, PASEQ = 0x05C0;
 
   /* Marks only the poetic books (Psalms, Proverbs, most of Job) use: atnach hafukh, ole, iluy
@@ -57,11 +83,37 @@
       revia: '#55c06a', geresh: '#3fbdb6', rare: '#e07ab0' }
   };
 
+  /* The Trainer's palettes for single marks: neighbours in a verse get colors far apart. */
+  var MARK_PALETTES = {
+    light: { mercha: '#3b82c4', tipcha: '#3a9e4e', munach: '#8e5bbf', etnachta: '#c8651b',
+      sof_pasuk: '#d64541', mahpach: '#2aa6a0', pashta: '#c74f8e', yetiv: '#8a7560',
+      zakef_katon: '#4f5bd5', zakef_gadol: '#5f7d95', zarka: '#1490c0', segol: '#b8324f',
+      shalshelet: '#7d3c98', revia: '#b03ab0', darga: '#a0522d', tevir: '#00897b',
+      kadma: '#7c8f1c', geresh: '#d81b60', geresh_muqdam: '#c2185b', gershayim: '#0277bd',
+      telisha_ketana: '#558b2f', telisha_gedola: '#6a1b9a', pazer: '#bf360c',
+      mercha_kefula: '#1565c0', karnei_parah: '#6d4c41', yerach_ben_yomo: '#546e7a' },
+    dark: { mercha: '#5c9fe0', tipcha: '#55c06a', munach: '#a97fe0', etnachta: '#ee8a3c',
+      sof_pasuk: '#e0635e', mahpach: '#3fbdb6', pashta: '#e07ab0', yetiv: '#af9e8d',
+      zakef_katon: '#8089e1', zakef_gadol: '#89a0b4', zarka: '#55bee7', segol: '#d6677f',
+      shalshelet: '#af74c8', revia: '#cf6dcf', darga: '#d48b68', tevir: '#4fd1c3',
+      kadma: '#a8c75a', geresh: '#e7558a', geresh_muqdam: '#e7558f', gershayim: '#55b0e7',
+      telisha_ketana: '#96ce6e', telisha_gedola: '#af5ae2', pazer: '#e77855',
+      mercha_kefula: '#5599e7', karnei_parah: '#b79286', yerach_ben_yomo: '#8ca5b0' }
+  };
+
   /* Each family's sign on an alef, for the pickers and the key. */
   var EXAMPLE = {
     sofpasuk: 'אֽ׃', etnachta: 'א֑', katon: 'א֔', segol: 'א֒',
     revia: 'א֗', geresh: 'א֜', rare: 'א֦'
   };
+
+  /* Each mark on an alef (zarka in the code point most fonts draw above the letter). */
+  var MARK_EXAMPLE = {};
+  MARK_KEYS.forEach(function (k) {
+    var ch = k === 'zarka' ? '\u05AE' : null;
+    if (!ch) for (var c in MARK) if (MARK[c] === k) { ch = c; break; }
+    MARK_EXAMPLE[k] = ch ? '\u05D0' + ch : EXAMPLE.sofpasuk;
+  });
 
   function isLetter(c) { return c >= 0x05D0 && c <= 0x05EA; }
   /* Marks that sit on a letter (the same set as vowel colors reads). */
@@ -88,17 +140,33 @@
     return fam;
   }
 
-  /* The families of one verse's words, in place. `ended`: a sof pasuq closes it. */
+  /* The mark of one word, or null: its last mark, as for the family, except that a kadma
+     written after the word's pashta is the pashta's second sign (the Trainer's rule). */
+  function markOf(word) {
+    var mark = null, pashta = false;
+    for (var i = 0; i < word.length; i++) {
+      var m = MARK[word[i]];
+      if (!m) continue;
+      if (m === 'pashta') pashta = true;
+      mark = m;
+    }
+    return mark === 'kadma' && pashta ? 'pashta' : mark;
+  }
+
+  /* The families and marks of one verse's words, in place. `ended`: a sof pasuq closes it. */
   function resolve(list, ended) {
     var any = false, i;
     for (i = 0; i < list.length; i++) if (list[i].key) { any = true; break; }
     /* A verse with no mark of this system is not cantillated (or its marks are hidden): no
        word of it is colored, not even the one before a sof pasuq. */
     if (!any) {
-      for (i = 0; i < list.length; i++) list[i].key = null;
+      for (i = 0; i < list.length; i++) list[i].key = list[i].mark = null;
       return;
     }
-    if (ended) list[list.length - 1].key = 'sofpasuk';
+    if (ended) {
+      list[list.length - 1].key = 'sofpasuk';
+      list[list.length - 1].mark = 'sof_pasuk';
+    }
     /* The etnachta halves the verse: mercha, tipcha and munach lead into it before it and
        into the sof pasuk after it. */
     var et = -1;
@@ -107,11 +175,14 @@
     /* A word joined by a maqaf with no mark of its own belongs to its partner's clause.
        Walking back resolves a chain in one pass. */
     for (i = list.length - 2; i >= 0; i--) {
-      if (list[i].joined && !list[i].key && list[i + 1].key) list[i].key = list[i + 1].key;
+      if (list[i].joined && !list[i].key && list[i + 1].key) {
+        list[i].key = list[i + 1].key;
+        list[i].mark = list[i + 1].mark;
+      }
     }
   }
 
-  /* Every colored word in a string: [{ start, end, key }], where [start, end) runs from the
+  /* Every colored word in a string: [{ start, end, key, mark }], where [start, end) runs from the
      word's first letter to the end of its last letter's marks. A sof pasuq ends a verse; so
      does the end of the string, but then no word is taken to be the sof pasuk word (a sheet
      may quote half a verse). */
@@ -124,7 +195,7 @@
       if (!verse.length) return;
       resolve(verse, ended);
       for (var k = 0; k < verse.length; k++) {
-        if (verse[k].key) out.push({ start: verse[k].start, end: verse[k].end, key: verse[k].key });
+        if (verse[k].key) out.push({ start: verse[k].start, end: verse[k].end, key: verse[k].key, mark: verse[k].mark });
       }
       verse = [];
     }
@@ -141,7 +212,8 @@
         j++;
       }
       if (first >= 0) {
-        verse.push({ start: first, end: last, key: familyOf(text.slice(i, j)), joined: j < n && text.charCodeAt(j) === MAQAF });
+        var word = text.slice(i, j);
+        verse.push({ start: first, end: last, key: familyOf(word), mark: markOf(word), joined: j < n && text.charCodeAt(j) === MAQAF });
       }
       i = j;
     }
@@ -159,18 +231,30 @@
     return (c === 3 && v >= 2) || (c > 3 && c < 42) || (c === 42 && v >= 1 && v <= 6);
   }
 
-  /* key -> '#rrggbb' for a theme and the user's overrides. */
-  function colors(dark, overrides) {
-    var base = PALETTES[dark ? 'dark' : 'light'];
+  function pick(keys, base, overrides) {
     var out = {};
-    KEYS.forEach(function (k) {
+    keys.forEach(function (k) {
       var o = overrides && Object.prototype.hasOwnProperty.call(overrides, k) ? overrides[k] : null;
       out[k] = SES.color.isHex6(o) ? o.toLowerCase() : base[k];
     });
     return out;
   }
 
+  /* family -> '#rrggbb' for a theme and the user's overrides. */
+  function colors(dark, overrides) { return pick(KEYS, PALETTES[dark ? 'dark' : 'light'], overrides); }
+
+  /* mark -> '#rrggbb' for a theme and the user's overrides. */
+  function markColors(dark, overrides) { return pick(MARK_KEYS, MARK_PALETTES[dark ? 'dark' : 'light'], overrides); }
+
+  /* The marks left uncolored, as stored: known marks only, once each, in the chart's order. */
+  function cleanMarksOff(raw) {
+    if (!Array.isArray(raw)) return [];
+    return MARK_KEYS.filter(function (k) { return raw.indexOf(k) !== -1; });
+  }
+
   var NAME = 'ses-trope-';
+  /* A mark's highlight: some marks share a name with a family (segol, revia, geresh). */
+  var MARK_NAME = 'ses-trope-mark-';
   var LOOKS = ['highlight', 'underline'];
 
   /* A tint at about 35% (the Trainer's), or a thick line below the vowels' own underline. */
@@ -182,18 +266,27 @@
     return 'background-color: ' + hex + '59;';
   }
 
-  function rules(map, look) {
-    return KEYS.map(function (k) {
+  function rules(name, keys, map, look) {
+    return keys.map(function (k) {
       if (!SES.color.isHex6(map[k])) throw new Error('bad color');
-      return '::highlight(' + NAME + k + ') { ' + declaration(look, map[k]) + ' }';
+      return '::highlight(' + name + k + ') { ' + declaration(look, map[k]) + ' }';
     }).join('\n');
   }
 
-  /* The module's whole stylesheet. On paper the light palette is always used. */
+  /* 'phrase' or 'mark': what the colors stand for. */
+  function by(opts) { return opts && opts.by === 'mark' ? 'mark' : 'phrase'; }
+
+  /* The module's whole stylesheet. On paper the light palette is always used. By mark, a mark
+     left uncolored has no rule: its words stay in their highlight, unpainted. */
   function css(opts, dark) {
     var look = LOOKS.indexOf(opts.look) !== -1 ? opts.look : 'highlight';
-    return '@media screen {\n' + rules(colors(dark, opts.colors), look) + '\n}\n' +
-      '@media print {\n' + rules(colors(false, opts.colors), look) + '\n}';
+    var sheet = function (theme) {
+      if (by(opts) === 'phrase') return rules(NAME, KEYS, colors(theme, opts.colors), look);
+      var off = cleanMarksOff(opts.marksOff);
+      var on = MARK_KEYS.filter(function (k) { return off.indexOf(k) === -1; });
+      return rules(MARK_NAME, on, markColors(theme, opts.markColors), look);
+    };
+    return '@media screen {\n' + sheet(dark) + '\n}\n' + '@media print {\n' + sheet(false) + '\n}';
   }
 
   SES.trope = {
@@ -201,11 +294,21 @@
     FAMILY: FAMILY,
     PALETTES: PALETTES,
     EXAMPLE: EXAMPLE,
+    MARK_KEYS: MARK_KEYS,
+    MARK: MARK,
+    MARK_GROUP: MARK_GROUP,
+    MARK_PALETTES: MARK_PALETTES,
+    MARK_EXAMPLE: MARK_EXAMPLE,
     HIGHLIGHT_PREFIX: NAME,
+    MARK_PREFIX: MARK_NAME,
     familyOf: familyOf,
+    markOf: markOf,
     words: words,
     poetic: poetic,
     colors: colors,
+    markColors: markColors,
+    cleanMarksOff: cleanMarksOff,
+    by: by,
     declaration: declaration,
     css: css
   };

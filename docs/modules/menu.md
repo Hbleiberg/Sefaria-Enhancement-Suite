@@ -74,7 +74,7 @@ or the focus moving to Sefaria's page closes it. Escape puts the focus back on t
 | Tab | Holds |
 |---|---|
 | Look | Dark mode (Off, On, Follow my device). Hebrew font: its switch, the font list, "Upload your own font". |
-| Read | Vowel colors: Off or one of the three looks, the color scheme, "Change colors" (folded: a color for each vowel, and Reset). Trope colors: Off, Highlight or Underline, the key of the seven phrases, "Change colors" (folded: a color for each phrase in place of the key, and Reset) and "Learn the trope names". Transliteration: its switch, the style list, the size, Adonai or Hashem. |
+| Read | Vowel colors: Off or one of the three looks, the color scheme, "Change colors" (folded: a color for each vowel, and Reset). Trope colors: Off, Highlight or Underline, Color by (Trope phrases or Individual trope), then by phrase the key of the seven phrases and "Change colors" (folded: a color for each phrase in place of the key, and Reset), by mark how many marks are colored and "Choose trope marks" (folded: the twenty-six marks under their phrases, a box and a color each, Color all, Color none and Reset; in the toolbar popup a swatch stands in for each color and "Change colors" opens the options page), and "Learn the trope names". Transliteration: its switch, the style list, the size, Adonai or Hashem. |
 | Listen | Chant-along: its switch, how the sung word is shown, the pause between repeats, the speed, "Keep going", "Follow along". |
 | More | The "Settings button" switch, "Back up settings" (Export, Import), "All options", the brand line. |
 

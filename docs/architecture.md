@@ -115,7 +115,7 @@ focus returns to the same control after a redraw (`SES.ui.keepFocus`).
 Three places draw settings with this one code. The options page passes `full: true`. The
 popup's tabs and the settings button's list pass `full: false` and get the short form: a
 module's `options.js` then leaves out its samples, long notes and lists, and may fold a long
-part away (vowel colors folds its thirteen colors under "Change colors", trope colors its seven). The popup also
+part away (vowel colors folds its thirteen colors under "Change colors", trope colors its seven, or its twenty-six marks under "Choose trope marks"). The popup also
 passes `dialogs: false`.
 
 An `options.js` is in the popup's list and the content list together, or in neither (the

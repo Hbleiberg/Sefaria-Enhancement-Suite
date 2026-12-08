@@ -498,7 +498,35 @@ async function settingsInTabs(s, t, page) {
   await pressKey(page, 'trope.colors');
   await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelectorAll('input[type="color"]').length === 0);
   t.check('trope colors: and folds them away again', (await tgrid()).expanded === 'false' && (await tgrid()).key === 7, await tgrid());
-  await s.setModule('trope', { on: false, colors: {} });
+  /* Colored by mark: the twenty-six open in place, each with a box and its own color. */
+  await pressKey(page, 'opt.trope.by:mark');
+  await until(page, () => !!document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-key="trope.marks"]'));
+  const tmarks = () => page.evaluate(() => {
+    const root = document.querySelector('div[data-ses="menu"]').shadowRoot;
+    const fold = root.querySelector('[data-key="trope.marks"]');
+    const boxes = [...root.querySelectorAll('[data-key^="opt.trope.mark:"]')];
+    const colors = [...root.querySelectorAll('[data-key^="opt.trope.mcolor:"]')];
+    return {
+      expanded: fold.getAttribute('aria-expanded'), boxes: boxes.length, checked: boxes.filter(b => b.checked).length, colors: colors.length,
+      named: colors.every(i => (i.getAttribute('aria-label') || '').length > 3), count: !!root.querySelector('[data-key="trope.count"]'),
+      focus: root.activeElement ? root.activeElement.getAttribute('data-key') : null
+    };
+  });
+  let tm = await tmarks();
+  t.check('trope colors by mark: how many marks are colored, and the marks folded away', tm.expanded === 'false' && tm.boxes === 0 && tm.count, tm);
+  await pressKey(page, 'trope.marks');
+  await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelectorAll('[data-key^="opt.trope.mark:"]').length === 26);
+  tm = await tmarks();
+  v = await view(page);
+  t.check('trope colors by mark: "Choose trope marks" opens the twenty-six, checked, each with a named color, inside the window',
+    tm.expanded === 'true' && tm.boxes === 26 && tm.checked === 26 && tm.colors === 26 && tm.named && tm.focus === 'trope.marks' && !!v.drop && inside(v.drop, v), { tm, drop: v.drop && [v.drop.y, v.drop.b] });
+  await s.shot(page, 'menu-trope-marks');
+  await pressKey(page, 'opt.trope.mark:munach');
+  await until(page, () => !/mark-munach\)/.test(document.querySelector('style[data-ses="trope"]').textContent));
+  t.check('trope colors by mark: a mark unchecked in the list is stored and left uncolored on the page', JSON.stringify((await stored('trope')).marksOff) === '["munach"]', await stored('trope'));
+  await pressKey(page, 'trope.marks');
+  await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelectorAll('[data-key^="opt.trope.mark:"]').length === 0);
+  await s.setModule('trope', { on: false, by: 'phrase', colors: {}, marksOff: [] });
   await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-key="quick.trope:"]').checked);
   await sleep(150);
 

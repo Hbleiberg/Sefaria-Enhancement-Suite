@@ -17,7 +17,7 @@ License, version 3.
 | **Dark mode** | A dark page for texts and sheets: on, off, or following your device. |
 | **Hebrew font** | Read Hebrew text in one of seventeen fonts (print, Torah and cursive), or in a font you upload. Sefaria's own font stays one click away. |
 | **Vowel colors** | Color each letter by its vowel: the letter itself, a highlight behind it, or an underline. Two color schemes, and every color can be changed. |
-| **Trope colors** | Color each word of a chanted verse by its trope phrase (sof pasuk, etnachta, zakef katon, segol, revia, geresh, and the rare marks), as a highlight or an underline, with a key of the seven phrases. Every color can be changed, and vowel colors can be shown at the same time. |
+| **Trope colors** | Color each word of a chanted verse by its trope phrase (sof pasuk, etnachta, zakef katon, segol, revia, geresh, and the rare marks), with a key of the seven phrases, or by its own trope mark, choosing which of the twenty-six to color. Either shows as a highlight or an underline. Every color can be changed, and vowel colors can be shown at the same time. |
 | **Transliteration** | See how the Hebrew is read, in Latin letters, under each verse that has vowels. Five styles (Modern Israeli, Ashkenazi, two academic ones, and syllables with the stress marked), three sizes, and Adonai or Hashem for the four-letter name. |
 | **Chant-along** | On a page of the Torah, press play on a verse and hear it chanted while each Hebrew word lights as it is sung. Repeat a verse, change the speed, read on. The recordings are [PocketTorah](https://github.com/rneiss/PocketTorah)'s (© Russel Neiss & Rabbi Charlie Schwartz, CC BY-SA 4.0, Reform melody). |
 
@@ -70,7 +70,8 @@ After loading, these should all be true:
    settings and the colors go, switch them on and they return.
 9. Trope colors: on Genesis 1, the words up to the etnachta share one color and the rest of
    the verse another; switch cantillation off in Sefaria's text settings and the colors go,
-   switch it on and they return. Psalms is not colored.
+   switch it on and they return. Psalms is not colored. Color by "Individual trope", uncheck all
+   but tipcha under "Choose trope marks": only the tipcha words keep a color.
 10. Transliteration: a line of Latin letters sits under each Hebrew verse; selecting and copying
    a verse gives the verse without that line.
 

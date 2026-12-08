@@ -134,8 +134,84 @@ test('css never carries anything but checked colors', () => {
   assert.match(css, /ses-trope-sofpasuk\) \{ background-color: #d6454159; \}/);
 });
 
-test('the settings keep only valid looks and colors', () => {
-  const s = SES.settings.sanitize({ trope: { on: true, look: 'letter', colors: { revia: '#111111', zz: '#222222', katon: 'blue' } } }).trope;
-  assert.deepEqual(s, { on: true, look: 'highlight', colors: { revia: '#111111' } });
-  assert.deepEqual(SES.settings.sanitize({}).trope, { on: false, look: 'highlight', colors: {} });
+test('the settings keep only valid looks, colors and marks', () => {
+  const s = SES.settings.sanitize({ trope: { on: true, look: 'letter', by: 'word', colors: { revia: '#111111', zz: '#222222', katon: 'blue' },
+    markColors: { tipcha: '#333333', sofpasuk: '#444444', pazer: '#55' }, marksOff: ['pazer', 'zz', 'mercha', 'pazer', 7] } }).trope;
+  assert.deepEqual(s, { on: true, look: 'highlight', by: 'phrase', colors: { revia: '#111111' }, markColors: { tipcha: '#333333' }, marksOff: ['mercha', 'pazer'] });
+  assert.equal(SES.settings.sanitize({ trope: { by: 'mark' } }).trope.by, 'mark');
+  assert.deepEqual(SES.settings.sanitize({}).trope, { on: false, look: 'highlight', by: 'phrase', colors: {}, markColors: {}, marksOff: [] });
+  for (const raw of [null, 'tipcha', { tipcha: true }, 3]) assert.deepEqual(T.cleanMarksOff(raw), [], JSON.stringify(raw));
+  const a = SES.settings.sanitize({}).trope.marksOff, b = SES.settings.sanitize({}).trope.marksOff;
+  assert.notEqual(a, b, 'each read gets its own list');
+});
+
+/* "word=mark" for each colored word. */
+const marks = text => T.words(text).map(w => text.slice(w.start, w.end).replace(/[\u0591-\u05C7]/g, '') + '=' + w.mark).join(' ');
+
+test('by mark: the chart of the twenty-six marks, each with its code points, its heading and its sign', () => {
+  assert.equal(T.MARK_KEYS.length, 26);
+  assert.deepEqual(Object.keys(T.MARK).sort(), Object.keys(T.FAMILY).sort(), 'the same code points as the families');
+  assert.deepEqual([...new Set(Object.values(T.MARK))].sort(), T.MARK_KEYS.filter(k => k !== 'sof_pasuk').sort());
+  assert.deepEqual(Object.keys(T.MARK_GROUP), T.MARK_KEYS);
+  assert.deepEqual(Object.keys(T.MARK_EXAMPLE), T.MARK_KEYS);
+  for (const k of T.MARK_KEYS) assert.ok(T.KEYS.includes(T.MARK_GROUP[k]), k);
+  /* A mark is listed under its family, but for munach: the chart puts it with the sof pasuk
+     (the etnachta takes it back before itself); the list shows it with the etnachta. */
+  for (const [ch, m] of Object.entries(T.MARK)) {
+    if (m !== 'munach') assert.equal(T.MARK_GROUP[m], T.FAMILY[ch], m);
+    assert.equal(T.markOf('ב' + ch + 'ת'), m, 'U+' + ch.codePointAt(0).toString(16));
+  }
+  assert.equal(T.MARK['\u0598'], 'zarka');
+  assert.equal(T.MARK['\u05AE'], 'zarka');
+  for (const k of T.MARK_KEYS.filter(k => k !== 'sof_pasuk')) assert.equal(marks('ב֖ ' + T.MARK_EXAMPLE[k]).split(' ')[1], 'א=' + k, k);
+  assert.equal(marks('ב֖ ' + T.MARK_EXAMPLE.sof_pasuk), 'ב=tipcha א=sof_pasuk');
+});
+
+test('by mark: the last mark decides, and a kadma after the word\'s pashta is that pashta', () => {
+  assert.equal(T.markOf('ק֨ט֙'), 'pashta', 'a pashta written twice, kadma\'s code point first');
+  assert.equal(T.markOf('ק֙ט֙'), 'pashta');
+  assert.equal(T.markOf('ק֙ט֨'), 'pashta');
+  assert.equal(T.markOf('ק֨'), 'kadma');
+  assert.equal(T.markOf('ק֣ט֔'), 'zakef_katon');
+  assert.equal(T.markOf('הָאָֽרֶץ'), null, 'a meteg is no mark');
+});
+
+test('by mark: Genesis 1:1, 1:2 and 1:5, with the sof pasuk word and the maqaf words', () => {
+  assert.equal(marks(GEN[1]), 'בראשית=tipcha ברא=munach אלהים=etnachta את=mercha השמים=tipcha ואת=mercha הארץ=sof_pasuk');
+  assert.equal(marks(GEN[2]), 'והארץ=revia היתה=mercha תהו=pashta ובהו=zakef_katon וחשך=tipcha על=munach פני=munach תהום=etnachta ' +
+    'ורוח=munach אלהים=zakef_katon מרחפת=tipcha על=mercha פני=mercha המים=sof_pasuk');
+  assert.equal(marks(GEN[5]), 'ויקרא=kadma אלהים=mahpach לאור=pashta יום=zakef_katon ולחשך=tipcha קרא=munach לילה=etnachta ' +
+    'ויהי=mercha ערב=mercha ויהי=tipcha בקר=tipcha יום=mercha אחד=sof_pasuk');
+  assert.equal(marks('וַיֹּ֥אמֶר אֱלֹהִ֖ים יְהִ֣י א֑וֹר וַֽיְהִי'), 'ויאמר=mercha אלהים=tipcha יהי=munach אור=etnachta', 'no sof pasuq: no sof pasuk word');
+  for (const w of T.words(GEN[1] + ' ' + GEN[5])) assert.ok(w.key && w.mark, 'every colored word has both');
+});
+
+test('by mark: the palettes are the Trainer\'s, and overrides apply in both themes', () => {
+  assert.equal(T.MARK_PALETTES.light.tipcha, '#3a9e4e');
+  assert.equal(T.MARK_PALETTES.light.sof_pasuk, '#d64541');
+  assert.equal(T.MARK_PALETTES.dark.yerach_ben_yomo, '#8ca5b0');
+  for (const theme of ['light', 'dark']) {
+    assert.deepEqual(Object.keys(T.MARK_PALETTES[theme]), T.MARK_KEYS, theme);
+    for (const k of T.MARK_KEYS) assert.ok(SES.color.isHex6(T.MARK_PALETTES[theme][k]), theme + ' ' + k);
+  }
+  assert.equal(T.markColors(true, {}).tipcha, '#55c06a');
+  assert.equal(T.markColors(true, { tipcha: '#ABCDEF' }).tipcha, '#abcdef');
+  assert.equal(T.markColors(false, { tipcha: 'green' }).tipcha, '#3a9e4e');
+  assert.equal(T.markColors(false, null).pazer, '#bf360c');
+});
+
+test('by mark: one rule per mark still colored, in its own highlight, and nothing else', () => {
+  const all = T.css({ look: 'highlight', by: 'mark', colors: { tipcha: '#000000' }, markColors: {}, marksOff: [] }, false);
+  assert.equal((all.match(/::highlight\(ses-trope-mark-/g) || []).length, 52);
+  assert.doesNotMatch(all, /ses-trope-(sofpasuk|etnachta|katon|segol|revia|geresh|rare)\)/, 'no family rule');
+  assert.match(all, /::highlight\(ses-trope-mark-tipcha\) \{ background-color: #3a9e4e59; \}/);
+  const some = T.css({ look: 'underline', by: 'mark', markColors: { pazer: '#123456', tipcha: 'x;}' }, marksOff: ['tipcha', 'mercha'] }, true);
+  assert.equal((some.match(/::highlight\(ses-trope-mark-/g) || []).length, 48);
+  assert.doesNotMatch(some, /mark-(tipcha|mercha)\)/);
+  assert.match(some, /mark-pazer\) \{ text-decoration-line: underline; text-decoration-color: #123456;/);
+  assert.match(some.slice(some.indexOf('@media print')), /mark-munach\) \{ text-decoration-line: underline; text-decoration-color: #8e5bbf;/);
+  assert.equal(T.css({ look: 'highlight', by: 'mark', markColors: {}, marksOff: T.MARK_KEYS }, false), '@media screen {\n\n}\n@media print {\n\n}');
+  const phrase = T.css({ look: 'highlight', by: 'phrase', colors: {}, markColors: { tipcha: '#000000' }, marksOff: T.MARK_KEYS }, false);
+  assert.equal((phrase.match(/::highlight\(ses-trope-[a-z]+\)/g) || []).length, 14);
+  assert.doesNotMatch(phrase, /ses-trope-mark-/);
 });

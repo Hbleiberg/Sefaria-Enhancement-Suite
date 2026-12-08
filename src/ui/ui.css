@@ -162,6 +162,11 @@ input[type="range"] { accent-color: var(--ui-accent); }
 .popup .nitem .nglyph { font-size: 1.3em; inline-size: 1.2em; }
 .popup .nitem .nname { font-size: .82em; min-inline-size: 0; overflow-wrap: anywhere; }
 .popup .tkey { font-size: .82em; gap: 4px 10px; }
+.popup .tgroup { grid-template-columns: 1fr 1fr; gap: 4px; }
+.popup .tmark { gap: 4px; padding-block: 3px; padding-inline: 5px; font-size: .82em; }
+.popup .tmark label { gap: 4px; }
+.popup .tmark .tglyph { font-size: 1.4em; inline-size: 1em; }
+.popup .tmark input[type="color"] { inline-size: 22px; block-size: 20px; }
 .popup .tabpanel > .mod:has(+ .actions) { border-block-end: 1px solid var(--ui-border); }
 .popup .actions { padding-block: 12px; }
 .popup .foot { padding-block: 10px 6px; border-block-start: 1px solid var(--ui-border); }
@@ -215,6 +220,17 @@ body.options { padding-block-end: 48px; }
 .tkey li { display: inline-flex; align-items: center; gap: 6px; min-inline-size: 0; }
 .tswatch { inline-size: 14px; block-size: 14px; border-radius: 4px; border: 1px solid var(--ui-border); flex: none; }
 .tglyph { font-size: 1.25em; line-height: 1; font-family: "SES sample ezra-sil", "Times New Roman", serif; }
+/* Colored by mark: the marks under their families' headings, a box and a color each. */
+.tmarks { display: grid; gap: 10px; }
+.tgroup { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 8px; }
+.tghead { grid-column: 1 / -1; font-size: .85em; font-weight: 600; color: var(--ui-muted); }
+.tmark { display: flex; align-items: center; gap: 8px; padding-block: 4px; padding-inline: 8px; border: 1px solid var(--ui-border); border-radius: 8px; min-inline-size: 0; }
+.tmark label { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-inline-size: 0; cursor: pointer; }
+.tmark input[type="checkbox"] { margin: 0; flex: none; inline-size: 16px; block-size: 16px; }
+.tmark input[type="color"] { inline-size: 34px; block-size: 28px; padding: 0; border: 1px solid var(--ui-border); border-radius: 6px; background: none; cursor: pointer; flex: none; }
+.tmark .tglyph { font-size: 1.5em; line-height: 1.2; inline-size: 1.3em; text-align: center; flex: none; }
+.tmark .tmname { min-inline-size: 0; overflow-wrap: anywhere; }
+.tmark:has(input[type="checkbox"]:not(:checked)) .tmname { color: var(--ui-muted); }
 .fconfirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 @media (prefers-reduced-motion: reduce) {

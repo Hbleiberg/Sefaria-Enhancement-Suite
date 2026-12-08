@@ -1,22 +1,30 @@
-/* Trope colors: the families of known verses, both looks, overrides, dark and paper palettes,
-   vowel colors on top, the settings in the popup and the options page, and that the ranges
-   follow Sefaria's re-renders. */
+/* Trope colors: the families and the marks of known verses, both looks, overrides, the marks
+   left uncolored, dark and paper palettes, vowel colors on top, the settings in the popup and
+   the options page, and that the ranges follow Sefaria's re-renders. */
 import { pickTab, until, leftovers, sleep, coloredPixels } from './lib.mjs';
 
 const KEYS = ['sofpasuk', 'etnachta', 'katon', 'segol', 'revia', 'geresh', 'rare'];
-/* Genesis 1:1, word by word, as the Torah Trainer colors it. */
+const MARK_KEYS = ['mercha', 'tipcha', 'munach', 'etnachta', 'sof_pasuk', 'mahpach', 'pashta', 'yetiv', 'zakef_katon',
+  'zakef_gadol', 'zarka', 'segol', 'shalshelet', 'revia', 'darga', 'tevir', 'kadma', 'geresh', 'geresh_muqdam', 'gershayim',
+  'telisha_ketana', 'telisha_gedola', 'pazer', 'mercha_kefula', 'karnei_parah', 'yerach_ben_yomo'];
+/* The highlights of each set, as [registered name, what the check calls it]. */
+const FAMS = KEYS.map(k => ['ses-trope-' + k, k]);
+const MARKS = MARK_KEYS.map(k => ['ses-trope-mark-' + k, k]);
+/* Genesis 1:1, word by word, as the Torah Trainer colors it: by phrase and by mark. */
 const GEN_1_1 = 'בראשית=etnachta ברא=etnachta אלהים=etnachta את=sofpasuk השמים=sofpasuk ואת=sofpasuk הארץ=sofpasuk';
+const GEN_1_1_MARKS = 'בראשית=tipcha ברא=munach אלהים=etnachta את=mercha השמים=tipcha ואת=mercha הארץ=sof_pasuk';
 
-/* Everything SES has registered, read from the page's side: the words of the first Hebrew
-   block in order, and the families of the block that holds a given verse. */
-const state = (page, ref) => page.evaluate(([keys, ref]) => {
+/* Everything SES has registered in one set (the families unless named), read from the page's
+   side: the words of the first Hebrew block in order, and those of the block that holds a
+   given verse. */
+const state = (page, ref, set) => page.evaluate(([names, ref]) => {
   const out = { total: 0, stale: 0, names: [], priority: [], verse: [], at: [], rule: '' };
   const first = document.querySelector('p.segmentText > .contentSpan.he, .sheetItem .he .sourceContentText');
   const seg = ref ? document.querySelector('.basetext .segment[data-ref="' + ref + '"] p.segmentText > .contentSpan.he') : null;
   const inFirst = [], inRef = [];
   const word = live => live.toString().replace(/[֑-ׇ]/g, '');
-  for (const k of keys) {
-    const h = CSS.highlights.get('ses-trope-' + k);
+  for (const [name, k] of names) {
+    const h = CSS.highlights.get(name);
     if (!h) continue;
     out.names.push(k);
     out.priority.push(h.priority);
@@ -36,7 +44,7 @@ const state = (page, ref) => page.evaluate(([keys, ref]) => {
   const style = document.querySelector('style[data-ses="trope"]');
   out.rule = style ? style.textContent : '';
   return out;
-}, [KEYS, ref || null]);
+}, [set || FAMS, ref || null]);
 
 const verseBox = (page, ref) => page.evaluate(ref => {
   const r = document.querySelector('.basetext .segment' + (ref ? '[data-ref="' + ref + '"]' : '')).getBoundingClientRect();
@@ -85,6 +93,46 @@ export default async function trope(s, t, { live }) {
   await s.setModule('trope', { colors: {} });
   await until(page, () => !/#123456/.test(document.querySelector('style[data-ses="trope"]').textContent));
 
+  /* By mark: every word moves to its own mark's highlight, and the families empty out. */
+  await s.setModule('trope', { by: 'mark' });
+  await until(page, () => /ses-trope-mark-tipcha/.test(document.querySelector('style[data-ses="trope"]').textContent) && CSS.highlights.get('ses-trope-mark-tipcha').size > 0);
+  let ms = await state(page, 'Genesis 1:2', MARKS);
+  let fs = await state(page, null, FAMS);
+  t.check('by mark: twenty-six more highlights, under vowel colors; every word moved across and none is left in a family',
+    ms.names.length === 26 && ms.priority.every(p => p === -1) && ms.total === initial && fs.total === 0 && fs.names.length === 7, { marks: ms.total, fams: fs.total, initial });
+  t.check('by mark: Genesis 1:1 word by word, the last word the sof pasuk', ms.verse.join(' ') === GEN_1_1_MARKS, ms.verse.join(' '));
+  t.check('by mark: Genesis 1:2, the pashta written twice and the maqaf words',
+    ms.at.join(' ') === 'והארץ=revia היתה=mercha תהו=pashta ובהו=zakef_katon וחשך=tipcha על=munach פני=munach תהום=etnachta ' +
+      'ורוח=munach אלהים=zakef_katon מרחפת=tipcha על=mercha פני=mercha המים=sof_pasuk', ms.at.join(' '));
+  t.check('by mark: one rule per mark in the Trainer\'s colors, and no family rule',
+    (ms.rule.match(/::highlight\(ses-trope-mark-/g) || []).length === 52 && /mark-tipcha\) \{ background-color: #3a9e4e59; \}/.test(ms.rule) &&
+    !/ses-trope-sofpasuk\)/.test(ms.rule), ms.rule.slice(0, 200));
+  const bm = await coloredPixels(page, box);
+  t.check('by mark: the colors are really painted', bm > 1000, { bm });
+  await s.shot(page, 'trope-by-mark');
+  await s.setModule('trope', { marksOff: MARK_KEYS.filter(k => k !== 'tipcha' && k !== 'etnachta') });
+  await until(page, () => !/mark-mercha\)/.test(document.querySelector('style[data-ses="trope"]').textContent));
+  ms = await state(page, null, MARKS);
+  const two = await coloredPixels(page, box);
+  t.check('by mark: only the marks left checked are painted; the rest keep their ranges, unpainted',
+    (ms.rule.match(/::highlight\(ses-trope-mark-/g) || []).length === 4 && ms.total === initial && two > 200 && two < bm, { two, bm, total: ms.total });
+  await s.shot(page, 'trope-by-mark-two');
+  await s.setModule('trope', { marksOff: MARK_KEYS });
+  await until(page, () => !/::highlight/.test(document.querySelector('style[data-ses="trope"]').textContent));
+  t.check('by mark: with every mark unchecked nothing is painted', (await coloredPixels(page, box)) === 0);
+  await s.setModule('trope', { marksOff: [] });
+  await page.evaluate(() => window.fixture.setVowels('partial'));
+  await until(page, m => m.every(([n]) => CSS.highlights.get(n).size === 0), MARKS);
+  t.check('by mark: cantillation switched off in the reader, nothing is colored', (await coloredPixels(page, box)) === 0);
+  await page.evaluate(() => window.fixture.setVowels('all'));
+  await settled(page);
+  ms = await state(page, null, MARKS);
+  t.check('by mark: cantillation back on, the same marks again', ms.total === initial && ms.stale === 0 && ms.verse.join(' ') === GEN_1_1_MARKS, { total: ms.total, stale: ms.stale });
+  await s.setModule('trope', { by: 'phrase' });
+  await until(page, () => CSS.highlights.get('ses-trope-sofpasuk').size > 0 && /ses-trope-sofpasuk\)/.test(document.querySelector('style[data-ses="trope"]').textContent));
+  fs = await state(page, null, FAMS);
+  t.check('back to phrases: the words move back, and no mark keeps one', fs.total === initial && fs.verse.join(' ') === GEN_1_1 && (await state(page, null, MARKS)).total === 0, { total: fs.total });
+
   /* With vowel colors: both are drawn, the vowels on top. */
   await s.setModule('nikud', { on: true, look: 'letter', scheme: 'default', colors: {} });
   await until(page, () => !!CSS.highlights.get('ses-nik-a') && CSS.highlights.get('ses-nik-a').size > 0);
@@ -104,7 +152,7 @@ export default async function trope(s, t, { live }) {
   /* Sefaria re-renders: cantillation off, everything off, both back on, more text, a second
      panel, the sidebar, Hebrew only. The ranges follow, and none is left on text that is gone. */
   await page.evaluate(() => window.fixture.setVowels('partial'));
-  await until(page, k => k.every(x => CSS.highlights.get('ses-trope-' + x).size === 0), KEYS);
+  await until(page, k => k.every(([n]) => CSS.highlights.get(n).size === 0), FAMS);
   t.check('cantillation switched off in the reader: nothing is colored', (await coloredPixels(page, box)) === 0);
   await page.evaluate(() => window.fixture.setVowels('none'));
   await sleep(300);
@@ -156,6 +204,13 @@ export default async function trope(s, t, { live }) {
   await sleep(200);
   t.check('on a dark page the colors are painted', (await coloredPixels(page, await verseBox(page))) > 1000);
   await s.shot(page, 'trope-dark');
+  await s.setModule('trope', { by: 'mark' });
+  await until(page, () => /mark-tipcha\) \{ background-color: #55c06a59/.test(document.querySelector('style[data-ses="trope"]').textContent));
+  st = await state(page, null, MARKS);
+  t.check('by mark on a dark page: the brighter set, and paper keeps the light one',
+    /mark-tipcha\) \{ background-color: #3a9e4e59/.test(st.rule.slice(st.rule.indexOf('@media print'))) && st.total > 0 && (await coloredPixels(page, await verseBox(page))) > 1000);
+  await s.shot(page, 'trope-dark-by-mark');
+  await s.setModule('trope', { by: 'phrase' });
   await s.setModule('dark', { on: false });
   await until(page, () => /ses-trope-sofpasuk\) \{ background-color: #d64541/.test(document.querySelector('style[data-ses="trope"]').textContent));
 
@@ -164,12 +219,12 @@ export default async function trope(s, t, { live }) {
   await until(sheet, () => !!CSS.highlights.get('ses-trope-sofpasuk'));
   await settled(sheet);
   const sh = await state(sheet);
-  const editable = await sheet.evaluate(keys => {
+  const editable = await sheet.evaluate(names => {
     const ed = document.querySelector('[contenteditable]');
     let n = 0;
-    for (const k of keys) for (const r of CSS.highlights.get('ses-trope-' + k)) if (ed && ed.contains(r.startContainer)) n++;
+    for (const [name] of names) for (const r of CSS.highlights.get(name)) if (ed && ed.contains(r.startContainer)) n++;
     return n;
-  }, KEYS);
+  }, FAMS);
   t.check('a sheet is colored, and a block being edited is left alone', sh.total > 10 && sh.stale === 0 && editable === 0 && sh.verse.join(' ') === GEN_1_1, { total: sh.total, editable, verse: sh.verse.join(' ') });
   await s.shot(sheet, 'trope-sheet');
   await sheet.close();
@@ -196,8 +251,39 @@ export default async function trope(s, t, { live }) {
   await until(page, () => /text-decoration-line/.test(document.querySelector('style[data-ses="trope"]').textContent));
   t.check('choosing a look in the popup changes the open page', true);
   await s.shot(popup, 'trope-popup');
+  /* By mark in the popup: the marks are chosen in place; their colors are one press away. */
+  await popup.click('[data-key="opt.trope.by:mark"]');
+  await until(popup, () => !!document.querySelector('[data-key="trope.marks"]'));
+  const pm = () => popup.evaluate(() => {
+    const fold = document.querySelector('[data-key="trope.marks"]');
+    const boxes = [...document.querySelectorAll('[data-key^="opt.trope.mark:"]')];
+    return {
+      expanded: fold.getAttribute('aria-expanded'), count: (document.querySelector('[data-key="trope.count"]') || {}).textContent || '',
+      boxes: boxes.length, checked: boxes.filter(b => b.checked).length, named: boxes.every(b => b.closest('label').textContent.trim().length > 3),
+      colors: document.querySelectorAll('input[type=color]').length, swatches: document.querySelectorAll('.tmark .tswatch').length,
+      opens: (document.querySelector('[data-key="trope.colors"]') || { getAttribute: () => null }).getAttribute('title')
+    };
+  });
+  let pmv = await pm();
+  t.check('by mark in the popup: how many marks are colored, and the marks folded away', pmv.expanded === 'false' && pmv.boxes === 0 && /26.*26/.test(pmv.count), pmv);
+  await popup.click('[data-key="trope.marks"]');
+  await until(popup, () => document.querySelectorAll('[data-key^="opt.trope.mark:"]').length === 26);
+  pmv = await pm();
+  t.check('"Choose trope marks" opens the twenty-six, each named and checked, with a swatch, and "Change colors" opens the options page',
+    pmv.expanded === 'true' && pmv.boxes === 26 && pmv.checked === 26 && pmv.named && pmv.colors === 0 && pmv.swatches === 26 && !!pmv.opens, pmv);
+  await s.shot(popup, 'trope-popup-marks');
+  await popup.click('[data-key="opt.trope.mark:tipcha"]');
+  await until(page, () => !/mark-tipcha\)/.test(document.querySelector('style[data-ses="trope"]').textContent));
+  t.check('unchecking a mark in the popup uncolors it on the open page', JSON.stringify((await s.ext(() => globalThis.SES.settings.load().then(x => x.trope.marksOff)))) === '["tipcha"]');
+  await popup.click('[data-key="trope.none"]');
+  await until(page, () => !/::highlight/.test(document.querySelector('style[data-ses="trope"]').textContent));
+  await until(popup, () => document.querySelectorAll('[data-key^="opt.trope.mark:"]:checked').length === 0);
+  await popup.click('[data-key="trope.all"]');
+  await until(page, () => (document.querySelector('style[data-ses="trope"]').textContent.match(/::highlight/g) || []).length === 52);
+  await until(popup, () => document.querySelectorAll('[data-key^="opt.trope.mark:"]:checked').length === 26);
+  t.check('"Color none" and "Color all" uncheck and check every mark', (await pm()).checked === 26);
   await popup.close();
-  await s.setModule('trope', { look: 'highlight' });
+  await s.setModule('trope', { look: 'highlight', by: 'phrase' });
 
   /* The options page: seven named color inputs, a change, the reset. */
   const opt = await s.optionsPage();
@@ -234,10 +320,50 @@ export default async function trope(s, t, { live }) {
   await until(page, () => !/#ff00aa/.test(document.querySelector('style[data-ses="trope"]').textContent));
   t.check('confirming puts the colors back', (await s.ext(() => globalThis.SES.settings.load().then(x => Object.keys(x.trope.colors).length))) === 0);
 
+  /* By mark on the options page: a box and a named color per mark, under the families. */
+  await opt.click('[data-key="opt.trope.by:mark"]');
+  await until(opt, () => document.querySelectorAll('[data-mod="trope"] input[type=color]').length === 26);
+  const om = await opt.evaluate(() => {
+    const card = document.querySelector('[data-mod="trope"]');
+    const inputs = [...card.querySelectorAll('input[type=color]')];
+    const boxes = [...card.querySelectorAll('[data-key^="opt.trope.mark:"]')];
+    return {
+      named: inputs.every(i => /\S{3}/.test(i.getAttribute('aria-label') || '')) && boxes.every(b => b.closest('label').textContent.trim().length > 3),
+      boxes: boxes.length, checked: boxes.filter(b => b.checked).length,
+      groups: [...card.querySelectorAll('.tgroup')].map(g => g.getAttribute('aria-label')).filter(Boolean).length,
+      first: inputs[0].getAttribute('data-key') + '=' + inputs[0].value,
+      sample: card.querySelectorAll('.nsample span').length,
+      keys: [...card.querySelectorAll('[data-key]')].map(e => e.getAttribute('data-key'))
+    };
+  });
+  t.check('by mark: twenty-six checked marks with a named color each, under the seven families',
+    om.named && om.boxes === 26 && om.checked === 26 && om.groups === 7 && om.first === 'opt.trope.mcolor:mercha=#3b82c4' && new Set(om.keys).size === om.keys.length, om);
+  t.check('by mark: the sample verses are colored mark by mark', om.sample === 13, om.sample);
+  await opt.evaluate(() => document.querySelector('[data-mod="trope"]').scrollIntoView());
+  await sleep(150);
+  await s.shot(opt, 'trope-options-by-mark');
+  await opt.click('[data-key="opt.trope.mark:pazer"]');
+  await until(page, () => !/mark-pazer\)/.test(document.querySelector('style[data-ses="trope"]').textContent));
+  await until(opt, () => !document.querySelector('[data-key="opt.trope.mark:pazer"]').checked);
+  await opt.evaluate(() => {
+    const i = document.querySelector('[data-key="opt.trope.mcolor:pazer"]');
+    i.value = '#00aa77';
+    i.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await until(page, () => /mark-pazer\) \{ background-color: #00aa7759/.test(document.querySelector('style[data-ses="trope"]').textContent));
+  const picked = await s.ext(() => globalThis.SES.settings.load().then(x => x.trope));
+  t.check('a color picked for an unchecked mark checks it and reaches the open page', picked.markColors.pazer === '#00aa77' && picked.marksOff.length === 0, picked);
+  await until(opt, () => document.querySelector('[data-key="opt.trope.mark:pazer"]').checked && document.querySelector('[data-key="trope.reset"]').getAttribute('aria-disabled') !== 'true');
+  await opt.click('[data-key="trope.reset"]');
+  await opt.click('[data-key="trope.reset.yes"]');
+  await until(page, () => !/#00aa77/.test(document.querySelector('style[data-ses="trope"]').textContent));
+  t.check('by mark: Reset puts the marks\' colors back and leaves the phrases\' alone',
+    (await s.ext(() => globalThis.SES.settings.load().then(x => Object.keys(x.trope.markColors).length))) === 0);
+
   /* Off, without a reload: nothing left. */
   await s.setModule('trope', { on: false });
-  await until(page, () => !CSS.highlights.get('ses-trope-sofpasuk') && !document.querySelector('style[data-ses="trope"]'));
-  t.check('switching off leaves nothing behind', (await leftovers(page)).length === 0, await leftovers(page));
+  await until(page, () => !CSS.highlights.get('ses-trope-sofpasuk') && !CSS.highlights.get('ses-trope-mark-tipcha') && !document.querySelector('style[data-ses="trope"]'));
+  t.check('switching off (colored by mark) leaves nothing behind', (await leftovers(page)).length === 0, await leftovers(page));
   /* (Back to the layout the page started in; the fixture marks the verse that was clicked.) */
   await page.evaluate(() => { window.fixture.state.panels = 1; window.fixture.state.sidebar = false; window.fixture.state.lang = 'bilingual'; window.fixture.state.loaded = 5; window.fixture.render(); });
   const offCount = await coloredPixels(page, await verseBox(page));
@@ -249,7 +375,7 @@ export default async function trope(s, t, { live }) {
   await page.close();
 
   if (live) {
-    await s.setModule('trope', { on: true, look: 'highlight', colors: {} });
+    await s.setModule('trope', { on: true, look: 'highlight', by: 'phrase', colors: {}, markColors: {}, marksOff: [] });
     const lp = await s.livePage('https://www.sefaria.org/Genesis.1?lang=bi');
     await until(lp, () => !!document.querySelector('p.segmentText > .contentSpan.he') && !!CSS.highlights.get('ses-trope-sofpasuk'), null, 45000);
     await sleep(3000);
@@ -259,6 +385,12 @@ export default async function trope(s, t, { live }) {
     t.check('live reader: Genesis 1:1 is colored as in the Trainer', ls.verse.join(' ') === GEN_1_1, ls.verse.join(' '));
     t.check('live reader: Genesis 1:2 too', ls.at.length === 14 && ls.at[0] === 'והארץ=revia' && ls.at[13] === 'המים=sofpasuk', ls.at.join(' '));
     await s.shot(lp, 'trope-live-reader');
+    await s.setModule('trope', { by: 'mark' });
+    await until(lp, () => CSS.highlights.get('ses-trope-mark-tipcha').size > 0);
+    const lm = await state(lp, null, MARKS);
+    t.check('live reader by mark: Genesis 1:1 word by word', lm.verse.join(' ') === GEN_1_1_MARKS && lm.total === ls.total, lm.verse.join(' '));
+    await s.shot(lp, 'trope-live-by-mark');
+    await s.setModule('trope', { by: 'phrase' });
     await lp.close();
     const ps = await s.livePage('https://www.sefaria.org/Psalms.1?lang=bi');
     await until(ps, () => !!document.querySelector('p.segmentText > .contentSpan.he') && !!CSS.highlights.get('ses-trope-sofpasuk'), null, 45000);

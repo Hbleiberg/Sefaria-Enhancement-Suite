@@ -1,6 +1,7 @@
 /* Trope colors: the content side. Each word of a cantillated verse becomes a StaticRange in
-   one of seven named highlights, one per clause family; the colors are style rules. Sefaria's
-   elements and text nodes are read and never changed. docs/modules/trope.md. */
+   one named highlight: one per clause family, or, colored by mark, one per mark. The colors
+   are style rules. Sefaria's elements and text nodes are read and never changed.
+   docs/modules/trope.md. */
 (function (g) {
   'use strict';
   var SES = g.SES;
@@ -12,7 +13,9 @@
   var PRIORITY = -1;
 
   var byKey = null;        // family -> Highlight (SES keeps its own map and never iterates the registry)
-  var marked = null;       // block element -> [{ key, range }]
+  var byMark = null;       // mark -> Highlight
+  var mode = 'phrase';     // which of the two sets holds the ranges now
+  var marked = null;       // block element -> [{ key, mark, range }]
   var refs = null;         // block element -> its ref, for the poetic books
   var queue = [];
   var queued = null;       // Set of elements waiting
@@ -24,11 +27,25 @@
     ctx.styles.set(STYLE_ID, trope.css(ctx.opts, ctx.isDark()));
   }
 
+  /* The highlight a word's range belongs in. */
+  function home(w) { return mode === 'mark' ? byMark[w.mark] : byKey[w.key]; }
+
   function unmark(el) {
     var list = marked.get(el);
     if (!list) return;
-    for (var i = 0; i < list.length; i++) byKey[list[i].key].delete(list[i].range);
+    for (var i = 0; i < list.length; i++) home(list[i]).delete(list[i].range);
     marked.delete(el);
+  }
+
+  /* Colored by the other set now: the same ranges move across; no text is read again. */
+  function regroup(next) {
+    if (next === mode) return;
+    var from = mode === 'mark' ? byMark : byKey;
+    Object.keys(from).forEach(function (k) { from[k].clear(); });
+    mode = next;
+    marked.forEach(function (list) {
+      for (var i = 0; i < list.length; i++) home(list[i]).add(list[i].range);
+    });
   }
 
   function mark(el) {
@@ -39,9 +56,9 @@
     if (!found.length) return;
     var list = [];
     for (var i = 0; i < found.length; i++) {
-      var range = SES.textWalk.range(flat, found[i].start, found[i].end);
-      byKey[found[i].key].add(range);
-      list.push({ key: found[i].key, range: range });
+      var w = { key: found[i].key, mark: found[i].mark, range: SES.textWalk.range(flat, found[i].start, found[i].end) };
+      home(w).add(w.range);
+      list.push(w);
     }
     marked.set(el, list);
   }
@@ -70,6 +87,8 @@
   SES.registry.implement('trope', {
     init: function (ctx) {
       byKey = {};
+      byMark = {};
+      mode = trope.by(ctx.opts);
       marked = new Map();
       refs = new Map();
       queue = [];
@@ -78,6 +97,11 @@
         byKey[k] = new g.Highlight();
         byKey[k].priority = PRIORITY;
         g.CSS.highlights.set(trope.HIGHLIGHT_PREFIX + k, byKey[k]);
+      });
+      trope.MARK_KEYS.forEach(function (k) {
+        byMark[k] = new g.Highlight();
+        byMark[k].priority = PRIORITY;
+        g.CSS.highlights.set(trope.MARK_PREFIX + k, byMark[k]);
       });
       paint(ctx);
       offTheme = SES.bus.on('theme', ctx.guard(function () { paint(ctx); }));
@@ -90,8 +114,12 @@
         enqueue(ctx, el);
       }));
     },
-    /* The look and the colors only change the style rules; the ranges stay. */
-    update: function (opts, ctx) { paint(ctx); },
+    /* The look, the colors and the marks left uncolored only change the style rules; the
+       ranges stay (switching between phrase and mark moves them across). */
+    update: function (opts, ctx) {
+      regroup(trope.by(opts));
+      paint(ctx);
+    },
     teardown: function () {
       if (unsubscribe) unsubscribe();
       if (offTheme) offTheme();
@@ -101,7 +129,9 @@
       queue = [];
       queued = null;
       if (byKey) trope.KEYS.forEach(function (k) { g.CSS.highlights.delete(trope.HIGHLIGHT_PREFIX + k); });
-      byKey = null;
+      if (byMark) trope.MARK_KEYS.forEach(function (k) { g.CSS.highlights.delete(trope.MARK_PREFIX + k); });
+      byKey = byMark = null;
+      mode = 'phrase';
       marked = null;
       refs = null;
       SES.styles.remove(STYLE_ID);
