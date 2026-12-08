@@ -83,7 +83,9 @@ the license file beside it and in the bundle's own header.
 ## Ideas and behavior, no code
 
 - **IvritSuite (Hebrew Blender).** The vowel keys, palettes, font list, transliteration styles and reading tools are
-  ported from IvritSuite's Torah Trainer by its author, who is also SES's maintainer. IvritSuite
+  ported from IvritSuite's Torah Trainer by its author, who is also SES's maintainer. So are the
+  trope colors: the chart of which family each cantillation mark belongs to, the three rules
+  that read a word's place in its verse, and the two palettes. IvritSuite
   is published under CC BY-NC-SA 4.0; what is re-implemented here is offered under GPL-3.0 by the
   same author. The chant-along module follows the Trainer's behavior; its timing table, its
   repairs and the audit behind them were made afresh from PocketTorah's files, and nothing was

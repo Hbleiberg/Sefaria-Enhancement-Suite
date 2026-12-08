@@ -47,7 +47,7 @@ node test/e2e/run.mjs firefox --live           # also the real site (needs netwo
   interception at `https://www.sefaria.org/ses-fixture/…` and
   `https://voices.sefaria.org/ses-fixture/…`, so the package under test is the shipped one with
   its real host list. `fixture.js` builds Sefaria's element tree and re-renders the way React
-  does (`fixture.setVowels`, `setLanguage`, `setLayout`, `setFlow`, `loadMore`, `addPanel`,
+  does (`fixture.setVowels('all' | 'partial' | 'none')`: vowels and cantillation, vowels only, neither; `setLanguage`, `setLayout`, `setFlow`, `loadMore`, `addPanel`,
   `openSidebar`) and logs the events Sefaria handles (`fixture.log`). Each panel has Sefaria's bar
   with its "A" (`setInterface('hebrew')` mirrors it), and `fixture.popup('add' | 'remove' |
   'show' | 'hide')` puts Sefaria's pop-up over the page the two ways Sefaria can: by adding the

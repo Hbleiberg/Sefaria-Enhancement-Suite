@@ -20,7 +20,12 @@
     if (html != null) n.innerHTML = html;
     return n;
   }
-  function heHtml(v) { return state.vowels === 'all' ? v.he : v.he.replace(MARKS, ''); }
+  /* 'all': vowels and cantillation; 'partial': vowels only (Sefaria also drops the meteg); 'none'. */
+  var TEAMIM = /[\u0591-\u05AF\u05BD]/g;
+  function heHtml(v) {
+    if (state.vowels === 'all') return v.he;
+    return v.he.replace(state.vowels === 'partial' ? TEAMIM : MARKS, '');
+  }
 
   function segment(v, i) {
     var seg = el('div', 'segment showNamedEntityLinks');

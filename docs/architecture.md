@@ -115,11 +115,11 @@ focus returns to the same control after a redraw (`SES.ui.keepFocus`).
 Three places draw settings with this one code. The options page passes `full: true`. The
 popup's tabs and the settings button's list pass `full: false` and get the short form: a
 module's `options.js` then leaves out its samples, long notes and lists, and may fold a long
-part away (vowel colors folds its thirteen colors under "Change colors"). The popup also
+part away (vowel colors folds its thirteen colors under "Change colors", trope colors its seven). The popup also
 passes `dialogs: false`.
 
 An `options.js` is in the popup's list and the content list together, or in neither (the
-build checks it): fonts, vowel colors and chant-along are in both; transliteration's only
+build checks it): fonts, vowel colors, trope colors and chant-along are in both; transliteration's only
 draws a sample, so it stays on the options page. Because the file loads on every Sefaria
 page, it must do nothing when it loads and reach the page only through `env`: no sample font
 (`document.fonts`), no packaged URL, no store listener outside `full`. In Sefaria's page, in
@@ -140,7 +140,7 @@ on the page; `docs/modules/menu.md` → *The tabs*). A module gets a switch. Two
 change that:
 
 - `quick: '<option>'`: a segmented control of Off plus that enum option's values (dark mode,
-  vowel colors). A value whose `valueRequires` capability is missing is left out.
+  vowel colors, trope colors). A value whose `valueRequires` capability is missing is left out.
 - `pick: '<option>'`: the switch, and under it a drop-down list. Choosing an item also switches
   the module on. The list is `SES.pickers[id](current)` where the module supplies one (it
   resolves to `[{ label, items: [{ value, label }] }]`: the font list), and otherwise the

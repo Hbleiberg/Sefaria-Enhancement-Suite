@@ -416,7 +416,7 @@ async function settingsInTabs(s, t, page) {
   const want = ['opt.nikud.scheme:default', 'opt.nikud.scheme:classroom', 'nikud.colors', 'on.translit', 'pick.translit',
     'opt.translit.size:small', 'opt.translit.size:large', 'opt.translit.name:adonai', 'opt.translit.name:hashem'];
   t.check('Read: the color scheme, "Change colors", and the transliteration\'s list, size and name; nothing is offered twice',
-    !!v.drop && want.every(k => v.drop.seen.includes(k)) && !v.drop.seen.some(k => /^opt\.nikud\.(look|color)|^opt\.translit\.style/.test(k)) &&
+    !!v.drop && want.every(k => v.drop.seen.includes(k)) && !v.drop.seen.some(k => /^opt\.nikud\.(look|color)|^opt\.trope\.(look|color)|^opt\.translit\.style/.test(k)) &&
     new Set(v.drop.keys).size === v.drop.keys.length, v.drop && v.drop.seen);
   await pressKey(page, 'quick.nikud:letter');
   await until(page, () => !!document.querySelector('style[data-ses="nikud"]'));
@@ -466,6 +466,35 @@ async function settingsInTabs(s, t, page) {
   await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelectorAll('input[type="color"]').length === 0);
   t.check('and "Change colors" folds them away again', (await grid()).expanded === 'false', await grid());
   await s.setModule('nikud', { on: false, scheme: 'default', colors: {} });
+
+  /* Trope colors: the key of the seven families, and their colors folded the same way. */
+  await pressKey(page, 'quick.trope:highlight');
+  await until(page, () => !!document.querySelector('style[data-ses="trope"]'));
+  const tgrid = () => page.evaluate(() => {
+    const root = document.querySelector('div[data-ses="menu"]').shadowRoot;
+    const fold = root.querySelector('[data-key="trope.colors"]');
+    const inputs = [...root.querySelectorAll('input[type="color"]')];
+    const key = root.querySelector('.tkey');
+    return {
+      expanded: fold.getAttribute('aria-expanded'), n: inputs.length, named: inputs.every(i => (i.getAttribute('aria-label') || '').length > 3),
+      key: key ? key.querySelectorAll('li').length : 0, focus: root.activeElement ? root.activeElement.getAttribute('data-key') : null
+    };
+  });
+  let tg = await tgrid();
+  t.check('trope colors: the key of the seven phrases shows, and the colors start folded away', tg.expanded === 'false' && tg.n === 0 && tg.key === 7, tg);
+  await pressKey(page, 'trope.colors');
+  await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelectorAll('input[type="color"]').length === 7);
+  tg = await tgrid();
+  v = await view(page);
+  t.check('trope colors: "Change colors" opens seven named colors in place of the key, inside the window',
+    tg.expanded === 'true' && tg.n === 7 && tg.named && tg.key === 0 && tg.focus === 'trope.colors' && !!v.drop && inside(v.drop, v) && v.drop.spill <= 1, { tg, drop: v.drop && [v.drop.y, v.drop.b] });
+  await s.shot(page, 'menu-trope-colors');
+  await pressKey(page, 'trope.colors');
+  await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelectorAll('input[type="color"]').length === 0);
+  t.check('trope colors: and folds them away again', (await tgrid()).expanded === 'false' && (await tgrid()).key === 7, await tgrid());
+  await s.setModule('trope', { on: false, colors: {} });
+  await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-key="quick.trope:"]').checked);
+  await sleep(150);
 
   await pressKey(page, 'on.translit');
   await until(page, () => !!document.querySelector('[data-ses-translit]'));

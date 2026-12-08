@@ -17,7 +17,7 @@ session. Package: `dist/artifacts/ses-firefox-<version>.zip` (`npm run package`)
 **Add-on URL (slug):** `sefaria-enhancement-suite`
 
 **Summary** (250 characters at most):
-Optional reading tools for Sefaria: dark mode, a choice of seventeen Hebrew fonts, color-coded vowels, transliteration and chant-along for the Torah. Each tool is switched on by itself, and nothing is collected.
+Optional reading tools for Sefaria: dark mode, a choice of seventeen Hebrew fonts, vowel and trope colors, transliteration and chant-along for the Torah. Each tool is switched on by itself, and nothing is collected.
 
 **Description (English):**
 
@@ -31,6 +31,8 @@ WHAT YOU GET
 • Hebrew font. Read the Hebrew in one of seventeen fonts: print fonts, Torah-scroll (STaM) fonts and cursive ones, including Ezra SIL, Keter Aram Tsova, Frank Ruhl Libre, Noto Rashi Hebrew and a font made for dyslexic readers. You can also add a font of your own, and Sefaria's own font stays one click away.
 
 • Vowel colors. Each letter is colored by the vowel it carries, so a kamatz, a segol or a shva is easy to spot. Show the color on the letter, as a highlight behind it, or as an underline. Two color schemes are included, and every color can be changed.
+
+• Trope colors. Each word of a chanted verse is colored by its trope phrase (sof pasuk, etnachta, zakef katon, segol, revia, geresh, and the rare marks), as a highlight behind the word or a thick line under it, with a key of the seven phrases. Every color can be changed, and vowel colors can be shown at the same time.
 
 • Transliteration. A line of Latin letters under each verse that has vowels shows how it is read. Five styles: Modern Israeli, Ashkenazi, two academic styles (SBL and Brill), and syllables with the stress marked. Choose the size, and whether the four-letter name is written Adonai or Hashem.
 
@@ -192,10 +194,10 @@ web_accessible_resources.
 How to test:
 1. No account, sign-in or payment is needed, on Sefaria or in the extension.
 2. Open https://www.sefaria.org/Genesis.1?lang=bi . With the extension just installed every tool is off. The one thing added to the page is a small settings button (the extension's logo) after Sefaria's "A" button at the top of the text, with a note that says what it is; pressing it opens the same list as the toolbar button.
-3. Click the extension's toolbar button. Its list has four tabs: Look (dark mode, Hebrew font), Read (vowel colors, transliteration), Listen (chant-along) and More. A dot on a tab marks a tool that is on. Under More is a switch, "Settings button", which takes that button off the page.
+3. Click the extension's toolbar button. Its list has four tabs: Look (dark mode, Hebrew font), Read (vowel colors, trope colors, transliteration), Listen (chant-along) and More. A dot on a tab marks a tool that is on. Under More is a switch, "Settings button", which takes that button off the page.
 4. Under Look, Dark mode: choose "On". The open page turns dark at once. Reload: it is dark from the first paint. Choose "Off": the page is as before.
 5. Under Look, Hebrew font: switch it on and pick a font from the list (for example "Shlomo Stam"). The Hebrew text changes font; the English does not.
-6. Under Read, Vowel colors: choose "Letter". Each Hebrew letter takes the color of its vowel. "Highlight" and "Underline" show the same colors another way.
+6. Under Read, Vowel colors: choose "Letter". Each Hebrew letter takes the color of its vowel. "Highlight" and "Underline" show the same colors another way. Then, under Trope colors, choose "Highlight": each word takes the color of its trope phrase (on Genesis 1:1 the words up to the etnachta share one color and the rest of the verse another), and the key under it names the seven phrases.
 7. Under Read, Transliteration: switch it on. A line of Latin letters appears under each Hebrew verse. Pick another style in the list and the lines change.
 8. Under Listen, Chant-along: switch it on. A small player bar appears at the bottom of the page. Point at a verse and press the small play button under its number (or press Play in the bar): the verse is chanted and each Hebrew word lights as it is sung. The sound is an MP3 from PocketTorah's public repository on GitHub; nothing is requested before Play is pressed. Alt+Shift+P plays and pauses.
 9. Open Sefaria's own text settings (the "A" button at the top of the text) and switch vowels off: the colors and the transliteration go, because there are no vowels to read. Switch them back on and both return.

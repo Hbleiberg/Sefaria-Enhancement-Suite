@@ -74,7 +74,7 @@ or the focus moving to Sefaria's page closes it. Escape puts the focus back on t
 | Tab | Holds |
 |---|---|
 | Look | Dark mode (Off, On, Follow my device). Hebrew font: its switch, the font list, "Upload your own font". |
-| Read | Vowel colors: Off or one of the three looks, the color scheme, "Change colors" (folded: a color for each vowel, and Reset). Transliteration: its switch, the style list, the size, Adonai or Hashem. |
+| Read | Vowel colors: Off or one of the three looks, the color scheme, "Change colors" (folded: a color for each vowel, and Reset). Trope colors: Off, Highlight or Underline, the key of the seven phrases, "Change colors" (folded: a color for each phrase in place of the key, and Reset) and "Learn the trope names". Transliteration: its switch, the style list, the size, Adonai or Hashem. |
 | Listen | Chant-along: its switch, how the sung word is shown, the pause between repeats, the speed, "Keep going", "Follow along". |
 | More | The "Settings button" switch, "Back up settings" (Export, Import), "All options", the brand line. |
 
@@ -88,7 +88,7 @@ font, the sample lines, the longer notes, the shortcut line, the version and the
 moment a file window or a color window opens, and what was chosen is lost. So the popup passes
 `dialogs: false`, and there "Upload your own font", "Change colors" and "Import settings" are
 buttons that open the options page at that card (`options.html#mod-fonts`, `#mod-nikud`,
-`#backup`; the page scrolls there and puts the focus on the card's heading). In the list on
+`#mod-trope`, `#backup`; the page scrolls there and puts the focus on the card's heading). In the list on
 the page (`dialogs: true`) they work in place. "Export settings" works in both.
 
 - A module is listed under the tab its `def.js` names (`section`). A tab with no module this

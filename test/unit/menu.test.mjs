@@ -63,7 +63,7 @@ test('every module names the tab it is listed under, and the settings button is 
     assert.ok(SES.quickPanel.SECTIONS.includes(m[1]), id + ' names an unknown section: ' + m[1]);
     where[id] = m[1];
   }
-  assert.deepEqual(where, { chant: 'listen', dark: 'look', fonts: 'look', menu: 'more', nikud: 'read', translit: 'read' });
+  assert.deepEqual(where, { chant: 'listen', dark: 'look', fonts: 'look', menu: 'more', nikud: 'read', translit: 'read', trope: 'read' });
   /* Each tab has a name in both languages, and words for its dot. */
   for (const lang of ['en', 'he']) {
     const msgs = JSON.parse(read('_locales/' + lang + '/messages.json'));
@@ -74,7 +74,7 @@ test('every module names the tab it is listed under, and the settings button is 
 
 test('the settings button never stops, cancels or captures an event of the page', () => {
   const drawn = ['src/modules/menu/module.js', 'src/sefaria/bars.js', 'src/ui/quick-panel.js', 'src/lib/logo.js',
-    'src/ui/ui-common.js', 'src/ui/backup.js', 'src/modules/fonts/options.js', 'src/modules/nikud/options.js', 'src/modules/chant/options.js'];
+    'src/ui/ui-common.js', 'src/ui/backup.js', 'src/modules/fonts/options.js', 'src/modules/nikud/options.js', 'src/modules/trope/options.js', 'src/modules/chant/options.js'];
   for (const f of drawn) {
     const src = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
     assert.ok(!/preventDefault|stopPropagation|stopImmediatePropagation|returnValue/.test(src), f);
@@ -94,7 +94,7 @@ test('the settings button never stops, cancels or captures an event of the page'
 test('the settings code that loads on Sefaria\'s page listens only through the trusted gate and does nothing at load', () => {
   const content = JSON.parse(read('manifest/base.json')).content_scripts[0].js;
   const popup = read('src/ui/popup.html');
-  for (const f of ['src/ui/backup.js', 'src/modules/fonts/options.js', 'src/modules/nikud/options.js', 'src/modules/chant/options.js']) {
+  for (const f of ['src/ui/backup.js', 'src/modules/fonts/options.js', 'src/modules/nikud/options.js', 'src/modules/trope/options.js', 'src/modules/chant/options.js']) {
     assert.ok(content.includes(f), f + ' is not in the content list');
     assert.ok(popup.includes(f.replace('src/ui/', '').replace('src/modules/', '../modules/')), f + ' is not in popup.html');
     assert.ok(content.indexOf(f) > content.indexOf('src/ui/ui-common.js') && content.indexOf(f) < content.indexOf('src/ui/quick-panel.js'), f + ' is out of order');
@@ -119,7 +119,7 @@ test('the settings code that loads on Sefaria\'s page listens only through the t
 test('the texts name the four tabs', () => {
   for (const f of ['store/chrome.md', 'store/edge.md', 'store/firefox.md']) {
     const text = oneLine(read(f));
-    assert.ok(/four tabs: Look \(dark mode, Hebrew font\), Read \(vowel colors, transliteration\), Listen \(chant-along\) and More/.test(text), f);
+    assert.ok(/four tabs: Look \(dark mode, Hebrew font\), Read \(vowel colors, trope colors, transliteration\), Listen \(chant-along\) and More/.test(text), f);
     assert.ok(!/Five tools are listed|showing the five tools|"All options" in the popup opens/.test(text), f);
     assert.ok(/a toolbar popup can close when a file or color window opens/.test(text), f);
   }
