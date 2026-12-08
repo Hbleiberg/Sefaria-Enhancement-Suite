@@ -89,11 +89,17 @@ async function pressKey(page, key) {
   if (!b) throw new Error('no control to be seen: ' + key);
   await clickBox(page, b);
 }
-/* Open one tab of the list (look, read, listen, more) with a real press, unless it is open. */
+/* Open one tab of the list (look, read, listen, more) with a real press, unless it is open.
+   The list is drawn again whenever a setting changes, and a press can land on a tab that has
+   just been replaced: press again. */
 async function openTab(page, name) {
-  let v = await settle(page, x => !!x.drop);
-  if (v.drop && v.drop.tab !== name) await pressKey(page, 'tab.' + name);
-  return settle(page, x => !!x.drop && x.drop.tab === name);
+  for (let i = 0; ; i++) {
+    let v = await settle(page, x => !!x.drop);
+    if (v.drop && v.drop.tab === name) return v;
+    if (v.drop) await pressKey(page, 'tab.' + name);
+    v = await settle(page, x => !!x.drop && x.drop.tab === name, 2000);
+    if ((v.drop && v.drop.tab === name) || i >= 3) return v;
+  }
 }
 /* Hand a file to a file control of the list, the way the browser does when a person picks
    one in its file window (which no machine can open): the control gets a real change. */
