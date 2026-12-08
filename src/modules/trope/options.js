@@ -3,7 +3,8 @@
    by mark: the twenty-six marks under their families' headings, each with a box that leaves it
    uncolored and a color, "Color all", "Color none" and the same reset. On the options page
    also a sample verse drawn with the current settings. In a tab the colors (or the marks) are
-   folded away behind one button. */
+   folded away behind one button. Marks and phrases are named in the tradition chosen under
+   "Trope names". */
 (function (g) {
   'use strict';
   var SES = g.SES, doc = g.document;
@@ -37,7 +38,7 @@
   }
 
   /* The seven families with their colors, read-only: what each color on the page means. */
-  function key(colors) {
+  function key(colors, name) {
     var list = ui.el('ul', { class: 'tkey', 'aria-label': t('tropeKeyLabel') });
     trope.KEYS.forEach(function (k) {
       var swatch = ui.el('span', { class: 'tswatch', 'aria-hidden': 'true' });
@@ -45,10 +46,19 @@
       list.appendChild(ui.el('li', {}, [
         swatch,
         ui.el('span', { class: 'tglyph', lang: 'he', dir: 'rtl', 'aria-hidden': 'true', text: trope.EXAMPLE[k] }),
-        ui.el('span', { text: t('tropeName_' + k) })
+        ui.el('span', { text: name.family(k) })
       ]));
     });
     return list;
+  }
+
+  /* The name of a family or a mark in the chosen tradition. */
+  function namer(opts) {
+    var seph = opts.names === 'sephardi';
+    return {
+      family: function (k) { return t((seph ? 'tropeNameSeph_' : 'tropeName_') + k); },
+      mark: function (k) { return t((seph ? 'tropeMarkSeph_' : 'tropeMark_') + k); }
+    };
   }
 
   function learn() {
@@ -72,9 +82,10 @@
 
   /* One color per family, in the order a verse is taught. */
   function familyPickers(opts, colors, save) {
+    var names = namer(opts);
     var grid = ui.el('div', { class: 'ngrid', role: 'group', 'aria-label': t('tropeColorsLabel') });
     trope.KEYS.forEach(function (k) {
-      var name = t('tropeName_' + k);
+      var name = names.family(k);
       var input = ui.el('input', {
         type: 'color', value: colors[k], 'aria-label': t('tropeColorFor', [name]), 'data-key': 'opt.trope.color:' + k
       });
@@ -97,17 +108,18 @@
      quick presses before a redraw both count. Where a color window would close the host, a
      swatch stands in for the picker. */
   function markList(opts, colors, save, env) {
+    var names = namer(opts);
     var boxes = {};
     var off = function () { return trope.MARK_KEYS.filter(function (k) { return !boxes[k].checked; }); };
     var list = ui.el('div', { class: 'tmarks', role: 'group', 'aria-label': t('tropeMarksLabel') });
     trope.KEYS.forEach(function (fam) {
-      var title = t('tropeName_' + fam);
+      var title = names.family(fam);
       var group = ui.el('div', { class: 'tgroup', role: 'group', 'aria-label': title }, [
         ui.el('div', { class: 'tghead', 'aria-hidden': 'true', text: title })
       ]);
       trope.MARK_KEYS.forEach(function (k) {
         if (trope.MARK_GROUP[k] !== fam) return;
-        var name = t('tropeMark_' + k);
+        var name = names.mark(k);
         var box = ui.el('input', { type: 'checkbox', 'data-key': 'opt.trope.mark:' + k });
         box.checked = opts.marksOff.indexOf(k) === -1;
         boxes[k] = box;
@@ -193,7 +205,7 @@
     var colors = trope.colors(env.dark(), opts.colors);
     if (!env.full) {
       if (!unfolded || !env.dialogs) {
-        container.appendChild(ui.el('div', { class: 'field' }, [ui.el('div', { class: 'label', text: t('tropeKeyLabel') }), key(colors)]));
+        container.appendChild(ui.el('div', { class: 'field' }, [ui.el('div', { class: 'label', text: t('tropeKeyLabel') }), key(colors, namer(opts))]));
       }
       container.appendChild(ui.el('div', { class: 'row' }, [foldButton(env, t('tropeChangeColors'), 'trope.colors', env.dialogs), learn()]));
       if (!env.dialogs || !unfolded) return;

@@ -8,7 +8,7 @@ coding in IvritSuite's Torah Trainer.
 
 | File | Runs in | Does |
 |---|---|---|
-| `def.js` | everywhere | the declaration: `look`, `by`, `colors`, `markColors`, `marksOff` |
+| `def.js` | everywhere | the declaration: `look`, `by`, `names`, `colors`, `markColors`, `marksOff` |
 | `module.js` | Sefaria's pages | turns each word into a range in a named highlight |
 | `options.js` | options page, the Read tab | by phrase: the key of the seven families, a color picker for each and reset. By mark: the twenty-six marks under their families, a box and a color picker each, "Color all", "Color none" and reset. On the options page also the sample verses and a note. In a tab the pickers are folded under "Change colors" (the key shows in their place), and the marks under "Choose trope marks" (a line says how many are colored); see *Settings* for the toolbar popup. Both places link to IvritSuite's Trope Tutor, "Learn the trope names" |
 | `src/lib/trope.js` | everywhere | the mark chart, the verse rules, the palettes and the style rules; pure, unit-tested |
@@ -119,11 +119,18 @@ and `markColors` by mark; an override applies in both themes.
 
 ## Settings
 
-"Color by" is the `by` choice, drawn by the shared settings code like every choice. By phrase:
+"Color by" is the `by` choice and "Trope names" the `names` choice (Ashkenazi or Sephardi),
+both drawn by the shared settings code like every choice. By phrase:
 a picker per family, each named for a screen reader ("Color for Revia group"), with the family's
 sign on an alef beside it. By mark: under each family's name, a row per mark with a box (named
 by the mark), the mark on an alef, and a picker ("Color for Tipcha").
 
+- `names` changes words in the settings only: each family and mark has an Ashkenazi name
+  (`tropeName_<key>`, `tropeMark_<mark>`) and a Sephardi one (`tropeNameSeph_<key>`,
+  `tropeMarkSeph_<mark>`), in English and Hebrew, the Trainer's. The two traditions name one
+  pair across each other: the Ashkenazi pashta is the Sephardi kadma, and the Ashkenazi kadma
+  the Sephardi azla; the marks' note on the options page says so. A unit test checks that every
+  name exists in both languages and that no two marks share one.
 - A color is saved when the picker closes (`change`), because `storage.sync` limits writes.
   Picking a color for an unchecked mark checks it.
 - `marksOff` stores the marks left uncolored, not the ones colored, so a mark added to the

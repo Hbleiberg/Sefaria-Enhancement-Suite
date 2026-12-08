@@ -247,6 +247,15 @@ export default async function trope(s, t, { live }) {
   t.check('the popup offers Off, Highlight and Underline', p.labels.length === 3 && p.labels.every(Boolean), p.labels);
   t.check('the Read tab shows the key of the seven families', p.key.length === 7 && p.key.every(x => x.length > 3) && p.named, p.key);
   t.check('"Change colors" opens the options page from the popup, and the trope names are one link away', !!p.fold && p.learn === 'https://ivritsuite.com/trope_tutor.html', p);
+  const ruleBefore = await rule(page);
+  await popup.click('[data-key="opt.trope.names:sephardi"]');
+  await until(popup, () => [...document.querySelectorAll('.tkey li')].some(li => li.lastChild.textContent === 'Atnach phrase'));
+  const sephKey = await popup.evaluate(() => [...document.querySelectorAll('.tkey li')].map(li => li.lastChild.textContent));
+  t.check('Sephardi names: the key names the Atnach and Segolta phrases, and the page is not touched',
+    sephKey[1] === 'Atnach phrase' && sephKey[3] === 'Segolta phrase' && sephKey[0] === 'Sof Pasuk phrase' && (await rule(page)) === ruleBefore, sephKey);
+  await s.shot(popup, 'trope-popup-sephardi');
+  await popup.click('[data-key="opt.trope.names:ashkenazi"]');
+  await until(popup, () => [...document.querySelectorAll('.tkey li')].some(li => li.lastChild.textContent === 'Etnachta phrase'));
   await popup.click('[data-key="quick.trope:underline"]');
   await until(page, () => /text-decoration-line/.test(document.querySelector('style[data-ses="trope"]').textContent));
   t.check('choosing a look in the popup changes the open page', true);
@@ -339,6 +348,27 @@ export default async function trope(s, t, { live }) {
   t.check('by mark: twenty-six checked marks with a named color each, under the seven families',
     om.named && om.boxes === 26 && om.checked === 26 && om.groups === 7 && om.first === 'opt.trope.mcolor:mercha=#3b82c4' && new Set(om.keys).size === om.keys.length, om);
   t.check('by mark: the sample verses are colored mark by mark', om.sample === 13, om.sample);
+  const named = () => opt.evaluate(() => {
+    const card = document.querySelector('[data-mod="trope"]');
+    const of = k => {
+      const box = card.querySelector('[data-key="opt.trope.mark:' + k + '"]');
+      return box.closest('label').textContent.trim() + '|' + card.querySelector('[data-key="opt.trope.mcolor:' + k + '"]').getAttribute('aria-label');
+    };
+    return { pashta: of('pashta'), kadma: of('kadma'), tipcha: of('tipcha'), group: card.querySelectorAll('.tgroup')[1].getAttribute('aria-label') };
+  });
+  const ashk = await named();
+  t.check('by mark, Ashkenazi names: Pashta, Kadma, Tipcha, under the Etnachta phrase',
+    /Pashta\|Color for Pashta$/.test(ashk.pashta) && /Kadma\|Color for Kadma$/.test(ashk.kadma) && /Tipcha\|/.test(ashk.tipcha) && ashk.group === 'Etnachta phrase', ashk);
+  await opt.click('[data-key="opt.trope.names:sephardi"]');
+  await until(opt, () => /Azla/.test(document.querySelector('[data-key="opt.trope.mark:kadma"]').closest('label').textContent));
+  const seph = await named();
+  t.check('by mark, Sephardi names: the same signs are Kadma and Azla, tipcha is Tarcha, under the Atnach phrase',
+    /Kadma\|Color for Kadma$/.test(seph.pashta) && /Azla\|Color for Azla$/.test(seph.kadma) && /Tarcha\|Color for Tarcha$/.test(seph.tipcha) && seph.group === 'Atnach phrase', seph);
+  await opt.evaluate(() => document.querySelector('[data-mod="trope"]').scrollIntoView());
+  await sleep(150);
+  await s.shot(opt, 'trope-options-sephardi');
+  await opt.click('[data-key="opt.trope.names:ashkenazi"]');
+  await until(opt, () => /Kadma/.test(document.querySelector('[data-key="opt.trope.mark:kadma"]').closest('label').textContent));
   await opt.evaluate(() => document.querySelector('[data-mod="trope"]').scrollIntoView());
   await sleep(150);
   await s.shot(opt, 'trope-options-by-mark');

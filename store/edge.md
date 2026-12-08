@@ -47,7 +47,7 @@ WHAT YOU GET
 
 • Vowel colors. Each letter is colored by the vowel it carries, so a kamatz, a segol or a shva is easy to spot. Show the color on the letter, as a highlight behind it, or as an underline. Two color schemes are included, and every color can be changed.
 
-• Trope colors. Each word of a chanted verse is colored by its trope phrase (sof pasuk, etnachta, zakef katon, segol, revia, geresh, and the rare marks), with a key of the seven phrases, or by its own trope mark, choosing which of the twenty-six marks to color. Either shows as a highlight behind the word or a thick line under it. Every color can be changed, and vowel colors can be shown at the same time.
+• Trope colors. Each word of a chanted verse is colored by its trope phrase (sof pasuk, etnachta, zakef katon, segol, revia, geresh, and the rare marks), with a key of the seven phrases, or by its own trope mark, choosing which of the twenty-six marks to color. Either shows as a highlight behind the word or a thick line under it, and the marks can be named in the Ashkenazi or the Sephardi tradition. Every color can be changed, and vowel colors can be shown at the same time.
 
 • Transliteration. A line of Latin letters under each verse that has vowels shows how it is read. Five styles: Modern Israeli, Ashkenazi, two academic styles (SBL and Brill), and syllables with the stress marked. Choose the size, and whether the four-letter name is written Adonai or Hashem.
 

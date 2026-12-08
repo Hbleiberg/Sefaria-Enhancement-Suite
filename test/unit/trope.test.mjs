@@ -2,6 +2,7 @@
    places where SES reads a word differently (docs/modules/trope.md). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import '../../src/core/ns.js';
 import '../../src/core/safe-json.js';
 import '../../src/lib/color.js';
@@ -135,11 +136,12 @@ test('css never carries anything but checked colors', () => {
 });
 
 test('the settings keep only valid looks, colors and marks', () => {
-  const s = SES.settings.sanitize({ trope: { on: true, look: 'letter', by: 'word', colors: { revia: '#111111', zz: '#222222', katon: 'blue' },
+  const s = SES.settings.sanitize({ trope: { on: true, look: 'letter', by: 'word', names: 'yemenite', colors: { revia: '#111111', zz: '#222222', katon: 'blue' },
     markColors: { tipcha: '#333333', sofpasuk: '#444444', pazer: '#55' }, marksOff: ['pazer', 'zz', 'mercha', 'pazer', 7] } }).trope;
-  assert.deepEqual(s, { on: true, look: 'highlight', by: 'phrase', colors: { revia: '#111111' }, markColors: { tipcha: '#333333' }, marksOff: ['mercha', 'pazer'] });
+  assert.deepEqual(s, { on: true, look: 'highlight', by: 'phrase', names: 'ashkenazi', colors: { revia: '#111111' }, markColors: { tipcha: '#333333' }, marksOff: ['mercha', 'pazer'] });
   assert.equal(SES.settings.sanitize({ trope: { by: 'mark' } }).trope.by, 'mark');
-  assert.deepEqual(SES.settings.sanitize({}).trope, { on: false, look: 'highlight', by: 'phrase', colors: {}, markColors: {}, marksOff: [] });
+  assert.equal(SES.settings.sanitize({ trope: { names: 'sephardi' } }).trope.names, 'sephardi');
+  assert.deepEqual(SES.settings.sanitize({}).trope, { on: false, look: 'highlight', by: 'phrase', names: 'ashkenazi', colors: {}, markColors: {}, marksOff: [] });
   for (const raw of [null, 'tipcha', { tipcha: true }, 3]) assert.deepEqual(T.cleanMarksOff(raw), [], JSON.stringify(raw));
   const a = SES.settings.sanitize({}).trope.marksOff, b = SES.settings.sanitize({}).trope.marksOff;
   assert.notEqual(a, b, 'each read gets its own list');
@@ -214,4 +216,22 @@ test('by mark: one rule per mark still colored, in its own highlight, and nothin
   const phrase = T.css({ look: 'highlight', by: 'phrase', colors: {}, markColors: { tipcha: '#000000' }, marksOff: T.MARK_KEYS }, false);
   assert.equal((phrase.match(/::highlight\(ses-trope-[a-z]+\)/g) || []).length, 14);
   assert.doesNotMatch(phrase, /ses-trope-mark-/);
+});
+
+test('every phrase and every mark has an Ashkenazi and a Sephardi name, in English and in Hebrew', () => {
+  for (const lang of ['en', 'he']) {
+    const msgs = JSON.parse(fs.readFileSync(new URL('../../_locales/' + lang + '/messages.json', import.meta.url), 'utf8'));
+    const name = k => (msgs[k] || {}).message || '';
+    for (const k of T.KEYS) for (const p of ['tropeName_', 'tropeNameSeph_']) assert.ok(name(p + k).length > 2, lang + ' ' + p + k);
+    for (const k of T.MARK_KEYS) for (const p of ['tropeMark_', 'tropeMarkSeph_']) assert.ok(name(p + k).length > 2, lang + ' ' + p + k);
+    /* Within one tradition no two marks share a name. */
+    for (const p of ['tropeMark_', 'tropeMarkSeph_']) assert.equal(new Set(T.MARK_KEYS.map(k => name(p + k))).size, 26, lang + ' ' + p);
+  }
+  const en = JSON.parse(fs.readFileSync(new URL('../../_locales/en/messages.json', import.meta.url), 'utf8'));
+  /* The pair the two traditions name across each other. */
+  assert.equal(en.tropeMark_pashta.message, 'Pashta');
+  assert.equal(en.tropeMarkSeph_pashta.message, 'Kadma');
+  assert.equal(en.tropeMark_kadma.message, 'Kadma');
+  assert.equal(en.tropeMarkSeph_kadma.message, 'Azla');
+  assert.equal(en.tropeNameSeph_etnachta.message, 'Atnach phrase');
 });
