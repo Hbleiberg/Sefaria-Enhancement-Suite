@@ -1,6 +1,6 @@
 /* Hebrew text helpers shared by the modules that read words: cantillation stripping, the word
-   split, and how the four-letter name is said. Ported from IvritSuite's Torah Trainer. Pure:
-   also loaded by the unit tests. */
+   split, how the four-letter name is said, and whether a text holds God's name (for the
+   genizah note). Ported from IvritSuite's Torah Trainer. Pure: also loaded by the unit tests. */
 (function (g) {
   'use strict';
   var SES = g.SES = g.SES || {};
@@ -65,12 +65,71 @@
     return { words: list.length, vowelled: n };
   }
 
+  /* ---- God's name, for the genizah note ----
+     The names a printed page may not be thrown away with: the four-letter name (a prefix
+     before it or not), Yah, the Elohim family, Eloah and Tzevaot by their letters; El, Shaddai
+     and Adonai only where the vowels tell them from el "to", sedei "fields of" and adoni
+     "my lord", so letters with no vowels never count them. A letter's marks are tested as a
+     set, never in an order (Unicode may put them in another). Ehyeh is left out: as the verb
+     "I will be" it is common. */
+  var MARKS = '([\\u05B0-\\u05C7]*)';
+  var PREFIX = /^[ובלכמשה][\u05B0-\u05C7]*(?=[א-ת])/;
+  var ELOHIM = /^[ובלכמשה]{0,2}אלהי(ם|ך|ו|נו|כם|הם|הן)?$/;
+  var ELOAH = /^[ובלכמשה]{0,2}אלוה$/;
+  var EL = new RegExp('^א' + MARKS + 'ל$');
+  var YAH = new RegExp('^י' + MARKS + 'ה' + MARKS + '$');
+  var SHADDAI = new RegExp('^ש' + MARKS + 'ד' + MARKS + 'י$');
+  var ADONAI = new RegExp('^א' + MARKS + 'ד' + MARKS + 'נ' + MARKS + 'י$');
+
+  /* A word with its vowels and without its trope marks, then with one and with two prefix
+     letters taken off. Every form is tried: the shin of Shaddai is itself a prefix letter. */
+  function pointedForms(word) {
+    var cur = stripTeamim(word).replace(/[^\u05B0-\u05C7א-ת]/g, '').replace(/[\u05BD\u05C0\u05C3\u05C6]/g, '');
+    var out = [cur];
+    for (var i = 0; i < 2; i++) {
+      var m = PREFIX.exec(cur);
+      if (!m) break;
+      cur = cur.slice(m[0].length);
+      out.push(cur);
+    }
+    return out;
+  }
+
+  function pointedName(form) {
+    var m;
+    /* El: a tsere under the alef (el "to" has a segol). */
+    if ((m = EL.exec(form))) return m[1].indexOf('\u05B5') !== -1;
+    /* Yah after a prefix: a kamatz under the yod and a mappiq in the he (hayah less its he
+       has none). */
+    if ((m = YAH.exec(form))) return m[1].indexOf('\u05B8') !== -1 && m[2].indexOf('\u05BC') !== -1;
+    /* Shaddai: a patah or kamatz under the shin and a dagesh in the dalet (sedei has a sheva,
+       the poetic sadai no dagesh). */
+    if ((m = SHADDAI.exec(form))) return /[\u05B7\u05B8]/.test(m[1]) && m[2].indexOf('\u05BC') !== -1;
+    /* Adonai: a kamatz under the nun (adoni "my lord" has a hiriq, adonai "my lords" a patah). */
+    if ((m = ADONAI.exec(form))) return m[3].indexOf('\u05B8') !== -1;
+    return false;
+  }
+
+  /* Whether one word is one of the names. */
+  function isDivineName(word) {
+    var letters = String(word == null ? '' : word).replace(/[^א-ת]/g, '');
+    if (!letters) return false;
+    if (letters.indexOf('יהוה') !== -1 || letters === 'יה' || letters === 'צבאות') return true;
+    if (ELOHIM.test(letters) || ELOAH.test(letters)) return true;
+    return pointedForms(word).some(pointedName);
+  }
+
+  /* Whether a text holds one of the names anywhere. */
+  function hasDivineName(text) { return words(clean(text)).some(isDivineName); }
+
   SES.hebrew = {
     stripTeamim: stripTeamim,
     sayName: sayName,
     clean: clean,
     words: words,
     wordSpans: wordSpans,
-    vowelCount: vowelCount
+    vowelCount: vowelCount,
+    isDivineName: isDivineName,
+    hasDivineName: hasDivineName
   };
 })(globalThis);

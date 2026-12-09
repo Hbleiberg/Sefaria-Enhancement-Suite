@@ -2,8 +2,8 @@
 
 Turns the verses open in Sefaria's reader into a sheet a teacher can paste into a document or
 print: chosen verses, with or without vowels and trope, colored the way SES colors them, with
-the translation, the transliteration, lines to write on, a heading and a link back. Ported from
-the copy and print tools in IvritSuite.
+the translation, the transliteration, lines to write on, a heading, a link back, and the
+"לגניזה" note when God's name is on the page. Ported from the copy and print tools in IvritSuite.
 
 It lives in its own tab of the settings list, **Share**. It draws nothing on Sefaria's page.
 
@@ -17,6 +17,7 @@ It lives in its own tab of the settings list, **Share**. It draws nothing on Sef
 | `options.js` | the Share tab (popup and the list on the page), the options page, the copy-or-print page | "Choose verses…", then the choices (*Settings*). On the options page a note says where to start instead of the button. Exports `SES.versesChoices` for the copy-or-print page |
 | `src/ui/verses.html`, `src/ui/verses.js` | the copy-or-print page | the verse list, the choices, the preview, Copy and Print |
 | `src/lib/verses.js` | everywhere | the heading, the link, the numbers, stripping marks, the colored runs and their inline style, the plain-text form; pure, unit-tested |
+| `src/lib/hebrew.js` | everywhere | `SES.hebrew.hasDivineName`: whether a text holds God's name (*The genizah note*); pure, unit-tested |
 
 ## The flow
 
@@ -84,6 +85,8 @@ rule on logical CSS).
 - **Lines to write on**: none to three ruled lines after each verse, for a worksheet.
 - **Link**: "From Sefaria:" and the address of the chosen range on the host it came from
   (`www.sefaria.org` or `www.sefaria.org.il`), e.g. `https://www.sefaria.org/Genesis.1.1-5`.
+- **Genizah note**: "לגניזה" in small bold type above everything else, at the end (left) of a
+  Hebrew line, when God's name is on the sheet (below).
 
 The Hebrew is in the font chosen in the font switcher, or Ezra SIL when the switcher is off or
 set to Sefaria's own font. A bundled
@@ -93,11 +96,35 @@ is shown in the preview and the print but named only as the fallback in a copy: 
 computer has it.
 
 **Copy** writes a `ClipboardItem` with `text/html` and `text/plain` (`SES.verses.plain`: the
-heading, the verses with their numbers, a blank line between, the link). Where the browser can
+genizah note, the heading, the verses with their numbers, a blank line between, the link). Where the browser can
 write only text it writes the plain form and says so; where it can write nothing it says to
 select the preview and copy it. **Print** calls the browser's print window; the print style
 leaves only the sheet, on white, with colors kept (`print-color-adjust: exact`), a verse never
 split across pages.
+
+## The genizah note
+
+A printed page that carries God's name traditionally goes to genizah, not the trash. When one
+of the chosen verses holds the name, in the Hebrew or in a translation that is on the sheet,
+the sheet opens with "לגניזה" (`versesGenizaMark`): in the preview, on paper and in both forms
+of a copy. It sits at the top so that it is on the first page however long the sheet, and is
+never left alone on a page of its own. Beside the choices a line says that the verses hold the
+name, and either that the note is on the sheet or that it can be added (`versesGenizaOn`,
+`versesGenizaOff`); with no name the line is empty. The setting `geniza` turns the note off.
+
+`SES.hebrew.hasDivineName` (`src/lib/hebrew.js`, ported from IvritSuite's Torah Trainer) reads
+the text word by word, a maqaf splitting words:
+
+- **By the letters**: the four-letter name anywhere in a word (with a prefix or not), Yah
+  alone, the Elohim family (`אלהים`, `אלהי`, `אלהיך`, `אלהינו` … with up to two prefix
+  letters, never `אלה` "these"), Eloah and Tzevaot.
+- **Only by the vowels**, which tell them from words with the same letters: El with a tsere
+  (not el "to", with a segol), Shaddai with a patah or kamatz and a dagesh in the dalet (not
+  sedei "fields of"), Adonai with a kamatz under the nun (not adoni "my lord"), and Yah after a
+  prefix with a kamatz and a mappiq (not hayah). Every form is tried with none, one and two
+  prefix letters taken off, and a letter's marks are compared as a set, never in an order.
+- **Not counted**: Ehyeh (common as the verb "I will be"), abbreviations (`ה׳`, `יי`), and any
+  name in a language other than Hebrew.
 
 ## Settings
 
@@ -108,6 +135,7 @@ split across pages.
 | `translation` | on, off | on |
 | `translit` | on, off | off |
 | `heading`, `source` | on, off | on |
+| `geniza` | on, off | on |
 | `numbers` | `digits`, `hebrew`, `off` | `digits` |
 | `layout` | `verse`, `side`, `grouped` | `verse` |
 | `blank` | `0`–`3` | `0` |
@@ -128,11 +156,13 @@ trope colors settings.
 
 ## Tests
 
-`test/unit/verses.test.mjs` covers `src/lib/verses.js`. `test/e2e/verses.mjs`: the Share tab
+`test/unit/verses.test.mjs` covers `src/lib/verses.js` and the names `SES.hebrew.hasDivineName`
+counts and does not. `test/e2e/verses.mjs`: the Share tab
 (off, on, the button refused where the tab is not Sefaria), the background opening the page
 right after the tab and refusing other tabs, the verses read, every choice on the paper, the
 choices on the page itself, None and a range and a single verse left out (the heading), Copy
-(the formatted and the plain form), Print (only the sheet on paper), light and dark, Hebrew
+(the formatted and the plain form), the genizah note (on the sheet and in both copies, off, and
+absent for a verse without the name), Print (only the sheet on paper), light and dark, Hebrew
 only and bilingual, vowels off and back on, more text loaded, two panels and the side column, a
 sheet, "Choose verses…" pressed in the list on Sefaria's page, the fixture's event log
 unchanged, and switched off without a reload (nothing left on the page; the page can no longer
@@ -146,3 +176,6 @@ read the tab).
   (`Berakhot 2a:1–3`) follows the same rules.
 - A pasted document keeps colors and the font name; whether it shows the font depends on the
   computer it is opened on.
+- With Sefaria's vowels switch off, El, Shaddai and Adonai cannot be told from their
+  look-alikes, so only the names known by their letters bring the genizah note.
+- On a sheet longer than a page the genizah note is printed on the first page only.

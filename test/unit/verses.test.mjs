@@ -1,5 +1,6 @@
 /* Copy or print verses: references, headings, links, Hebrew numbers, taking the marks out,
-   the colored pieces and the plain text (docs/modules/verses.md). */
+   the colored pieces, the plain text, and God's name for the genizah note
+   (docs/modules/verses.md). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../../src/core/ns.js';
@@ -7,6 +8,7 @@ import '../../src/core/safe-json.js';
 import '../../src/lib/color.js';
 import '../../src/lib/nikud.js';
 import '../../src/lib/trope.js';
+import '../../src/lib/hebrew.js';
 import '../../src/lib/verses.js';
 import '../../src/core/defs.js';
 import '../../src/core/settings.js';
@@ -170,4 +172,54 @@ test('the settings keep only what the module declares', () => {
   assert.equal(clean.vowels, d.vowels);
   assert.equal(clean.size, 'xlarge');
   assert.ok(!('extra' in clean));
+});
+
+test('plain text: the genizah note first, when the page gives one', () => {
+  const c = Object.assign({}, base, { geniza: 'לגניזה', translation: false, vowels: false, trope: false });
+  assert.deepEqual(V.plain(VERSES.slice(0, 1), c).split('\n'), [
+    'לגניזה', '', 'Genesis 1:1, 3', '', '1 בראשית ברא אלהים את השמים ואת הארץ׃', '', 'Source: Sefaria'
+  ]);
+  assert.ok(!V.plain(VERSES, Object.assign({}, c, { geniza: '' })).includes('לגניזה'));
+});
+
+/* ---- God's name, for the genizah note ---- */
+const H = SES.hebrew;
+
+test('the names by their letters: the four-letter name, Yah, the Elohim family, Eloah, Tzevaot', () => {
+  for (const w of ['יְהֹוָ֖ה', 'לַיהֹוָ֖ה', 'יהוה', 'יָ֔הּ', 'אֱלֹהִ֑ים', 'הָאֱלֹהִ֔ים', 'אלהים', 'אֱלֹהֵ֥י', 'וֵאלֹהֵ֣י', 'אֱלֹהֶ֑יךָ',
+    'אֱלֹהֵ֖ינוּ', 'אֱל֣וֹהַּ', 'צְבָאֽוֹת']) {
+    assert.equal(H.isDivineName(w), true, w);
+  }
+});
+
+test('El, Shaddai and Adonai only where the vowels say so', () => {
+  for (const w of ['אֵ֣ל', 'שַׁדַּ֔י', 'וְשַׁדַּ֖י', 'אֲדֹנָ֗י', 'וַאדֹנָ֣י', 'אֲדֹנָֽי׃', 'בְּיָ֥הּ']) assert.equal(H.isDivineName(w), true, w);
+  /* el "to", sedei "fields of", sadai "my field", adoni "my lord", adonai "my lords", hayah. */
+  for (const w of ['אֶל', 'אֶ֨ל', 'שְׂדֵ֣י', 'שָׂדָ֑י', 'אֲדֹנִ֗י', 'אֲדֹנַ֗י', 'הָיָ֥ה', 'יְהִ֣י']) assert.equal(H.isDivineName(w), false, w);
+  /* With no vowels they cannot be told apart, so they do not count. */
+  for (const w of ['אל', 'שדי', 'אדני']) assert.equal(H.isDivineName(w), false, w);
+});
+
+test('look-alikes and the verb Ehyeh are not names', () => {
+  for (const w of ['אֵ֣לֶּה', 'הָאֵ֖לֶּה', 'יִשְׂרָאֵ֑ל', 'צִבְאוֹתָ֖ם', 'אֶֽהְיֶ֖ה', 'ה׳', "ה'", '', null, 'God']) {
+    assert.equal(H.isDivineName(w), false, String(w));
+  }
+});
+
+test('a letter\'s marks count in any order', () => {
+  /* alef, tipha, tsere, lamed and alef, tsere, tipha, lamed; nun, meteg, kamatz and nun, kamatz, meteg. */
+  assert.equal(H.isDivineName('אֵ֖ל'), true);
+  assert.equal(H.isDivineName('אֵ֖ל'), true);
+  assert.equal(H.isDivineName('אֲדֹנָֽי'), true);
+  assert.equal(H.isDivineName('אֲדֹנָֽי'), true);
+});
+
+test('a text holds a name anywhere in it, a maqaf or a paragraph mark around it or not', () => {
+  assert.equal(H.hasDivineName(GEN1), true);
+  assert.equal(H.hasDivineName('וַיֵּרָ֤א יְהֹוָה֙ אֶל־אַבְרָ֔ם'), true);
+  assert.equal(H.hasDivineName('וַיֹּ֥אמֶר אֶל־אֱלֹהִֽים׃ {פ}'), true);
+  assert.equal(H.hasDivineName('וַיֹּ֣אמֶר אֶל־אַבְרָ֔ם'), false);
+  assert.equal(H.hasDivineName('וַֽיְהִי־עֶ֥רֶב וַֽיְהִי־בֹ֖קֶר י֥וֹם אֶחָֽד׃ {פ}'), false);
+  assert.equal(H.hasDivineName('When God began to create'), false);
+  assert.equal(H.hasDivineName(''), false);
 });

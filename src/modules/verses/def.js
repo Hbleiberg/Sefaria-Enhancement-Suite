@@ -21,6 +21,7 @@
       tropeColors: bool(false),
       heading: bool(true),
       source: bool(true),
+      geniza: bool(true),
       numbers: choice(['digits', 'hebrew', 'off'], 'digits'),
       layout: choice(['verse', 'side', 'grouped'], 'verse'),
       blank: choice(['0', '1', '2', '3'], '0'),

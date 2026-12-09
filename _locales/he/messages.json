@@ -264,6 +264,7 @@
   "opt_verses_translit": {"message": "תעתיק"},
   "opt_verses_heading": {"message": "כותרת (המקור)"},
   "opt_verses_source": {"message": "קישור לטקסט בספריא"},
+  "opt_verses_geniza": {"message": "הערת „לגניזה” כשבדף יש שם ה׳"},
   "opt_verses_numbers": {"message": "מספרי פסוקים"},
   "opt_verses_numbers_digits": {"message": "1 2 3"},
   "opt_verses_numbers_hebrew": {"message": "א ב ג"},
@@ -301,6 +302,9 @@
   "versesCopiedPlain": {"message": "הועתק כטקסט פשוט, בלי צבעים."},
   "versesCopyFailed": {"message": "ההעתקה לא הצליחה. אפשר לסמן את הטקסט בתצוגה המקדימה ולהעתיק אותו ידנית."},
   "versesSourceLabel": {"message": "מתוך ספריא:"},
+  "versesGenizaMark": {"message": "לגניזה"},
+  "versesGenizaOn": {"message": "בפסוקים האלה יש שם ה׳, ולכן בראש הדף כתוב „לגניזה”."},
+  "versesGenizaOff": {"message": "בפסוקים האלה יש שם ה׳. דף מודפס נוהגים לגנוז ולא לזרוק: אפשר להוסיף את ההערה „לגניזה” תחת „מה לכלול”."},
   "versesCount": {"message": "נבחרו $N$ מתוך $ALL$ פסוקים", "placeholders": {"n": {"content": "$1"}, "all": {"content": "$2"}}},
   "versesPanelN": {"message": "חלונית $N$: $TEXT$", "placeholders": {"n": {"content": "$1"}, "text": {"content": "$2"}}}
 }

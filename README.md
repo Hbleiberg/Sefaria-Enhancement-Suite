@@ -20,7 +20,7 @@ License, version 3.
 | **Trope colors** | Color each word of a chanted verse by its trope phrase (sof pasuk, etnachta, zakef katon, segol, revia, geresh, and the rare marks), with a key of the seven phrases, or by its own trope mark, choosing which of the twenty-six to color. Either shows as a highlight or an underline, and the marks are named in the Ashkenazi or the Sephardi tradition. Every color can be changed, and vowel colors can be shown at the same time. |
 | **Transliteration** | See how the Hebrew is read, in Latin letters, under each verse that has vowels. Five styles (Modern Israeli, Ashkenazi, two academic ones, and syllables with the stress marked), three sizes, and Adonai or Hashem for the four-letter name. |
 | **Chant-along** | On a page of the Torah, press play on a verse and hear it chanted while each Hebrew word lights as it is sung. Repeat a verse, change the speed, read on. The recordings are [PocketTorah](https://github.com/rneiss/PocketTorah)'s (© Russel Neiss & Rabbi Charlie Schwartz, CC BY-SA 4.0, Reform melody). |
-| **Copy or print verses** | Choose verses from the text you have open and get a clean sheet for class: with or without vowels and trope, with the vowel and trope colors, the translation, the transliteration, lines to write on, a heading and a link back to Sefaria. Copy it into a document, colors included, or print it. |
+| **Copy or print verses** | Choose verses from the text you have open and get a clean sheet for class: with or without vowels and trope, with the vowel and trope colors, the translation, the transliteration, lines to write on, a heading, a link back to Sefaria, and a “לגניזה” note when God's name is on the page. Copy it into a document, colors included, or print it. |
 
 Every reading tool is off when you install. Use the toolbar button to switch one on: its list
 has five tabs, **Look**, **Read**, **Listen**, **Share** and **More**, with each tool's short settings, and
@@ -77,7 +77,8 @@ After loading, these should all be true:
    a verse gives the verse without that line.
 11. Copy or print verses: under Share, switch it on and press **Choose verses…**. A page opens
    beside the Sefaria tab with its verses; untick one and the heading changes; press **Copy**
-   and paste into a document: the verses come with their colors and their font.
+   and paste into a document: the verses come with their colors and their font. Genesis 1 holds
+   God's name, so its sheet opens with “לגניזה”.
 
 ## Develop
 

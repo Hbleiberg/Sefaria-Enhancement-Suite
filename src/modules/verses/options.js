@@ -64,7 +64,7 @@
   function choices(container, opts, save, def) {
     def = def || SES.defs.byId.verses;
     container.appendChild(group('versesHebrew', ['vowels', 'trope', 'vowelColors', 'tropeColors'], opts, save));
-    container.appendChild(group('versesAlso', ['translation', 'translit', 'heading', 'source'], opts, save));
+    container.appendChild(group('versesAlso', ['translation', 'translit', 'heading', 'source', 'geniza'], opts, save));
     ['numbers', 'layout', 'blank', 'size'].forEach(function (name) {
       container.appendChild(ui.enumField(def, name, def.options[name], opts, save));
     });

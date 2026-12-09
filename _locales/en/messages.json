@@ -264,6 +264,7 @@
   "opt_verses_translit": {"message": "Transliteration"},
   "opt_verses_heading": {"message": "Heading (the reference)"},
   "opt_verses_source": {"message": "Link to the text on Sefaria"},
+  "opt_verses_geniza": {"message": "A “לגניזה” note when God's name is on the sheet"},
   "opt_verses_numbers": {"message": "Verse numbers"},
   "opt_verses_numbers_digits": {"message": "1 2 3"},
   "opt_verses_numbers_hebrew": {"message": "א ב ג"},
@@ -301,6 +302,9 @@
   "versesCopiedPlain": {"message": "Copied as plain text, without colors."},
   "versesCopyFailed": {"message": "Could not copy. Select the text in the preview and copy it yourself."},
   "versesSourceLabel": {"message": "From Sefaria:"},
+  "versesGenizaMark": {"message": "לגניזה"},
+  "versesGenizaOn": {"message": "These verses hold God's name (שם ה׳), so the sheet opens with a “לגניזה” note."},
+  "versesGenizaOff": {"message": "These verses hold God's name (שם ה׳). A printed page traditionally goes to genizah, not the trash: the “לגניזה” note can be added under What to include."},
   "versesCount": {"message": "$N$ of $ALL$ verses chosen", "placeholders": {"n": {"content": "$1"}, "all": {"content": "$2"}}},
   "versesPanelN": {"message": "Panel $N$: $TEXT$", "placeholders": {"n": {"content": "$1"}, "text": {"content": "$2"}}}
 }

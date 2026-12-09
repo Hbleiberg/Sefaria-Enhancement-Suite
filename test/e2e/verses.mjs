@@ -1,8 +1,9 @@
 /* Copy or print verses: the Share tab, the background opening the page beside a Sefaria tab,
    the verses the tab answers with (one panel and two, Hebrew only and bilingual, vowels off and
    back, more text loaded, the side column and a sheet left out), what each choice puts on the
-   paper, the selection and the heading, Copy (formatted and plain), Print, light and dark, the
-   list on Sefaria's page, and switched off without a reload. docs/modules/verses.md. */
+   paper, the selection and the heading, the genizah note (with God's name and without), Copy
+   (formatted and plain), Print, light and dark, the list on Sefaria's page, and switched off
+   without a reload. docs/modules/verses.md. */
 import { pickTab, until, sleep, leftovers } from './lib.mjs';
 import { view } from './menu.mjs';
 
@@ -36,6 +37,10 @@ const state = vp => vp.evaluate(() => {
     /* The paragraphs in order: h Hebrew, t transliteration, e translation. */
     seq: [...paper.querySelectorAll('p[lang]')].map(p => p.lang === 'he' ? 'h' : /italic/.test(style(p)) ? 't' : 'e').join(''),
     empty: !!paper.querySelector('.vempty'),
+    /* The genizah note on the paper, what sits first on the sheet, and the line beside the choices. */
+    geniza: (paper.querySelector('.vgeniza') || {}).textContent || '',
+    top: (el => el ? el.className || el.tagName.toLowerCase() : '')((paper.querySelector('.vsheet') || {}).firstElementChild),
+    gnote: document.getElementById('geniza').textContent,
     boxes: [...document.querySelectorAll('#choices [data-key]')].map(e => e.getAttribute('data-key')),
     unlabelled: [...document.querySelectorAll('input, button, select')].filter(el =>
       !(el.getAttribute('aria-label') || el.labels && el.labels.length || el.textContent.trim() || el.closest('label'))).length
@@ -82,7 +87,7 @@ export default async function verses(s, t) {
   keys = await seen();
   t.check('switched on there: "Choose verses…", then what a copy or a print holds',
     keys[0] === 'on.verses' && keys[1] === 'verses.open' &&
-    ['vowels', 'trope', 'vowelColors', 'tropeColors', 'translation', 'translit', 'heading', 'source'].every(k => keys.includes('opt.verses.' + k)) &&
+    ['vowels', 'trope', 'vowelColors', 'tropeColors', 'translation', 'translit', 'heading', 'source', 'geniza'].every(k => keys.includes('opt.verses.' + k)) &&
     ['numbers', 'layout', 'blank', 'size'].every(k => keys.some(x => x.startsWith('opt.verses.' + k + ':'))), keys);
   t.check('the Share tab gets the dot of a tool that is on', await popup.evaluate(() => !!document.querySelector('[data-key="tab.share"] .dot')));
   await popup.click('[data-key="verses.open"]');
@@ -114,6 +119,8 @@ export default async function verses(s, t) {
   t.check('the paper: the heading, each verse in Hebrew with its translation, the link to Sefaria',
     st.heading === 'Genesis 1:1–5' && st.he.length === 5 && st.en.length === 5 && st.he[0] === '1 ' + first && st.en[0] === '1 English placeholder for Genesis 1:1.' &&
     st.link === 'https://www.sefaria.org/Genesis.1.1-5' && st.pt === '22pt' && /Ezra SIL/.test(st.font), st);
+  t.check('God\'s name is in these verses: the sheet opens with the genizah note, and the page says why',
+    st.geniza === 'לגניזה' && st.top === 'vgeniza' && /God's name \(שם ה׳\), so the sheet opens/.test(st.gnote), { geniza: st.geniza, top: st.top, gnote: st.gnote });
   t.check('every control on the page has a name', st.unlabelled === 0, st.unlabelled);
   await s.shot(vp, 'verses-page');
 
@@ -150,6 +157,9 @@ export default async function verses(s, t) {
   st = await set({ blank: '0', size: 'xlarge', heading: false, source: false }, x => x.pt === '30pt' && !x.heading && !x.link);
   t.check('a larger size, and no heading or link', st.pt === '30pt' && !st.heading && !st.link, st);
   await s.setModule('verses', { size: 'large', heading: true, source: true });
+  st = await set({ geniza: false }, x => !x.geniza && /can be added/.test(x.gnote));
+  t.check('the genizah note off: gone from the paper, and the page still says what the verses hold', !st.geniza && st.top === 'h1' && /God's name/.test(st.gnote), { top: st.top, gnote: st.gnote });
+  st = await set({ geniza: true }, x => !!x.geniza);
 
   /* ---- the choices on the page itself ---- */
   await vp.click('[data-key="opt.verses.translation"]');
@@ -197,9 +207,11 @@ export default async function verses(s, t) {
   t.check('Copy puts the paper on the clipboard, formatted and plain', copied.ok && copied.types.join() === 'text/html,text/plain', copied.types);
   t.check('the formatted copy carries the colors, the font and the right-to-left verses',
     /color:#[0-9a-f]{6}/.test(copied.html) && /Ezra SIL/.test(copied.html) && /<p dir="rtl" lang="he"/.test(copied.html) && !/class="vempty"/.test(copied.html) && /Genesis 1:1–5/.test(copied.html), copied.html.slice(0, 300));
+  t.check('and opens with the genizah note', /^<div class="vsheet"[^>]*><div class="vgeniza"[^>]*>לגניזה<\/div><h1/.test(copied.html), copied.html.slice(0, 300));
   const plainLines = copied.text.split('\n');
-  t.check('the plain copy: heading, numbered verses, translations, the link',
-    plainLines[0] === 'Genesis 1:1–5' && plainLines[2] === '1 ' + first && plainLines[3] === '1 English placeholder for Genesis 1:1.' &&
+  t.check('the plain copy: the genizah note, heading, numbered verses, translations, the link',
+    plainLines[0] === 'לגניזה' && plainLines[1] === '' &&
+    plainLines[2] === 'Genesis 1:1–5' && plainLines[4] === '1 ' + first && plainLines[5] === '1 English placeholder for Genesis 1:1.' &&
     plainLines[plainLines.length - 1] === 'From Sefaria: https://www.sefaria.org/Genesis.1.1-5', plainLines);
   await s.setModule('verses', { vowelColors: false });
 
@@ -212,9 +224,10 @@ export default async function verses(s, t) {
     const hidden = e => getComputedStyle(e).display === 'none';
     const p = document.getElementById('paper');
     return hidden(document.querySelector('.vside')) && hidden(document.querySelector('.vbar')) && hidden(document.querySelector('.top')) &&
+      !hidden(document.querySelector('.vgeniza')) &&
       getComputedStyle(p).borderTopStyle === 'none' && p.getBoundingClientRect().left < 2 ? true : null;
   }, null, 4000).catch(() => false);
-  t.check('on paper only the sheet is printed, edge to edge', paperOnly === true);
+  t.check('on paper only the sheet is printed, edge to edge, the genizah note with it', paperOnly === true);
   await s.shot(vp, 'verses-print');
   await s.emulatePrint(vp, false);
 
@@ -250,6 +263,18 @@ export default async function verses(s, t) {
   await page.evaluate(() => window.fixture.setVowels('all'));
   st = await reread(x => x.he.length === 5 && TROPE.test(x.he.join('')));
   t.check('vowels and trope back on Sefaria, back on the paper', NIKUD.test(st.he.join('')) && TROPE.test(st.he.join('')));
+  /* A verse without God's name: as if Sefaria showed other words for Genesis 1:3. */
+  const plainVerse = 'וַֽיְהִי־אֽוֹר׃';
+  await page.evaluate(text => { document.querySelector('.segment[data-ref="Genesis 1:3"] p.segmentText > .contentSpan.he').textContent = text; }, plainVerse);
+  await reread(x => x.he.length === 5 && x.he[2] === '3 ' + plainVerse);
+  await vp.evaluate(() => { document.getElementById('from').value = '2'; document.getElementById('to').value = '2'; });
+  await vp.click('#range');
+  st = await shows(vp, x => x.he.length === 1 && !x.gnote);
+  t.check('a verse without God\'s name: no genizah note, and nothing said of it', st.he[0] === '3 ' + plainVerse && !st.geniza && st.top === 'h1' && !st.gnote, st);
+  await vp.click('#all');
+  st = await shows(vp, x => x.he.length === 5 && !!x.geniza);
+  t.check('with verses that hold it chosen again, the note is back', st.geniza === 'לגניזה' && st.top === 'vgeniza' && !!st.gnote, st.geniza);
+  await page.evaluate(() => window.fixture.setVowels('all'));
   await page.evaluate(() => window.fixture.loadMore());
   st = await reread(x => x.list.length === 9);
   t.check('after more text loads: the new verses too, in the page\'s order, the choice kept', st.list.length === 9 && st.list.slice(0, 5).every(x => x.endsWith('+')) &&

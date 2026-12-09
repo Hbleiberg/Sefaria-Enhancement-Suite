@@ -53,7 +53,7 @@ WHAT YOU GET
 
 • Chant-along. On a page of the Torah, press play on a verse and hear it chanted, with each Hebrew word lit as it is sung. Repeat a verse, slow it down, or let it read on. The recordings are PocketTorah's (Reform melody), by Russel Neiss and Rabbi Charlie Schwartz.
 
-• Copy or print verses. Choose verses from the text you have open and get a clean sheet: with or without vowels and trope, with the vowel and trope colors, the translation, the transliteration, lines to write on, and a link back to Sefaria. Copy it into a document, colors included, or print it.
+• Copy or print verses. Choose verses from the text you have open and get a clean sheet: with or without vowels and trope, with the vowel and trope colors, the translation, the transliteration, lines to write on, a link back to Sefaria, and a “לגניזה” note when God's name is on the page. Copy it into a document, colors included, or print it.
 
 The tools work together, in the main text, in the sidebar and on source sheets, and they follow Sefaria's own settings: switch vowels off in Sefaria and the colors and transliteration go with them.
 
@@ -103,7 +103,7 @@ Sefaria Enhancement Suite מוסיף כלי קריאה לבחירה לטקסטי
 
 • קריאה בטעמים. בדף של התורה, לוחצים על הפעלה ליד פסוק ושומעים אותו בטעמים, וכל מילה מוארת בזמן שהיא מושרת. אפשר לחזור על פסוק, להאט, או להמשיך לקרוא ברצף. ההקלטות הן של PocketTorah (נוסח רפורמי), מאת ראסל נייס והרב צ׳רלי שוורץ.
 
-• העתקה או הדפסה של פסוקים. בוחרים פסוקים מהטקסט הפתוח ומקבלים דף נקי: עם ניקוד וטעמים או בלעדיהם, עם צביעת הניקוד והטעמים, התרגום, התעתיק, שורות לכתיבה וקישור חזרה לספריא. מעתיקים למסמך, עם הצבעים, או מדפיסים.
+• העתקה או הדפסה של פסוקים. בוחרים פסוקים מהטקסט הפתוח ומקבלים דף נקי: עם ניקוד וטעמים או בלעדיהם, עם צביעת הניקוד והטעמים, התרגום, התעתיק, שורות לכתיבה, קישור חזרה לספריא והערת „לגניזה” כשיש בדף שם ה׳. מעתיקים למסמך, עם הצבעים, או מדפיסים.
 
 הכלים פועלים יחד, בטקסט הראשי, בחלונית הצד ובדפי מקורות, ומתאימים את עצמם להגדרות של ספריא: כשמכבים את הניקוד בספריא, גם הצבעים והתעתיק נעלמים.
 
@@ -173,7 +173,7 @@ How to test:
 6. Under Read, Vowel colors: choose "Letter". Each Hebrew letter takes the color of its vowel. "Highlight" and "Underline" show the same colors another way. Then, under Trope colors, choose "Highlight": each word takes the color of its trope phrase (on Genesis 1:1 the words up to the etnachta share one color and the rest of the verse another), and the key under it names the seven phrases. Under "Color by", choose "Individual trope", then "Choose trope marks", and uncheck a mark: its words lose their color.
 7. Under Read, Transliteration: switch it on. A line of Latin letters appears under each Hebrew verse. Pick another style in the list and the lines change.
 8. Under Listen, Chant-along: switch it on. A small player bar appears at the bottom of the page. Point at a verse and press the small play button under its number (or press Play in the bar): the verse is chanted and each Hebrew word lights as it is sung. The sound is an MP3 from PocketTorah's public repository on GitHub; nothing is requested before Play is pressed. Alt+Shift+P plays and pauses.
-9. Under Share, Copy or print verses: switch it on and press "Choose verses…". A page opens right after the Sefaria tab, listing the verses on screen beside a preview of the sheet. Untick a verse, choose what to include (vowels, trope marks, their colors, the translation, the transliteration, lines to write on), then press Copy and paste into a document (the colors come with it), or press Print. The verses go only to the clipboard or the printer.
+9. Under Share, Copy or print verses: switch it on and press "Choose verses…". A page opens right after the Sefaria tab, listing the verses on screen beside a preview of the sheet. Untick a verse, choose what to include (vowels, trope marks, their colors, the translation, the transliteration, lines to write on), then press Copy and paste into a document (the colors come with it), or press Print. The verses go only to the clipboard or the printer. Genesis 1 holds God's name, so its sheet opens with “לגניזה”.
 10. Open Sefaria's own text settings (the "A" button at the top of the text) and switch vowels off: the colors and the transliteration go, because there are no vowels to read. Switch them back on and both return.
 11. Click a verse: Sefaria's sidebar opens as usual. Press Escape: it closes.
 12. Open https://voices.sefaria.org/sheets/333332 : dark mode, fonts, vowel colors and transliteration work on a source sheet too.

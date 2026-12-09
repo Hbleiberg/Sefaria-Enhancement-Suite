@@ -23,6 +23,7 @@
   var copyFamily = FALLBACK;
   var engine = null;
   var translitMemo = new Map();
+  var nameMemo = new Map();
 
   function $(id) { return doc.getElementById(id); }
 
@@ -202,6 +203,17 @@
     return out;
   }
 
+  /* Whether God's name is on the sheet, in the Hebrew or in a translation that is shown: the
+     sheet then opens with the genizah note (src/lib/hebrew.js says which names count). */
+  function named(text) {
+    if (!text) return false;
+    if (!nameMemo.has(text)) nameMemo.set(text, SES.hebrew.hasDivineName(text));
+    return nameMemo.get(text);
+  }
+  function holdsName(list, opts) {
+    return list.some(function (v) { return named(v.he) || (opts.translation && named(v.en)); });
+  }
+
   /* Runs of the selection that stand next to each other in the text: for the heading. */
   function runsOfRefs() {
     var out = [], cur = null;
@@ -283,6 +295,11 @@
     function add(node) { if (node) root.appendChild(node); }
     function addAll(nodes) { nodes.forEach(add); }
 
+    /* At the top, at the end of a Hebrew line: on the first page however long the sheet, and
+       never left alone on a page of its own. */
+    if (opts.geniza && holdsName(list, opts)) {
+      add(ui.el('div', { class: 'vgeniza', dir: 'rtl', lang: 'he', style: 'font-family:' + copyFamily + ';font-size:11pt;font-weight:bold;color:#333333;text-align:left;margin:0 0 8pt 0;', text: t('versesGenizaMark') }));
+    }
     if (opts.heading && list.length) {
       add(ui.el('h1', { dir: 'ltr', style: 'font-family:Georgia,"Times New Roman",serif;font-size:16pt;font-weight:bold;margin:0 0 10pt 0;', text: V.heading(runsOfRefs()) }));
     }
@@ -330,14 +347,18 @@
     var withTr = list.map(function (v) { return { ref: v.ref, he: v.he, en: v.en, tr: opts.translit ? translitOf(v, opts) : '' }; });
     return V.plain(withTr, Object.assign({}, opts, {
       heading: opts.heading && list.length ? V.heading(runsOfRefs()) : '',
-      source: href ? t('versesSourceLabel') + ' ' + href : ''
+      source: href ? t('versesSourceLabel') + ' ' + href : '',
+      geniza: opts.geniza && holdsName(list, opts) ? t('versesGenizaMark') : ''
     }));
   }
 
   function draw() {
     var paper = $('paper');
     paper.textContent = '';
-    var n = picked().length;
+    var list = picked(), n = list.length;
+    /* Beside the choices: God's name is in these verses, and whether the note is on. */
+    var note = settings && n && holdsName(list, settings.verses) ? t(settings.verses.geniza ? 'versesGenizaOn' : 'versesGenizaOff') : '';
+    if ($('geniza').textContent !== note) $('geniza').textContent = note;
     $('copy').setAttribute('aria-disabled', n ? 'false' : 'true');
     $('print').setAttribute('aria-disabled', n ? 'false' : 'true');
     if (data && data.texts.length) $('count').textContent = t('versesCount', [String(n), String(verses().length)]);

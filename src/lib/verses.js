@@ -209,8 +209,8 @@
 
   /* The plain text of a copy, for a program that takes no colors. Each verse is
      { ref, he, en, tr } (tr: its transliteration, or ''); c is the module's settings plus
-     { heading: text or '', source: text or '' }. Side by side has no plain form: it is written
-     verse by verse. */
+     { heading, source, geniza }, each a text or '' (geniza: the note that opens the sheet when
+     God's name is on it). Side by side has no plain form: it is written verse by verse. */
   function plain(verses, c) {
     var lines = [];
     var blank = Math.max(0, Math.min(3, parseInt(c.blank, 10) || 0));
@@ -229,6 +229,8 @@
     }
     function tr(v) { return c.translit && v.tr ? tidy(v.tr) : null; }
     function gaps() { for (var i = 0; i < blank; i++) lines.push(''); }
+    /* The setting of the same name is a yes or no; only a text is written. */
+    if (typeof c.geniza === 'string' && c.geniza) lines.push(c.geniza, '');
     if (c.heading) lines.push(c.heading, '');
     if (c.layout === 'grouped' && hasEn) {
       verses.forEach(function (v) {

@@ -86,7 +86,9 @@ the license file beside it and in the bundle's own header.
   ported from IvritSuite's Torah Trainer by its author, who is also SES's maintainer. So are the
   trope colors: the chart of which family each cantillation mark belongs to, the three rules
   that read a word's place in its verse, the twenty-six marks with their Ashkenazi and Sephardi names and grouping,
-  and the four palettes (phrases and single marks, light and dark). IvritSuite
+  and the four palettes (phrases and single marks, light and dark). So are the copy and print
+  tools, with the rules that decide when a sheet holds God's name and takes the genizah note
+  (which names count by their letters, and which only by their vowels). IvritSuite
   is published under CC BY-NC-SA 4.0; what is re-implemented here is offered under GPL-3.0 by the
   same author. The chant-along module follows the Trainer's behavior; its timing table, its
   repairs and the audit behind them were made afresh from PocketTorah's files, and nothing was
