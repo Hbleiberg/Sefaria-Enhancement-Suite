@@ -44,7 +44,7 @@ worth doing once in each of the three browsers before a release, not in Edge alo
 Load: `edge://extensions` → Developer mode → Load unpacked → `dist/edge`.
 
 - [ ] The extension loads with no error or warning on its card.
-- [ ] The toolbar popup opens on Look, with four tabs: Look, Read, Listen, More. Every module is listed under one of them, and all are off but "Settings button" (under More); More also shows "Powered by IvritSuite" and "Send feedback".
+- [ ] The toolbar popup opens on Look, with five tabs: Look, Read, Listen, Share, More. Every module is listed under one of them, and all are off but "Settings button" (under More); More also shows "Powered by IvritSuite" and "Send feedback".
 - [ ] Tab reaches the row of tabs and every control of the open one, each shows a focus ring, Left and Right change the tab, Space or the arrow keys change a control. A tab that holds a tool that is on carries a dot.
 - [ ] "All options", under More, opens the options page in a tab; the unofficial line is there.
 - [ ] Each tab shows its tools' short settings: "Upload your own font" under Look; the color scheme, "Change colors", the transliteration's size and the name under Read; how the word is shown, the pause, the speed, "Keep going" and "Follow along" under Listen; "Back up settings" under More.
@@ -52,7 +52,7 @@ Load: `edge://extensions` → Developer mode → Load unpacked → `dist/edge`.
 - [ ] On https://www.sefaria.org/Genesis.1 the logo sits after Sefaria's "A" at the top of the text, with a note that says what it is; pressing it drops the popup's list down, Escape closes it, and the note does not come back after "Got it".
 - [ ] On a sheet on https://voices.sefaria.org the logo sits between Sefaria's "A" and the sheet's "⋯"; it opens the same list, and it moves with the header when the sheet scrolls and is gone once the header is under Sefaria's own.
 - [ ] **From the button on the page, the file window.** Under Look, "Upload your own font" opens the file window; pick a font: the list is still open, it names the font, and the page's Hebrew is in it. Under More, "Import settings" opens the file window and loads a file saved with "Export settings".
-- [ ] **From the button on the page, the color window.** Under Read, with Vowel colors on, "Change colors" opens thirteen colors; press one, pick a color and close the color window: the list is still open and the page shows the new color. "Reset colors" asks, then puts the scheme's colors back.
+- [ ] **From the button on the page, the color window.** Under Read, with Vowel colors on, "Change colors" opens thirteen colors; press one, pick a color and close the color window: the list is still open and the page shows the new color. "Reset colors" asks, then puts the scheme's colors back. With Trope colors on, its own "Change colors" does the same with seven colors.
 - [ ] With every module off, "Settings button" too, the page looks as it does without the extension.
 - [ ] Each module: switch on in the popup with the page open → it applies without a reload; switch off → the page is as before.
 - [ ] Dark mode on, then reload: the page is dark from the first paint, with no white flash.

@@ -1,4 +1,4 @@
-/* The quick panel: a row of tabs (Look, Read, Listen, More), and under each the modules whose
+/* The quick panel: a row of tabs (Look, Read, Listen, Share, More), and under each the modules whose
    def.js names that section: one switch per module (or, for a module that declares `quick`, a
    row of choices that includes Off; for one that declares `pick`, a list under its switch),
    then the module's short settings, drawn by the same code as the options page
@@ -83,8 +83,8 @@
     });
   }
 
-  var SECTIONS = ['look', 'read', 'listen', 'more'];
-  var TAB_NAME = { look: 'uiTabLook', read: 'uiTabRead', listen: 'uiTabListen', more: 'uiTabMore' };
+  var SECTIONS = ['look', 'read', 'listen', 'share', 'more'];
+  var TAB_NAME = { look: 'uiTabLook', read: 'uiTabRead', listen: 'uiTabListen', share: 'uiTabShare', more: 'uiTabMore' };
 
   /* Draws the tabs into `main`. Returns a promise. */
   function render(main, settings, env) {

@@ -43,11 +43,14 @@ node test/e2e/run.mjs firefox --live           # also the real site (needs netwo
   `browsingContext.mediumOverride`. `s.emulateScheme()` and `s.emulatePrint()` hide the
   difference from a suite. Opening that page puts the tested tab behind it, where a browser
   stops frames, smooth scrolling and focus; both helpers bring the tested tab back to the front.
+  `s.front(page)` does the same for a suite: in Firefox a press in a tab that is not in front
+  waits for a frame that tab never draws, so a suite with several tabs open (the verses suite)
+  brings the one it presses to the front first.
 - **Fixtures.** `test/fixtures/reader.html` and `sheets.html` are answered by request
   interception at `https://www.sefaria.org/ses-fixture/…` and
   `https://voices.sefaria.org/ses-fixture/…`, so the package under test is the shipped one with
   its real host list. `fixture.js` builds Sefaria's element tree and re-renders the way React
-  does (`fixture.setVowels`, `setLanguage`, `setLayout`, `setFlow`, `loadMore`, `addPanel`,
+  does (`fixture.setVowels('all' | 'partial' | 'none')`: vowels and cantillation, vowels only, neither; `setLanguage`, `setLayout`, `setFlow`, `loadMore`, `addPanel`,
   `openSidebar`) and logs the events Sefaria handles (`fixture.log`). Each panel has Sefaria's bar
   with its "A" (`setInterface('hebrew')` mirrors it), and `fixture.popup('add' | 'remove' |
   'show' | 'hide')` puts Sefaria's pop-up over the page the two ways Sefaria can: by adding the
@@ -77,7 +80,7 @@ node test/e2e/run.mjs firefox --live           # also the real site (needs netwo
   `s.freshSettings()` gives what a new install has, where the button is on, for the `core` and
   `menu` suites.
 - **The popup's tabs**: a control of the popup can be pressed only while its tab is open, so a
-  suite calls `pickTab(page, 'look' | 'read' | 'listen' | 'more')` first. The settings button's
+  suite calls `pickTab(page, 'look' | 'read' | 'listen' | 'share' | 'more')` first. The settings button's
   suite has its own, which presses the tab with the mouse: a control drawn on Sefaria's page
   acts only on a press the browser made for a person, so that suite drives its list with real
   mouse presses and keys throughout.

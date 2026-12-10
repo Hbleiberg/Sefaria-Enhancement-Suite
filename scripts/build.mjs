@@ -134,6 +134,9 @@ function checkModuleLists() {
     .map(m => path.posix.normalize(path.posix.join(path.posix.dirname(rel), m[1])));
   const popup = pageScripts('src/ui/popup.html');
   const options = pageScripts('src/ui/options.html');
+  /* The copy-or-print page reads every module's settings (the fonts, the colors, the
+     transliteration style), so it declares every module too. */
+  const verses = pageScripts('src/ui/verses.html');
   const need = (list, file, where) => { if (!list.includes(file)) fail(`${file} is missing from ${where}`); };
   for (const id of fs.existsSync(dir) ? fs.readdirSync(dir).sort() : []) {
     const has = f => fs.existsSync(path.join(dir, id, f));
@@ -143,6 +146,7 @@ function checkModuleLists() {
     need(background, rel('def.js'), 'src/background/sw.js');
     need(popup, rel('def.js'), 'src/ui/popup.html');
     need(options, rel('def.js'), 'src/ui/options.html');
+    need(verses, rel('def.js'), 'src/ui/verses.html');
     if (has('module.js')) need(content, rel('module.js'), 'manifest/base.json content_scripts');
     if (has('background.js')) need(background, rel('background.js'), 'src/background/sw.js');
     if (has('options.js')) {

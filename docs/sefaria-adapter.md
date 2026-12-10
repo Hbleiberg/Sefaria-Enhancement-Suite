@@ -263,7 +263,7 @@ one in both engines.
 - A module calls it only when a height really changed. Sefaria may redraw verses when it
   measures; the adapter then reports them `changed`, and a module that answered every redraw
   with another signal would never stop.
-- Modules that only color or light the text (dark mode, vowel colors, chant-along) never call
+- Modules that only color or light the text (dark mode, vowel colors, trope colors, chant-along) never call
   it.
 - The chant-along verse button listens for `resize` to find its place again, so it follows
   too.

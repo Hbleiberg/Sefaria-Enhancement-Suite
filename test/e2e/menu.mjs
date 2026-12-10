@@ -100,11 +100,17 @@ async function pressKey(page, key) {
   if (!b) throw new Error('no control to be seen: ' + key);
   await clickBox(page, b);
 }
-/* Open one tab of the list (look, read, listen, more) with a real press, unless it is open. */
+/* Open one tab of the list (look, read, listen, more) with a real press, unless it is open.
+   The list is drawn again whenever a setting changes, and a press can land on a tab that has
+   just been replaced: press again. */
 async function openTab(page, name) {
-  let v = await settle(page, x => !!x.drop);
-  if (v.drop && v.drop.tab !== name) await pressKey(page, 'tab.' + name);
-  return settle(page, x => !!x.drop && x.drop.tab === name);
+  for (let i = 0; ; i++) {
+    let v = await settle(page, x => !!x.drop);
+    if (v.drop && v.drop.tab === name) return v;
+    if (v.drop) await pressKey(page, 'tab.' + name);
+    v = await settle(page, x => !!x.drop && x.drop.tab === name, 2000);
+    if ((v.drop && v.drop.tab === name) || i >= 3) return v;
+  }
 }
 /* Hand a file to a file control of the list, the way the browser does when a person picks
    one in its file window (which no machine can open): the control gets a real change. */
@@ -177,8 +183,8 @@ export default async function menu(s, t, { live } = {}) {
   t.check('a press drops the list down: every module, "All options", the brand line',
     !!v.drop && want.every(k => v.drop.keys.includes(k)) && v.drop.keys.some(k => k.startsWith('quick.dark:')) &&
     v.drop.brand[0] === 'https://ivritsuite.com' && /^mailto:Harrison@IvritSuite\.com/.test(v.drop.brand[1] || '') && v.drop.title.length > 0, v.drop);
-  t.check('it has four named tabs, Look, Read, Listen and More, and opens on Look, showing only that section',
-    !!v.drop && v.drop.tabs.map(x => x.key).join() === 'tab.look,tab.read,tab.listen,tab.more' && v.drop.tabs.every(x => x.name && x.panel) &&
+  t.check('it has five named tabs, Look, Read, Listen, Share and More, and opens on Look, showing only that section',
+    !!v.drop && v.drop.tabs.map(x => x.key).join() === 'tab.look,tab.read,tab.listen,tab.share,tab.more' && v.drop.tabs.every(x => x.name && x.panel) &&
     v.drop.tab === 'look' && v.drop.tabs[0].selected && v.drop.seen.some(k => k.startsWith('quick.dark:')) && v.drop.seen.includes('on.fonts') &&
     !v.drop.seen.includes('on.translit') && !v.drop.seen.includes('more.options'), v.drop);
   t.check('the list is drawn with the popup\'s stylesheet, under the button, on the screen',
@@ -207,7 +213,7 @@ export default async function menu(s, t, { live } = {}) {
   v = await settle(page, x => !!x.drop && x.drop.tabs[1] && x.drop.tabs[1].dot);
   const onPage = await until(page, () => !!document.querySelector('[data-ses-translit]')).then(() => true, () => false);
   t.check('a tool switched on under a tab works on the page, and its tab gets a dot with words for it',
-    onPage && !!v.drop && v.drop.tab === 'read' && v.drop.tabs.map(x => x.dot).join() === 'false,true,false,false' && /Read/.test(v.drop.tabs[1].label || '') &&
+    onPage && !!v.drop && v.drop.tab === 'read' && v.drop.tabs.map(x => x.dot).join() === 'false,true,false,false,false' && /Read/.test(v.drop.tabs[1].label || '') &&
     v.drop.tabs[1].label !== v.drop.tabs[1].name && v.focus === 'on.translit', { onPage, tabs: v.drop && v.drop.tabs, focus: v.focus });
   await pressKey(page, 'on.translit');
   v = await settle(page, x => !!x.drop && x.drop.tabs[1] && !x.drop.tabs[1].dot);
@@ -308,7 +314,7 @@ export default async function menu(s, t, { live } = {}) {
     t.check(`at ${width} px the button is after the "A" and the list fits the screen`,
       beside(closed) && !!v.drop && v.drop.x >= 0 && v.drop.r <= v.vw + 0.5 && v.drop.b <= v.vh + 0.5, { logos: closed.logos, bars: closed.bars, drop: v.drop });
     const fits = [];
-    for (const tab of ['read', 'listen', 'more', 'look']) {
+    for (const tab of ['read', 'listen', 'share', 'more', 'look']) {
       v = await openTab(page, tab);
       fits.push({ tab, ok: !!v.drop && v.drop.tab === tab && v.drop.x >= 0 && v.drop.r <= v.vw + 0.5 && v.drop.b <= v.vh + 0.5 && v.drop.spill <= 1, box: v.drop && [v.drop.x, v.drop.r, v.drop.b, v.drop.spill] });
     }
@@ -423,7 +429,7 @@ async function settingsInTabs(s, t, page) {
   const want = ['opt.nikud.scheme:default', 'opt.nikud.scheme:classroom', 'nikud.colors', 'on.translit', 'pick.translit',
     'opt.translit.size:small', 'opt.translit.size:large', 'opt.translit.name:adonai', 'opt.translit.name:hashem'];
   t.check('Read: the color scheme, "Change colors", and the transliteration\'s list, size and name; nothing is offered twice',
-    !!v.drop && want.every(k => v.drop.seen.includes(k)) && !v.drop.seen.some(k => /^opt\.nikud\.(look|color)|^opt\.translit\.style/.test(k)) &&
+    !!v.drop && want.every(k => v.drop.seen.includes(k)) && !v.drop.seen.some(k => /^opt\.nikud\.(look|color)|^opt\.trope\.(look|color)|^opt\.translit\.style/.test(k)) &&
     new Set(v.drop.keys).size === v.drop.keys.length, v.drop && v.drop.seen);
   await pressKey(page, 'quick.nikud:letter');
   await until(page, () => !!document.querySelector('style[data-ses="nikud"]'));
@@ -473,6 +479,63 @@ async function settingsInTabs(s, t, page) {
   await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelectorAll('input[type="color"]').length === 0);
   t.check('and "Change colors" folds them away again', (await grid()).expanded === 'false', await grid());
   await s.setModule('nikud', { on: false, scheme: 'default', colors: {} });
+
+  /* Trope colors: the key of the seven families, and their colors folded the same way. */
+  await pressKey(page, 'quick.trope:highlight');
+  await until(page, () => !!document.querySelector('style[data-ses="trope"]'));
+  const tgrid = () => page.evaluate(() => {
+    const root = document.querySelector('div[data-ses="menu"]').shadowRoot;
+    const fold = root.querySelector('[data-key="trope.colors"]');
+    const inputs = [...root.querySelectorAll('input[type="color"]')];
+    const key = root.querySelector('.tkey');
+    return {
+      expanded: fold.getAttribute('aria-expanded'), n: inputs.length, named: inputs.every(i => (i.getAttribute('aria-label') || '').length > 3),
+      key: key ? key.querySelectorAll('li').length : 0, focus: root.activeElement ? root.activeElement.getAttribute('data-key') : null
+    };
+  });
+  let tg = await tgrid();
+  t.check('trope colors: the key of the seven phrases shows, and the colors start folded away', tg.expanded === 'false' && tg.n === 0 && tg.key === 7, tg);
+  await pressKey(page, 'trope.colors');
+  await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelectorAll('input[type="color"]').length === 7);
+  tg = await tgrid();
+  v = await view(page);
+  t.check('trope colors: "Change colors" opens seven named colors in place of the key, inside the window',
+    tg.expanded === 'true' && tg.n === 7 && tg.named && tg.key === 0 && tg.focus === 'trope.colors' && !!v.drop && inside(v.drop, v) && v.drop.spill <= 1, { tg, drop: v.drop && [v.drop.y, v.drop.b] });
+  await s.shot(page, 'menu-trope-colors');
+  await pressKey(page, 'trope.colors');
+  await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelectorAll('input[type="color"]').length === 0);
+  t.check('trope colors: and folds them away again', (await tgrid()).expanded === 'false' && (await tgrid()).key === 7, await tgrid());
+  /* Colored by mark: the twenty-six open in place, each with a box and its own color. */
+  await pressKey(page, 'opt.trope.by:mark');
+  await until(page, () => !!document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-key="trope.marks"]'));
+  const tmarks = () => page.evaluate(() => {
+    const root = document.querySelector('div[data-ses="menu"]').shadowRoot;
+    const fold = root.querySelector('[data-key="trope.marks"]');
+    const boxes = [...root.querySelectorAll('[data-key^="opt.trope.mark:"]')];
+    const colors = [...root.querySelectorAll('[data-key^="opt.trope.mcolor:"]')];
+    return {
+      expanded: fold.getAttribute('aria-expanded'), boxes: boxes.length, checked: boxes.filter(b => b.checked).length, colors: colors.length,
+      named: colors.every(i => (i.getAttribute('aria-label') || '').length > 3), count: !!root.querySelector('[data-key="trope.count"]'),
+      focus: root.activeElement ? root.activeElement.getAttribute('data-key') : null
+    };
+  });
+  let tm = await tmarks();
+  t.check('trope colors by mark: how many marks are colored, and the marks folded away', tm.expanded === 'false' && tm.boxes === 0 && tm.count, tm);
+  await pressKey(page, 'trope.marks');
+  await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelectorAll('[data-key^="opt.trope.mark:"]').length === 26);
+  tm = await tmarks();
+  v = await view(page);
+  t.check('trope colors by mark: "Choose trope marks" opens the twenty-six, checked, each with a named color, inside the window',
+    tm.expanded === 'true' && tm.boxes === 26 && tm.checked === 26 && tm.colors === 26 && tm.named && tm.focus === 'trope.marks' && !!v.drop && inside(v.drop, v), { tm, drop: v.drop && [v.drop.y, v.drop.b] });
+  await s.shot(page, 'menu-trope-marks');
+  await pressKey(page, 'opt.trope.mark:munach');
+  await until(page, () => !/mark-munach\)/.test(document.querySelector('style[data-ses="trope"]').textContent));
+  t.check('trope colors by mark: a mark unchecked in the list is stored and left uncolored on the page', JSON.stringify((await stored('trope')).marksOff) === '["munach"]', await stored('trope'));
+  await pressKey(page, 'trope.marks');
+  await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelectorAll('[data-key^="opt.trope.mark:"]').length === 0);
+  await s.setModule('trope', { on: false, by: 'phrase', colors: {}, marksOff: [] });
+  await until(page, () => document.querySelector('div[data-ses="menu"]').shadowRoot.querySelector('[data-key="quick.trope:"]').checked);
+  await sleep(150);
 
   await pressKey(page, 'on.translit');
   await until(page, () => !!document.querySelector('[data-ses-translit]'));
@@ -604,7 +667,7 @@ async function sheetChecks(s, t) {
   await clickBox(page, v.logos[0]);
   v = await settle(page, x => !!x.drop);
   t.check('a press drops the same list down, under the button and on the screen',
-    !!v.drop && v.drop.tabs.length === 4 && v.drop.y >= v.logos[0].b && inside(v.drop, v), v.drop);
+    !!v.drop && v.drop.tabs.length === 5 && v.drop.y >= v.logos[0].b && inside(v.drop, v), v.drop);
   await page.keyboard.press('Escape');
   v = await settle(page, x => !x.drop);
   await clickBox(page, v.bars[0].a);

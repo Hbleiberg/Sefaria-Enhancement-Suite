@@ -161,6 +161,12 @@ input[type="range"] { accent-color: var(--ui-accent); }
 .popup .nitem input[type="color"] { inline-size: 28px; block-size: 24px; }
 .popup .nitem .nglyph { font-size: 1.3em; inline-size: 1.2em; }
 .popup .nitem .nname { font-size: .82em; min-inline-size: 0; overflow-wrap: anywhere; }
+.popup .tkey { font-size: .82em; gap: 4px 10px; }
+.popup .tgroup { grid-template-columns: 1fr 1fr; gap: 4px; }
+.popup .tmark { gap: 4px; padding-block: 3px; padding-inline: 5px; font-size: .82em; }
+.popup .tmark label { gap: 4px; }
+.popup .tmark .tglyph { font-size: 1.4em; inline-size: 1em; }
+.popup .tmark input[type="color"] { inline-size: 22px; block-size: 20px; }
 .popup .tabpanel > .mod:has(+ .actions) { border-block-end: 1px solid var(--ui-border); }
 .popup .actions { padding-block: 12px; }
 .popup .foot { padding-block: 10px 6px; border-block-start: 1px solid var(--ui-border); }
@@ -209,7 +215,80 @@ body.options { padding-block-end: 48px; }
 .nitem input[type="color"] { inline-size: 34px; block-size: 28px; padding: 0; border: 1px solid var(--ui-border); border-radius: 6px; background: none; cursor: pointer; flex: none; }
 .nitem .nglyph { font-size: 1.6rem; line-height: 1.2; inline-size: 1.4em; text-align: center; font-family: "SES sample ezra-sil", "Times New Roman", serif; }
 .nsample { font-size: 1.7rem; line-height: 2.1; font-family: "SES sample ezra-sil", "Times New Roman", serif; padding-block: 4px; padding-inline: 12px; border: 1px solid var(--ui-border); border-radius: 8px; }
+/* Trope colors: the key of the seven families (the tabs), beside the vowel pickers' styles. */
+.tkey { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.tkey li { display: inline-flex; align-items: center; gap: 6px; min-inline-size: 0; }
+.tswatch { inline-size: 14px; block-size: 14px; border-radius: 4px; border: 1px solid var(--ui-border); flex: none; }
+.tglyph { font-size: 1.25em; line-height: 1; font-family: "SES sample ezra-sil", "Times New Roman", serif; }
+/* Colored by mark: the marks under their families' headings, a box and a color each. */
+.tmarks { display: grid; gap: 10px; }
+.tgroup { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 8px; }
+.tghead { grid-column: 1 / -1; font-size: .85em; font-weight: 600; color: var(--ui-muted); }
+.tmark { display: flex; align-items: center; gap: 8px; padding-block: 4px; padding-inline: 8px; border: 1px solid var(--ui-border); border-radius: 8px; min-inline-size: 0; }
+.tmark label { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-inline-size: 0; cursor: pointer; }
+.tmark input[type="checkbox"] { margin: 0; flex: none; inline-size: 16px; block-size: 16px; }
+.tmark input[type="color"] { inline-size: 34px; block-size: 28px; padding: 0; border: 1px solid var(--ui-border); border-radius: 6px; background: none; cursor: pointer; flex: none; }
+.tmark .tglyph { font-size: 1.5em; line-height: 1.2; inline-size: 1.3em; text-align: center; flex: none; }
+.tmark .tmname { min-inline-size: 0; overflow-wrap: anywhere; }
+.tmark:has(input[type="checkbox"]:not(:checked)) .tmname { color: var(--ui-muted); }
 .fconfirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Copy or print verses: its choices (the Share tab, the options page, its own page). */
+.vgroup { border: 0; padding: 0; margin: 0; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.vgroup legend { padding: 0; margin-block-end: 6px; font-weight: 600; font-size: .92em; }
+.vcheck { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.vcheck input { margin: 0; inline-size: 16px; block-size: 16px; flex: none; }
+.popup .vgroup legend { font-size: .87em; }
+.popup .vgroup { gap: 4px 14px; }
+.vchoices { display: grid; gap: 14px; }
+.vchoices .field { display: grid; gap: 6px; min-inline-size: 0; }
+.vchoices .field > .label { font-weight: 600; font-size: .92em; }
+
+/* The copy-or-print page: the verses and the choices beside a sheet of paper. */
+body.vpage { padding-block-end: 32px; }
+.vpage .wrap { max-inline-size: 1240px; margin-inline: auto; padding-inline: 20px; }
+.vpage .top { background: #1a2744; color: #fff; padding-block: 14px; }
+.vpage .top .wrap { display: flex; align-items: center; gap: 12px; }
+.vpage .top img { inline-size: 36px; block-size: 36px; }
+.vpage .top h1 { font-size: 1.2rem; }
+.vmain { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 20px; align-items: start; padding-block: 20px; }
+@media (max-width: 860px) { .vmain { grid-template-columns: minmax(0, 1fr); } }
+.vside { display: grid; gap: 16px; min-inline-size: 0; }
+.vcard { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: 12px; padding-block: 14px; padding-inline: 16px; display: grid; gap: 10px; min-inline-size: 0; }
+.vcard h2, .vbar h2 { font-size: 1rem; }
+.vpage .field { display: grid; gap: 6px; }
+.vpage .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.vpage #picker { display: grid; gap: 10px; }
+.vcard .note:empty { display: none; }
+.vrange { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.vrange .select { inline-size: auto; min-inline-size: 5.5em; }
+.vlist { list-style: none; margin: 0; padding: 0; max-block-size: 46vh; overflow: auto; border: 1px solid var(--ui-border); border-radius: 8px; }
+.vlist li { border-block-end: 1px solid var(--ui-border); }
+.vlist li:last-child { border-block-end: 0; }
+.vlist label { display: flex; align-items: center; gap: 10px; padding-block: 5px; padding-inline: 10px; cursor: pointer; min-inline-size: 0; }
+.vlist input { margin: 0; inline-size: 16px; block-size: 16px; flex: none; }
+.vlist .vref { font-weight: 600; font-size: .85rem; flex: none; min-inline-size: 3.2em; }
+.vlist .vstart { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: isolate; direction: rtl; text-align: start; font-family: var(--vfont, "Times New Roman", serif); font-size: 1.15rem; line-height: 1.5; }
+.vlist label:has(input:not(:checked)) .vstart { color: var(--ui-muted); }
+.vpreview { min-inline-size: 0; }
+.vbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-block-end: 12px; }
+.vbar h2 { margin-inline-end: auto; }
+.vbar .note { flex-basis: 100%; min-block-size: 1.2em; }
+/* The paper: white in either theme, because it is what a copy pastes and what a print prints. */
+.vpaper { background: #fff; color: #111; color-scheme: light; border: 1px solid var(--ui-border); border-radius: 4px; padding-block: 36px; padding-inline: 40px; box-shadow: 0 1px 4px rgba(0, 0, 0, .12); overflow-x: auto; }
+.vpaper * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.vpaper .vempty { color: #555; font-style: italic; }
+.vpaper.userfont [lang="he"] { font-family: "SES verses font", "Times New Roman", serif !important; }
+.vfoot { padding-block: 8px; }
+@media print {
+  @page { margin: 15mm; }
+  body.vpage { background: #fff; padding: 0; }
+  .vpage .top, .vside, .vbar, .vfoot { display: none !important; }
+  .vmain { display: block; padding: 0; }
+  .vpage .wrap { max-inline-size: none; padding: 0; }
+  .vpaper { border: 0; box-shadow: none; border-radius: 0; padding: 0; overflow: visible; }
+  .vpaper p, .vpaper tr { break-inside: avoid; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; }
